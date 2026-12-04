@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ohheyrj/freeagent/internal/api"
+	api "github.com/ohheyrj/freeagent/freeagent"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

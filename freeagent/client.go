@@ -1,4 +1,4 @@
-package api
+package freeagent
 
 import (
 	"bytes"
@@ -129,7 +129,7 @@ func (c *Client) refreshAccessToken() error {
 	return nil
 }
 
-func (c *Client) DoRequest(method, path string, body any) (*http.Response, []byte, error) {
+func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[string]string) (*http.Response, []byte, error) {
 	var reqBody io.Reader
 
 	if body != nil {
@@ -154,6 +154,11 @@ func (c *Client) DoRequest(method, path string, body any) (*http.Response, []byt
 	req.Header.Set("Authorization", "Bearer "+c.AccessToken)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "freeagent-cli/1.0")
+	for _, headers := range extraHeaders {
+		for k, v := range headers {
+			req.Header.Set(k, v)
+		}
+	}
 
 	// Do the http request
 	res, err := c.HTTPClient.Do(req)
@@ -170,7 +175,7 @@ func (c *Client) DoRequest(method, path string, body any) (*http.Response, []byt
 			return nil, nil, err
 		}
 
-		return c.DoRequest(method, path, body)
+		return c.DoRequest(method, path, body, extraHeaders...)
 	}
 
 	resBody, err := io.ReadAll(res.Body)
@@ -186,8 +191,8 @@ func (c *Client) DoRequest(method, path string, body any) (*http.Response, []byt
 	return res, resBody, nil
 }
 
-func (c *Client) APIRequest(method, path string, body any, out any) error {
-	_, resBody, err := c.DoRequest(method, path, body)
+func (c *Client) APIRequest(method, path string, body any, out any, extraHeaders ...map[string]string) error {
+	_, resBody, err := c.DoRequest(method, path, body, extraHeaders...)
 	if err != nil {
 		return err
 	}

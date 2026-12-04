@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ohheyrj/freeagent/internal/api"
+	api "github.com/ohheyrj/freeagent/freeagent"
 	"github.com/ohheyrj/freeagent/internal/output"
 )
 

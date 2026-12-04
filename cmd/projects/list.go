@@ -1,12 +1,10 @@
 package projects
 
 import (
-	"fmt"
-	"github.com/ohheyrj/freeagent/internal/api"
-	"github.com/ohheyrj/freeagent/internal/output"
-	"net/url"
 	"path"
 
+	api "github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -38,23 +36,7 @@ func init() {
 }
 
 func listProjects(c *api.Client, view string, asJSON bool) error {
-	if view != "" && !validProjectViews[view] {
-		return fmt.Errorf("invalid view %q (must be active, completed, cancelled, or hidden)", view)
-	}
-
-	endpoint := "/projects"
-	if view != "" {
-		q := url.Values{}
-		q.Set("view", view)
-		endpoint = endpoint + "?" + q.Encode()
-	}
-	type project struct {
-		URL    string `json:"url"`
-		Name   string `json:"name"`
-		Status string `json:"status"`
-	}
-
-	projects, err := api.Paginate[project](c, endpoint, "projects")
+	projects, err := c.ListProjects(view)
 	if err != nil {
 		return err
 	}

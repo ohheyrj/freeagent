@@ -1,14 +1,11 @@
 package tasks
 
 import (
-	"fmt"
-	"net/url"
 	"path"
-	"strconv"
 
 	"github.com/spf13/cobra"
 
-	"github.com/ohheyrj/freeagent/internal/api"
+	api "github.com/ohheyrj/freeagent/freeagent"
 	"github.com/ohheyrj/freeagent/internal/output"
 )
 
@@ -33,23 +30,7 @@ func init() {
 }
 
 func listTasks(c *api.Client, projectID string, asJSON bool) error {
-	endpoint := "/tasks"
-	if projectID != "" {
-		if _, err := strconv.Atoi(projectID); err != nil {
-			return fmt.Errorf("invalid project ID %q: must be numeric", projectID)
-		}
-		q := url.Values{}
-		q.Set("project", api.BaseURL+"/projects/"+projectID)
-		endpoint += "?" + q.Encode()
-	}
-	type task struct {
-		URL       string `json:"url"`
-		Name      string `json:"name"`
-		Status    string `json:"status"`
-		ProjectID string `json:"project"`
-	}
-
-	tasks, err := api.Paginate[task](c, endpoint, "tasks")
+	tasks, err := c.ListTasks(projectID)
 	if err != nil {
 		return err
 	}
@@ -73,8 +54,8 @@ func listTasks(c *api.Client, projectID string, asJSON bool) error {
 			ID:          path.Base(t.URL),
 			Name:        t.Name,
 			Status:      t.Status,
-			ProjectID:   path.Base(t.ProjectID),
-			ProjectName: projectNames[t.ProjectID],
+			ProjectID:   path.Base(t.ProjectURL),
+			ProjectName: projectNames[t.ProjectURL],
 		})
 	}
 

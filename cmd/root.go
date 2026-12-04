@@ -4,6 +4,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ohheyrj/freeagent/cmd/auth"
+	bankaccounts "github.com/ohheyrj/freeagent/cmd/bank_accounts"
 	"github.com/ohheyrj/freeagent/cmd/invoices"
 	"github.com/ohheyrj/freeagent/cmd/projects"
 	"github.com/ohheyrj/freeagent/cmd/tasks"
@@ -22,6 +23,7 @@ var rootCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(auth.Cmd)
+	rootCmd.AddCommand(bankaccounts.Cmd)
 	rootCmd.AddCommand(invoices.Cmd)
 	rootCmd.AddCommand(projects.Cmd)
 	rootCmd.AddCommand(tasks.Cmd)
