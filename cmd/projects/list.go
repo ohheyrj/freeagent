@@ -8,13 +8,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var validProjectViews = map[string]bool{
-	"active":    true,
-	"completed": true,
-	"cancelled": true,
-	"hidden":    true,
-}
-
 var listCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List projects",
