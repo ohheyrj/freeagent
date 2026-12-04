@@ -5,13 +5,13 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"github.com/ohheyrj/freeagent/freeagent"
 	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
 	"runtime"
 	"time"
-	"github.com/ohheyrj/freeagent/freeagent"
 )
 
 // Login runs the OAuth 2.0 authorization-code flow against FreeAgent:

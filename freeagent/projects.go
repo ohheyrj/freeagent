@@ -1,4 +1,5 @@
 package freeagent
+
 import "fmt"
 
 func (c *Client) ListProjects(view string) ([]Project, error) {
