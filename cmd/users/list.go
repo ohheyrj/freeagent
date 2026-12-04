@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ohheyrj/freeagent/internal/api"
+	api "github.com/ohheyrj/freeagent/freeagent"
 	"github.com/ohheyrj/freeagent/internal/output"
 )
 
@@ -28,13 +28,8 @@ func init() {
 }
 
 func listUsers(c *api.Client, asJSON bool) error {
-	type user struct {
-		URL       string `json:"url"`
-		FirstName string `json:"first_name"`
-		LastName  string `json:"last_name"`
-	}
+	users, err := c.ListUsers()
 
-	users, err := api.Paginate[user](c, "/users", "users")
 	if err != nil {
 		return err
 	}

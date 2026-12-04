@@ -1,4 +1,4 @@
-package api
+package freeagent
 
 import (
 	"encoding/json"

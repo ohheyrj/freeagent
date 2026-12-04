@@ -5,8 +5,6 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
-
-	"github.com/ohheyrj/freeagent/internal/api"
 )
 
 var loginCmd = &cobra.Command{
@@ -18,7 +16,7 @@ var loginCmd = &cobra.Command{
 		clientID := os.Getenv("FREEAGENT_CLIENT_ID")
 		clientSecret := os.Getenv("FREEAGENT_CLIENT_SECRET")
 
-		if err := api.Login(clientID, clientSecret, port); err != nil {
+		if err := Login(clientID, clientSecret, port); err != nil {
 			return err
 		}
 		fmt.Println("Authentication successful! Tokens saved.")

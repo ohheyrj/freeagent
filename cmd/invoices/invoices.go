@@ -1,7 +1,7 @@
 package invoices
 
 import (
-	"github.com/ohheyrj/freeagent/internal/api"
+	api "github.com/ohheyrj/freeagent/freeagent"
 	"github.com/spf13/cobra"
 )
 

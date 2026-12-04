@@ -1,36 +1,19 @@
 package timeslips
 
 import (
-	"fmt"
-	"net/url"
 	"path"
 
 	"github.com/spf13/cobra"
 
-	"github.com/ohheyrj/freeagent/internal/api"
+	api "github.com/ohheyrj/freeagent/freeagent"
 	"github.com/ohheyrj/freeagent/internal/output"
 )
-
-type listTimeslipOpts struct {
-	View      string
-	UserID    string
-	ProjectID string
-	TaskID    string
-	FromDate  string
-	ToDate    string
-}
-
-var validTimeslipViews = map[string]bool{
-	"all":      true,
-	"unbilled": true,
-	"running":  true,
-}
 
 var listCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List timeslips",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var opts listTimeslipOpts
+		var opts api.ListTimeslipsOptions
 		opts.View, _ = cmd.Flags().GetString("view")
 		opts.UserID, _ = cmd.Flags().GetString("user")
 		opts.ProjectID, _ = cmd.Flags().GetString("project")
@@ -57,46 +40,8 @@ func init() {
 	Cmd.AddCommand(listCmd)
 }
 
-func listTimeslips(c *api.Client, opts listTimeslipOpts, asJSON bool) error {
-	if opts.View != "" && !validTimeslipViews[opts.View] {
-		return fmt.Errorf("invalid view %q (must be all, running or unbilled)", opts.View)
-	}
-	q := url.Values{}
-	if opts.View != "" {
-		q.Set("view", opts.View)
-	}
-	if opts.UserID != "" {
-		q.Set("user", api.BaseURL+"/users/"+opts.UserID)
-	}
-	if opts.ProjectID != "" {
-		q.Set("project", api.BaseURL+"/projects/"+opts.ProjectID)
-	}
-	if opts.TaskID != "" {
-		q.Set("task", api.BaseURL+"/tasks/"+opts.TaskID)
-	}
-	if opts.FromDate != "" {
-		q.Set("from_date", opts.FromDate)
-	}
-	if opts.ToDate != "" {
-		q.Set("to_date", opts.ToDate)
-	}
-
-	endpoint := "/timeslips"
-	if encoded := q.Encode(); encoded != "" {
-		endpoint += "?" + encoded
-	}
-
-	type timeslip struct {
-		URL        string `json:"url"`
-		User       string `json:"user"`
-		ProjectID  string `json:"project"`
-		Task       string `json:"task"`
-		DatedOn    string `json:"dated_on"`
-		Hours      string `json:"hours"`
-		InvoiceURL string `json:"billed_on_invoice"`
-	}
-
-	timeslips, err := api.Paginate[timeslip](c, endpoint, "timeslips")
+func listTimeslips(c *api.Client, opts api.ListTimeslipsOptions, asJSON bool) error {
+	timeslips, err := c.ListTimeslips(opts)
 	if err != nil {
 		return err
 	}
@@ -136,12 +81,12 @@ func listTimeslips(c *api.Client, opts listTimeslipOpts, asJSON bool) error {
 		}
 		out = append(out, timeslipOut{
 			ID:          path.Base(t.URL),
-			UserID:      path.Base(t.User),
-			UserName:    userNames[t.User],
-			ProjectID:   path.Base(t.ProjectID),
-			ProjectName: projectNames[t.ProjectID],
-			TaskID:      path.Base(t.Task),
-			TaskName:    taskNames[t.Task],
+			UserID:      path.Base(t.UserURL),
+			UserName:    userNames[t.UserURL],
+			ProjectID:   path.Base(t.ProjectURL),
+			ProjectName: projectNames[t.ProjectURL],
+			TaskID:      path.Base(t.TaskURL),
+			TaskName:    taskNames[t.TaskURL],
 			DatedOn:     t.DatedOn,
 			Hours:       t.Hours,
 			InvoiceID:   invoiceID,

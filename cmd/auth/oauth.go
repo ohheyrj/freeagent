@@ -1,20 +1,17 @@
-package api
+package auth
 
 import (
 	"context"
 	"crypto/rand"
-	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
 	"runtime"
-	"strings"
 	"time"
+	"github.com/ohheyrj/freeagent/freeagent"
 )
 
 // Login runs the OAuth 2.0 authorization-code flow against FreeAgent:
@@ -93,15 +90,7 @@ func Login(clientID, clientSecret string, port int) error {
 		return fmt.Errorf("timeout waiting for authentication")
 	}
 
-	tokens, err := exchangeCodeForTokens(code, clientID, clientSecret, redirectURI)
-	if err != nil {
-		return err
-	}
-
-	if err := saveTokenCache(tokens); err != nil {
-		return fmt.Errorf("save tokens: %w", err)
-	}
-	return nil
+	return freeagent.ExchangeAndSaveAuthorizationCode(code, clientID, clientSecret, redirectURI)
 }
 
 func buildAuthURL(clientID, redirectURI, state string) string {
@@ -110,48 +99,7 @@ func buildAuthURL(clientID, redirectURI, state string) string {
 	q.Set("redirect_uri", redirectURI)
 	q.Set("response_type", "code")
 	q.Set("state", state)
-	return BaseURL + "/approve_app?" + q.Encode()
-}
-
-func exchangeCodeForTokens(code, clientID, clientSecret, redirectURI string) (tokenCache, error) {
-	form := url.Values{}
-	form.Set("grant_type", "authorization_code")
-	form.Set("code", code)
-	form.Set("redirect_uri", redirectURI)
-
-	req, err := http.NewRequest(http.MethodPost, BaseURL+"/token_endpoint", strings.NewReader(form.Encode()))
-	if err != nil {
-		return tokenCache{}, err
-	}
-	creds := base64.StdEncoding.EncodeToString([]byte(clientID + ":" + clientSecret))
-	req.Header.Set("Authorization", "Basic "+creds)
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return tokenCache{}, err
-	}
-	defer res.Body.Close()
-
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return tokenCache{}, fmt.Errorf("read token response: %w", err)
-	}
-	if res.StatusCode < 200 || res.StatusCode >= 300 {
-		return tokenCache{}, fmt.Errorf("token exchange failed %d: %s", res.StatusCode, body)
-	}
-
-	var data struct {
-		AccessToken  string `json:"access_token"`
-		RefreshToken string `json:"refresh_token"`
-	}
-	if err := json.Unmarshal(body, &data); err != nil {
-		return tokenCache{}, err
-	}
-	return tokenCache{
-		AccessToken:  data.AccessToken,
-		RefreshToken: data.RefreshToken,
-	}, nil
+	return freeagent.BaseURL + "/approve_app?" + q.Encode()
 }
 
 func randomState() (string, error) {
