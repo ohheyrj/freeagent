@@ -5,6 +5,8 @@ import (
 	"net/url"
 )
 
+// ListTimeslips returns time entries matching opts. Pass ListTimeslipsOptions{} to use the
+// default view with no additional filters.
 func (c *Client) ListTimeslips(opts ListTimeslipsOptions) ([]Timeslip, error) {
 	query := url.Values{}
 	switch opts.View {
@@ -39,6 +41,8 @@ func (c *Client) ListTimeslips(opts ListTimeslipsOptions) ([]Timeslip, error) {
 	return Paginate[Timeslip](c, endpoint, "timeslips")
 }
 
+// Timeslip records time spent on a task. DatedOn is a calendar date and Hours is a decimal
+// string. InvoiceURL is empty when the entry has no associated invoice.
 type Timeslip struct {
 	URL        string `json:"url"`
 	UserURL    string `json:"user"`
@@ -50,11 +54,19 @@ type Timeslip struct {
 	InvoiceURL string `json:"billed_on_invoice"`
 }
 
+// ListTimeslipsOptions filters time entries by view, resource IDs, and dates. Empty fields
+// are omitted from the request.
 type ListTimeslipsOptions struct {
-	View      string
-	UserID    string
+	// View selects "all", "unbilled", or "running".
+	View string
+	// UserID is the numeric ID of the user who recorded the time.
+	UserID string
+	// ProjectID is the numeric ID of the project.
 	ProjectID string
-	TaskID    string
-	FromDate  string
-	ToDate    string
+	// TaskID is the numeric ID of the task.
+	TaskID string
+	// FromDate is the start date in YYYY-MM-DD format.
+	FromDate string
+	// ToDate is the end date in YYYY-MM-DD format.
+	ToDate string
 }

@@ -56,6 +56,48 @@ go install
    on macOS, `~/.cache/freeagent/` on Linux). You won't need to do this again
    until the refresh token actually expires.
 
+## Using the Go SDK
+
+From your Go module, install the SDK with:
+
+```sh
+go get github.com/ohheyrj/freeagent/freeagent@v0.2.1
+```
+
+Complete the [one-time setup](#one-time-setup) and run your program with the
+same client ID, client secret, and API environment. The SDK shares the CLI’s
+token cache. To list users:
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/ohheyrj/freeagent/freeagent"
+)
+
+func main() {
+	client, err := freeagent.NewClient()
+	if err != nil {
+		log.Fatal(err)
+	}
+	users, err := client.ListUsers()
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, user := range users {
+		fmt.Println(user.FirstName, user.LastName)
+	}
+}
+```
+
+Use `ListProjects(view)` to filter by project status, `ListTasks(projectID)`
+to list tasks for a project, and `ListTimeslips(opts)` to filter time entries
+by view, user, project, task, or date range. Your editor shows the accepted
+values in the method and options documentation.
+
 ## Commands
 
 ```

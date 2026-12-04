@@ -10,6 +10,9 @@ import (
 	"strings"
 )
 
+// ExchangeAndSaveAuthorizationCode exchanges an OAuth authorization code for tokens and
+// writes them to the local CLI cache. Use the same redirectURI that was supplied when
+// requesting the code.
 func ExchangeAndSaveAuthorizationCode(code, clientID, clientSecret, redirectURI string) error {
 	tokens, err := exchangeCodeForTokens(code, clientID, clientSecret, redirectURI)
 	if err != nil {

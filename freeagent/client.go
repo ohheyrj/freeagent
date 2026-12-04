@@ -14,6 +14,8 @@ import (
 
 const productionURL = "https://api.freeagent.com/v2"
 
+// BaseURL is the API prefix used for requests and resource URLs. It defaults to
+// https://api.freeagent.com/v2 and reads FREEAGENT_BASE_URL at package initialization.
 var BaseURL = func() string {
 	if u := os.Getenv("FREEAGENT_BASE_URL"); u != "" {
 		return u
@@ -21,6 +23,8 @@ var BaseURL = func() string {
 	return productionURL
 }()
 
+// Client sends authenticated requests to FreeAgent. Token refresh updates its credentials
+// in place. Serialize calls when sharing a client between goroutines.
 type Client struct {
 	HTTPClient   *http.Client
 	AccessToken  string
@@ -29,6 +33,9 @@ type Client struct {
 	ClientSecret string
 }
 
+// NewClient loads FREEAGENT_CLIENT_ID and FREEAGENT_CLIENT_SECRET from the environment. It
+// uses access and refresh tokens from the local CLI cache when available, falling back to
+// FREEAGENT_ACCESS_TOKEN and FREEAGENT_REFRESH_TOKEN for missing tokens.
 func NewClient() (*Client, error) {
 	if BaseURL != productionURL {
 		fmt.Fprintf(os.Stderr, "Using FreeAgent API: %s\n", BaseURL)
@@ -129,6 +136,10 @@ func (c *Client) refreshAccessToken() error {
 	return nil
 }
 
+// DoRequest sends an authenticated request and returns the response metadata and buffered
+// body on success. Use an API path beginning with a slash or a trusted absolute FreeAgent
+// URL. A non-nil body is encoded as JSON. The response body has already been read and
+// closed.
 func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[string]string) (*http.Response, []byte, error) {
 	var reqBody io.Reader
 
@@ -191,6 +202,8 @@ func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[st
 	return res, resBody, nil
 }
 
+// APIRequest sends a request using [Client.DoRequest] and decodes the JSON response into
+// out. Pass a pointer for out, or nil to discard the response.
 func (c *Client) APIRequest(method, path string, body any, out any, extraHeaders ...map[string]string) error {
 	_, resBody, err := c.DoRequest(method, path, body, extraHeaders...)
 	if err != nil {

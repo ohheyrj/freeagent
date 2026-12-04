@@ -6,6 +6,8 @@ import (
 	"strconv"
 )
 
+// ListTasks returns tasks for the given numeric project ID. Pass an empty string to list
+// tasks across projects.
 func (c *Client) ListTasks(projectID string) ([]Task, error) {
 	endpoint := "/tasks"
 	if projectID != "" {
@@ -19,6 +21,7 @@ func (c *Client) ListTasks(projectID string) ([]Task, error) {
 	return Paginate[Task](c, endpoint, "tasks")
 }
 
+// Task describes a FreeAgent task. ProjectURL identifies its associated project.
 type Task struct {
 	URL        string `json:"url"`
 	Name       string `json:"name"`
@@ -26,6 +29,7 @@ type Task struct {
 	ProjectURL string `json:"project"`
 }
 
+// FetchTaskNames lists tasks across projects and maps each task URL to its name.
 func FetchTaskNames(c *Client) (map[string]string, error) {
 	tasks, err := c.ListTasks("")
 	if err != nil {
