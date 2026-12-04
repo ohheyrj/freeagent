@@ -3,12 +3,12 @@ module github.com/ohheyrj/freeagent
 go 1.26.1
 
 require (
+	github.com/briandowns/spinner v1.23.2
 	github.com/olekukonko/tablewriter v1.1.4
 	github.com/spf13/cobra v1.10.2
 )
 
 require (
-	github.com/briandowns/spinner v1.23.2 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/clipperhouse/displaywidth v0.10.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.6.0 // indirect
