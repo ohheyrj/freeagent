@@ -55,6 +55,11 @@ func listBankTransactions(c *freeagent.Client, accountID, view, fromDate, toDate
 		ToDate:    toDate,
 	})
 
+	if err != nil {
+		s.Stop()
+		return err
+	}
+
 	s.Suffix = " Fetching attachments..."
 
 	attachments, err := c.FetchAttachmentMap(accountID)
