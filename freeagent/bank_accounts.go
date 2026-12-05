@@ -1,6 +1,6 @@
-package api
+package freeagent
 
-import "github.com/ohheyrj/freeagent/freeagent"
+import "fmt"
 
 type BankAccount struct {
 	URL            string `json:"url"`
@@ -22,10 +22,14 @@ type BankAccount struct {
 	UpdatedAt      string `json:"updated_at"`
 }
 
-func ListBankAccounts(c *freeagent.Client, view string) ([]BankAccount, error) {
+func (c *Client) ListBankAccounts(view string) ([]BankAccount, error) {
 	endpoint := "/bank_accounts"
-	if view != "" {
+	switch view {
+	case "":
+	case "standard_bank_accounts", "credit_card_accounts", "paypal_accounts":
 		endpoint += "?view=" + view
+	default:
+		return nil, fmt.Errorf("invalid view %q (must be standard_bank_accounts, credit_card_accounts or paypal_accounts)", view)
 	}
-	return freeagent.Paginate[BankAccount](c, endpoint, "bank_accounts")
+	return Paginate[BankAccount](c, endpoint, "bank_accounts")
 }

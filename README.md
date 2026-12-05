@@ -98,6 +98,18 @@ to list tasks for a project, and `ListTimeslips(opts)` to filter time entries
 by view, user, project, task, or date range. Your editor shows the accepted
 values in the method and options documentation.
 
+Use `ListBankAccounts(view)` to list bank accounts. Pass `""` for
+FreeAgent’s default view, or use `standard_bank_accounts`,
+`credit_card_accounts`, or `paypal_accounts` to filter by account type.
+
+Use `ListBankTransactions(opts)` to list transactions for a bank account.
+Set `AccountID` in `freeagent.ListBankTransactionsOptions` and optionally
+set `View`, `FromDate`, or `ToDate`. Dates use `YYYY-MM-DD`.
+
+Use `FetchAttachmentMap(accountID)` to look up transaction URLs that have
+an attachment on a transaction explanation.
+
+
 ## Commands
 
 ```

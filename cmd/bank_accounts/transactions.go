@@ -10,18 +10,8 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ohheyrj/freeagent/freeagent"
-	"github.com/ohheyrj/freeagent/internal/api"
 	"github.com/ohheyrj/freeagent/internal/output"
 )
-
-var validTransactionViews = map[string]bool{
-	"all":               true,
-	"unexplained":       true,
-	"explained":         true,
-	"manual":            true,
-	"imported":          true,
-	"marked_for_review": true,
-}
 
 var transactionsCmd = &cobra.Command{
 	Use:   "transactions",
@@ -54,23 +44,20 @@ func init() {
 }
 
 func listBankTransactions(c *freeagent.Client, accountID, view, fromDate, toDate string, asJSON bool) error {
-	if view != "" && !validTransactionViews[view] {
-		return fmt.Errorf("invalid view %q (must be all, unexplained, explained, manual, imported or marked_for_review)", view)
-	}
-
 	s := spinner.New(spinner.CharSets[11], 100*time.Millisecond, spinner.WithWriter(os.Stderr))
 	s.Suffix = " Fetching transactions..."
 	s.Start()
 
-	transactions, err := api.ListBankTransactions(c, accountID, view, fromDate, toDate)
-	if err != nil {
-		s.Stop()
-		return err
-	}
+	transactions, err := c.ListBankTransactions(freeagent.ListBankTransactionsOptions{
+		AccountID: accountID,
+		View:      view,
+		FromDate:  fromDate,
+		ToDate:    toDate,
+	})
 
 	s.Suffix = " Fetching attachments..."
 
-	attachments, err := api.FetchAttachmentMap(c, accountID)
+	attachments, err := c.FetchAttachmentMap(accountID)
 	s.Stop()
 	if err != nil {
 		return err

@@ -7,7 +7,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ohheyrj/freeagent/freeagent"
-	"github.com/ohheyrj/freeagent/internal/api"
 	"github.com/ohheyrj/freeagent/internal/output"
 )
 
@@ -63,7 +62,7 @@ func listBankAccounts(c *freeagent.Client, view string, asJSON bool, all bool) e
 		return fmt.Errorf("invalid view %q (must be standard_bank_accounts, credit_card_accounts or paypal_accounts)", view)
 	}
 
-	accounts, err := api.ListBankAccounts(c, view)
+	accounts, err := c.ListBankAccounts(view)
 	if err != nil {
 		return err
 	}
