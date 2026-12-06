@@ -2,7 +2,6 @@ package timeslips
 
 import (
 	"fmt"
-	"net/http"
 	"path"
 	"time"
 
@@ -54,40 +53,28 @@ func init() {
 }
 
 func addTimeslip(c *api.Client, userID, projectID, taskID, hours, date, comment string, asJSON bool) error {
-	ts := map[string]any{
-		"user":     api.BaseURL + "/users/" + userID,
-		"project":  api.BaseURL + "/projects/" + projectID,
-		"task":     api.BaseURL + "/tasks/" + taskID,
-		"dated_on": date,
-		"hours":    hours,
-	}
-	if comment != "" {
-		ts["comment"] = comment
-	}
-	payload := map[string]any{"timeslip": ts}
-
-	var result struct {
-		Timeslip struct {
-			URL     string `json:"url"`
-			DatedOn string `json:"dated_on"`
-			Hours   string `json:"hours"`
-		} `json:"timeslip"`
-	}
-
-	if err := c.APIRequest(http.MethodPost, "/timeslips", payload, &result); err != nil {
+	timeslip, err := c.CreateTimeslip(api.CreateTimeslipOptions{
+		UserID:    userID,
+		ProjectID: projectID,
+		TaskID:    taskID,
+		DatedOn:   date,
+		Hours:     hours,
+		Comment:   comment,
+	})
+	if err != nil {
 		return err
 	}
 
-	id := path.Base(result.Timeslip.URL)
+	id := path.Base(timeslip.URL)
 
 	if asJSON {
 		return output.JSON(map[string]string{
 			"id":       id,
-			"dated_on": result.Timeslip.DatedOn,
-			"hours":    result.Timeslip.Hours,
+			"dated_on": timeslip.DatedOn,
+			"hours":    timeslip.Hours,
 		})
 	}
 
-	fmt.Printf("Created timeslip %s for %sh on %s\n", id, result.Timeslip.Hours, result.Timeslip.DatedOn)
+	fmt.Printf("Created timeslip %s for %sh on %s\n", id, timeslip.Hours, timeslip.DatedOn)
 	return nil
 }

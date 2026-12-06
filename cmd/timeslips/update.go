@@ -2,7 +2,6 @@ package timeslips
 
 import (
 	"fmt"
-	"net/http"
 	"path"
 	"strconv"
 
@@ -48,55 +47,36 @@ func init() {
 }
 
 func updateTimeslip(c *api.Client, id string, cmd *cobra.Command, asJSON bool) error {
-	ts := map[string]any{}
+	changedFlag := func(name string) *string {
+		if !cmd.Flags().Changed(name) {
+			return nil
+		}
+		value, _ := cmd.Flags().GetString(name)
+		return &value
+	}
 
-	if cmd.Flags().Changed("user") {
-		v, _ := cmd.Flags().GetString("user")
-		ts["user"] = api.BaseURL + "/users/" + v
-	}
-	if cmd.Flags().Changed("project") {
-		v, _ := cmd.Flags().GetString("project")
-		ts["project"] = api.BaseURL + "/projects/" + v
-	}
-	if cmd.Flags().Changed("task") {
-		v, _ := cmd.Flags().GetString("task")
-		ts["task"] = api.BaseURL + "/tasks/" + v
-	}
-	if cmd.Flags().Changed("hours") {
-		v, _ := cmd.Flags().GetString("hours")
-		ts["hours"] = v
-	}
-	if cmd.Flags().Changed("date") {
-		v, _ := cmd.Flags().GetString("date")
-		ts["dated_on"] = v
-	}
-	if cmd.Flags().Changed("comment") {
-		v, _ := cmd.Flags().GetString("comment")
-		ts["comment"] = v
-	}
-	payload := map[string]any{"timeslip": ts}
-
-	var result struct {
-		Timeslip struct {
-			URL     string `json:"url"`
-			DatedOn string `json:"dated_on"`
-			Hours   string `json:"hours"`
-		} `json:"timeslip"`
-	}
-	endpoint := "/timeslips/" + id
-	if err := c.APIRequest(http.MethodPut, endpoint, payload, &result); err != nil {
+	timeslip, err := c.UpdateTimeslip(id, api.UpdateTimeslipOptions{
+		UserID:    changedFlag("user"),
+		ProjectID: changedFlag("project"),
+		TaskID:    changedFlag("task"),
+		DatedOn:   changedFlag("date"),
+		Hours:     changedFlag("hours"),
+		Comment:   changedFlag("comment"),
+	})
+	if err != nil {
 		return err
 	}
-	rid := path.Base(result.Timeslip.URL)
+
+	rid := path.Base(timeslip.URL)
 
 	if asJSON {
 		return output.JSON(map[string]string{
 			"id":       rid,
-			"dated_on": result.Timeslip.DatedOn,
-			"hours":    result.Timeslip.Hours,
+			"dated_on": timeslip.DatedOn,
+			"hours":    timeslip.Hours,
 		})
 	}
 
-	fmt.Printf("Updated timeslip %s (%sh on %s)\n", rid, result.Timeslip.Hours, result.Timeslip.DatedOn)
+	fmt.Printf("Updated timeslip %s (%sh on %s)\n", rid, timeslip.Hours, timeslip.DatedOn)
 	return nil
 }

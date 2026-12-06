@@ -3,7 +3,6 @@ package timeslips
 import (
 	"bufio"
 	"fmt"
-	"net/http"
 	"os"
 	"strconv"
 	"strings"
@@ -47,8 +46,7 @@ func deleteTimeslip(c *api.Client, id string, skipConfirm bool) error {
 		}
 	}
 
-	endpoint := "/timeslips/" + id
-	if err := c.APIRequest(http.MethodDelete, endpoint, nil, nil); err != nil {
+	if err := c.DeleteTimeslip(id); err != nil {
 		return err
 	}
 

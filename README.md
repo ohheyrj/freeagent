@@ -61,7 +61,7 @@ go install
 From your Go module, install the SDK with:
 
 ```sh
-go get github.com/ohheyrj/freeagent/freeagent@v0.2.1
+go get github.com/ohheyrj/freeagent/freeagent@v0.4.0
 ```
 
 Complete the [one-time setup](#one-time-setup) and run your program with the
@@ -97,6 +97,12 @@ Use `ListProjects(view)` to filter by project status, `ListTasks(projectID)`
 to list tasks for a project, and `ListTimeslips(opts)` to filter time entries
 by view, user, project, task, or date range. Your editor shows the accepted
 values in the method and options documentation.
+
+Use `CreateTimeslip(opts)` to log time. Set `DatedOn` in `YYYY-MM-DD`
+format and pass `Hours` as a decimal string, such as `"1.5"`.
+Use `UpdateTimeslip(id, opts)` to change an existing entry: leave fields
+`nil` to keep them unchanged, or pass a pointer to an empty string to
+clear the comment. `DeleteTimeslip(id)` deletes an entry without prompting.
 
 Use `ListBankAccounts(view)` to list bank accounts. Pass `""` for
 FreeAgent’s default view, or use `standard_bank_accounts`,

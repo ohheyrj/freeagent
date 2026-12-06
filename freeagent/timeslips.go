@@ -2,7 +2,9 @@ package freeagent
 
 import (
 	"fmt"
+	"net/http"
 	"net/url"
+	"strconv"
 )
 
 // ListTimeslips returns time entries matching opts. Pass ListTimeslipsOptions{} to use the
@@ -69,4 +71,100 @@ type ListTimeslipsOptions struct {
 	FromDate string
 	// ToDate is the end date in YYYY-MM-DD format.
 	ToDate string
+}
+
+// CreateTimeslipOptions describes a new time entry. DatedOn uses YYYY-MM-DD,
+// and Hours is a decimal string such as "1.5".
+type CreateTimeslipOptions struct {
+	UserID    string
+	ProjectID string
+	TaskID    string
+	DatedOn   string
+	Hours     string
+	Comment   string
+}
+
+// CreateTimeslip creates a time entry and returns the saved timeslip.
+func (c *Client) CreateTimeslip(opts CreateTimeslipOptions) (Timeslip, error) {
+	fields := map[string]string{
+		"user":     BaseURL + "/users/" + opts.UserID,
+		"project":  BaseURL + "/projects/" + opts.ProjectID,
+		"task":     BaseURL + "/tasks/" + opts.TaskID,
+		"dated_on": opts.DatedOn,
+		"hours":    opts.Hours,
+	}
+	if opts.Comment != "" {
+		fields["comment"] = opts.Comment
+	}
+	return c.writeTimeslip(http.MethodPost, "/timeslips", fields)
+}
+
+// UpdateTimeslipOptions specifies which fields to change. A nil field leaves it
+// unchanged. To clear a comment, set Comment to a pointer to an empty string.
+type UpdateTimeslipOptions struct {
+	UserID    *string
+	ProjectID *string
+	TaskID    *string
+	DatedOn   *string
+	Hours     *string
+	Comment   *string
+}
+
+// UpdateTimeslip updates a time entry and returns the saved timeslip.
+func (c *Client) UpdateTimeslip(id string, opts UpdateTimeslipOptions) (Timeslip, error) {
+	endpoint, err := timeslipEndpoint(id)
+	if err != nil {
+		return Timeslip{}, err
+	}
+
+	fields := map[string]string{}
+	if opts.UserID != nil {
+		fields["user"] = BaseURL + "/users/" + *opts.UserID
+	}
+	if opts.ProjectID != nil {
+		fields["project"] = BaseURL + "/projects/" + *opts.ProjectID
+	}
+	if opts.TaskID != nil {
+		fields["task"] = BaseURL + "/tasks/" + *opts.TaskID
+	}
+	if opts.DatedOn != nil {
+		fields["dated_on"] = *opts.DatedOn
+	}
+	if opts.Hours != nil {
+		fields["hours"] = *opts.Hours
+	}
+	if opts.Comment != nil {
+		fields["comment"] = *opts.Comment
+	}
+	if len(fields) == 0 {
+		return Timeslip{}, fmt.Errorf("at least one timeslip field must be provided")
+	}
+	return c.writeTimeslip(http.MethodPut, endpoint, fields)
+}
+
+// DeleteTimeslip deletes a time entry without prompting for confirmation.
+func (c *Client) DeleteTimeslip(id string) error {
+	endpoint, err := timeslipEndpoint(id)
+	if err != nil {
+		return err
+	}
+	return c.APIRequest(http.MethodDelete, endpoint, nil, nil)
+}
+
+func timeslipEndpoint(id string) (string, error) {
+	if _, err := strconv.Atoi(id); err != nil {
+		return "", fmt.Errorf("invalid timeslip ID %q: must be numeric", id)
+	}
+	return "/timeslips/" + id, nil
+}
+
+func (c *Client) writeTimeslip(method, endpoint string, fields map[string]string) (Timeslip, error) {
+	payload := map[string]map[string]string{"timeslip": fields}
+	var result struct {
+		Timeslip Timeslip `json:"timeslip"`
+	}
+	if err := c.APIRequest(method, endpoint, payload, &result); err != nil {
+		return Timeslip{}, err
+	}
+	return result.Timeslip, nil
 }
