@@ -1,11 +1,14 @@
 version: 2
 
+project_name: freeagent
+
 before:
   hooks:
     - go mod tidy
 
 builds:
-  - env:
+  - binary: freeagent
+    env:
       - CGO_ENABLED=0
     goos:
       - linux
@@ -32,14 +35,12 @@ archives:
 checksum:
   name_template: 'checksums.txt'
 
+release:
+  mode: keep-existing
+  replace_existing_artifacts: true
+
 changelog:
-  sort: asc
-  filters:
-    exclude:
-      - '^docs:'
-      - '^test:'
-      - '^chore:'
-      - '^ci:'
+  disable: true
 
 brews:
   - repository:
