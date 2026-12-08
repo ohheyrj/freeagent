@@ -3,8 +3,10 @@
 ![CI](https://github.com/ohheyrj/freeagent/actions/workflows/ci.yml/badge.svg)
 
 A command-line interface for the [FreeAgent](https://www.freeagent.com) API.
-Built around the resources I use day-to-day — listing projects, tasks and
-users, plus full CRUD for timeslips. Not affiliated with FreeAgent.
+Built around the resources I use day-to-day, including projects, banking,
+timeslips, and invoicing. Not affiliated with FreeAgent.
+
+See [API coverage](COVERAGE.md) for the FreeAgent endpoints supported by the SDK and CLI.
 
 ## Install
 
