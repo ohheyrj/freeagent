@@ -6,6 +6,8 @@ A command-line interface for the [FreeAgent](https://www.freeagent.com) API.
 Built around the resources I use day-to-day — listing projects, tasks and
 users, plus full CRUD for timeslips. Not affiliated with FreeAgent.
 
+See [API coverage](COVERAGE.md) for the endpoints supported by the SDK and CLI.
+
 ## Install
 
 ```bash
@@ -104,6 +106,15 @@ Use `UpdateTimeslip(id, opts)` to change an existing entry: leave fields
 `nil` to keep them unchanged, or pass a pointer to an empty string to
 clear the comment. `DeleteTimeslip(id)` deletes an entry without prompting.
 
+Use `ListInvoices(opts)` to list invoices with automatic pagination. Pass
+`freeagent.ListInvoicesOptions{}` to list all invoices, or set `View` to filter
+(for example, `freeagent.ListInvoicesOptions{View: "overdue"}`).
+
+Use `GetInvoice(id)` to fetch invoice details and line items. Pass the internal
+numeric ID from the invoice URL, not the invoice reference. For example, if a
+`Timeslip.InvoiceURL` ends in `/invoices/17`, call `GetInvoice("17")`.
+Monetary values are returned as decimal strings.
+
 Use `ListBankAccounts(view)` to list bank accounts. Pass `""` for
 FreeAgent’s default view, or use `standard_bank_accounts`,
 `credit_card_accounts`, or `paypal_accounts` to filter by account type.
@@ -174,6 +185,21 @@ The ID is FreeAgent's internal invoice ID, not the invoice reference (such as
 
 ### Invoices
 
+List invoices in a table or as JSON:
+
+```bash
+freeagent invoices list
+freeagent invoices list --view=draft
+freeagent invoices list --view=overdue --json
+freeagent invoices list --view=last_3_months
+```
+
+The default view is `all`. Other views are `recent_open_or_overdue`, `open`,
+`overdue`, `open_or_overdue`, `draft`, `paid`, `scheduled_to_email`,
+`thank_you_emails`, `reminder_emails`, and `last_N_months` (replace `N` with a
+positive integer). Both output formats include the internal invoice ID, invoice
+reference, status, due date, total, outstanding balance, and currency.
+
 Create a draft invoice from a project's unbilled timeslips. The command uses
 the project's contact and currency, groups timeslips onto one line, and defaults
 to today's date and 30-day payment terms. Expenses and estimates are excluded.
@@ -235,3 +261,32 @@ on first run — after `auth login`, the cache supersedes them.
   command. Production stays silent.
 - **Resetting auth.** Delete the cache file (e.g. `rm ~/Library/Caches/freeagent/tokens-*.json`)
   and run `freeagent auth login` again.
+
+## Releasing
+
+The [Release workflow](.github/workflows/release.yml) runs on pushes to `main`.
+Release Please opens or updates a release PR based on Conventional Commits
+(`feat:` for features, `fix:` for fixes). If you squash-merge, use a conventional
+PR title so the resulting commit keeps that prefix.
+
+To release, **merge the release PR**. Release Please creates the version tag and
+GitHub release with changelog notes. In the same workflow run, GoReleaser tests
+the tagged commit, uploads CLI archives and checksums, and updates
+`ohheyrj/homebrew-tap`. The tag also versions the Go SDK. No manual tagging or
+separate SDK publishing step is needed.
+
+GitHub repository setup:
+
+- Under **Settings → Actions → General**, allow GitHub Actions to create pull
+  requests if using the default `GITHUB_TOKEN`. If release PRs need to trigger
+  CI without approval, set `RELEASE_PLEASE_TOKEN` to a fine-grained token with
+  write access to this repository's contents, pull requests, and issues.
+- Set `HOMEBREW_TAP_GITHUB_TOKEN` to a token with write access to the contents of
+  `ohheyrj/homebrew-tap`.
+
+To preview CLI artifacts locally without publishing, use GoReleaser v2:
+
+```sh
+goreleaser check
+goreleaser release --snapshot --clean
+```
