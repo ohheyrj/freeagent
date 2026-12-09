@@ -2,6 +2,9 @@ package freeagent
 
 import "net/http"
 
+// Category describes a company's accounting category. NominalCode is a string
+// to preserve leading zeros and subaccount suffixes. AllowableForTax is nil
+// when FreeAgent does not provide it.
 type Category struct {
 	URL              string `json:"url"`
 	Description      string `json:"description"`
@@ -11,6 +14,7 @@ type Category struct {
 	AutoSalesTaxRate string `json:"auto_sales_tax_rate"`
 }
 
+// CategoryList holds the four groups of categories returned by FreeAgent.
 type CategoryList struct {
 	AdminExpenses []Category `json:"admin_expenses_categories"`
 	CostOfSales   []Category `json:"cost_of_sales_categories"`
@@ -18,11 +22,14 @@ type CategoryList struct {
 	General       []Category `json:"general_categories"`
 }
 
+// ListCategoriesOptions controls whether the category list includes subaccounts.
 type ListCategoriesOptions struct {
 	// IncludeSubAccounts replaces parent accounts with their subaccounts where available.
 	IncludeSubAccounts bool
 }
 
+// ListCategories fetches the company's accounting categories in a single
+// grouped response. Pass zero-value options for the default list.
 func (c *Client) ListCategories(opts ListCategoriesOptions) (CategoryList, error) {
 	endpoint := "/categories"
 	if opts.IncludeSubAccounts {

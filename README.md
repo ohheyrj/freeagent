@@ -60,11 +60,16 @@ go install
 
 ## Using the Go SDK
 
-From your Go module, install the SDK with:
+From your Go module, install the latest tagged SDK release with:
 
 ```sh
-go get github.com/ohheyrj/freeagent/freeagent@v0.4.0
+go get github.com/ohheyrj/freeagent/freeagent@latest
 ```
+
+The SDK methods below describe the current source tree. A tagged release may
+not include methods added since that release. See the
+[published Go package docs](https://pkg.go.dev/github.com/ohheyrj/freeagent/freeagent)
+for the API available in your version.
 
 Complete the [one-time setup](#one-time-setup) and run your program with the
 same client ID, client secret, and API environment. The SDK shares the CLI’s
@@ -123,8 +128,16 @@ Use `ListBankTransactions(opts)` to list transactions for a bank account.
 Set `AccountID` in `freeagent.ListBankTransactionsOptions` and optionally
 set `View`, `FromDate`, or `ToDate`. Dates use `YYYY-MM-DD`.
 
-Use `FetchAttachmentMap(accountID)` to look up transaction URLs that have
-an attachment on a transaction explanation.
+Use `ListBankTransactionExplanations(accountID)` to list explanations for a
+bank account with automatic pagination. Each explanation includes its own URL,
+the bank transaction URL, and the category and attachment URLs when available.
+Use `FetchAttachmentMap(accountID)` if you only need to know which transaction
+URLs have an attachment on an explanation.
+
+Use `ListBankTransactionExplanationAttachments(explanationID)` to get the
+attachment URL, filename, content type, size in bytes, and description for
+one explanation. Pass the internal explanation ID, not the bank transaction
+ID. This method returns metadata without downloading files.
 
 Use `ListCategories(opts)` to fetch the company's accounting categories, grouped
 into admin expenses, cost of sales, income, and general. Pass
@@ -189,6 +202,30 @@ Timeslip lists include an **Invoice ID** column showing the invoice linked by
 FreeAgent's `billed_on_invoice` field, or a blank if no link is returned.
 The ID is FreeAgent's internal invoice ID, not the invoice reference (such as
 `056`). JSON timeslip output includes `invoice_id` and `invoice_url`.
+
+### Bank transaction explanations
+
+```bash
+freeagent bank-accounts explanations --account=17
+freeagent bank-accounts explanations --account=17 --json
+```
+
+Pass the bank account ID from `freeagent bank-accounts list`. The table shows
+explanation and transaction IDs, the category code when present, and whether
+there is an attachment. JSON retains the full resource URLs. The command does
+not modify explanations or download attachments.
+
+To see which files are attached, use the **Explanation ID** from the list,
+not the **Transaction ID**:
+
+```bash
+freeagent bank-accounts explanation-attachments --explanation=31
+freeagent bank-accounts explanation-attachments --explanation=31 --json
+```
+
+The table shows the filename, content type, size in bytes, and description.
+JSON also includes each attachment's resource URL. The command does not
+download files.
 
 ### Categories
 
