@@ -42,7 +42,28 @@ jobs:
         run: go vet ./...
 
       - name: Test
-        run: go test ./...
+        if: matrix.os != 'ubuntu-latest'
+        run: go test -coverprofile=coverage.txt ./...
+
+      - name: Test with JUnit report
+        if: matrix.os == 'ubuntu-latest'
+        run: go run gotest.tools/gotestsum@v1.13.0 --junitfile=test-results.xml -- -coverprofile=coverage.txt ./...
+
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' && hashFiles('test-results.xml') != '' }}
+        uses: codecov/test-results-action@v1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./test-results.xml
+          disable_search: true
+
+      - name: Upload coverage reports to Codecov
+        if: matrix.os == 'ubuntu-latest'
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage.txt
+          disable_search: true
 
       - name: Verify go.mod is tidy
         run: |
