@@ -105,6 +105,9 @@ to list tasks for a project, and `ListTimeslips(opts)` to filter time entries
 by view, user, project, task, or date range. Your editor shows the accepted
 values in the method and options documentation.
 
+Use `GetProject(id)` to fetch a single project, including its contact URL and
+currency. Pass the internal numeric project ID, not the full project URL.
+
 Use `CreateTimeslip(opts)` to log time. Set `DatedOn` in `YYYY-MM-DD`
 format and pass `Hours` as a decimal string, such as `"1.5"`.
 Use `UpdateTimeslip(id, opts)` to change an existing entry: leave fields
@@ -119,6 +122,15 @@ Use `GetInvoice(id)` to fetch invoice details and line items. Pass the internal
 numeric ID from the invoice URL, not the invoice reference. For example, if a
 `Timeslip.InvoiceURL` ends in `/invoices/17`, call `GetInvoice("17")`.
 Monetary values are returned as decimal strings.
+
+Use `CreateInvoice(opts)` with `freeagent.CreateInvoiceOptions` to create a
+draft invoice. Set `Contact` to the contact's resource URL, `DatedOn` to a
+`YYYY-MM-DD` date, and `PaymentTermsInDays` to the number of days (`0` means due
+on receipt). For a project invoice, set `Project` to its resource URL and
+`IncludeTimeslips` to the desired FreeAgent grouping value, such as
+`billed_grouped_by_single_timeslip`. The SDK does not apply the CLI's defaults
+or provide a dry run. It returns the created invoice's fields as a
+`map[string]any`, without the outer `invoice` wrapper.
 
 Use `ListBankAccounts(view)` to list bank accounts. Pass `""` for
 FreeAgent’s default view, or use `standard_bank_accounts`,

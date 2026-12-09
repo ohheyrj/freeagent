@@ -1,12 +1,78 @@
 # FreeAgent API coverage
 
-This table describes dedicated resource endpoints in the current source tree,
-not necessarily the latest release. Paths are relative to `/v2`. See the
-[official FreeAgent API docs](https://dev.freeagent.com/docs) for the full API.
+**Go SDK: 21.2% (11 of 52 API areas) · CLI: 21.2% (11 of 52 API areas)**
 
-A dash means no dedicated support. Parentheses indicate a request made
-internally by a CLI command. The SDK's `Client.APIRequest`, `Client.DoRequest`,
-and `Paginate` helpers can be used for endpoints without a dedicated method.
+Each percentage counts API areas with at least one supported operation,
+including OAuth. It measures API areas covered, not individual endpoints.
+
+This page tracks the current source tree, not necessarily the latest release.
+The first table lists every API resource area in the
+[official FreeAgent API index](https://dev.freeagent.com/docs), plus OAuth.
+**Partial** means at least one operation is supported, not the entire API.
+A dash means no dedicated support. Generic SDK helpers such as
+`Client.APIRequest`, `Client.DoRequest`, and `Paginate` do not count as coverage.
+
+## API resource coverage
+
+| FreeAgent API documentation | Go SDK | CLI |
+| --- | --- | --- |
+| [Account Locks](https://dev.freeagent.com/docs/account_locks) | — | — |
+| [Accountancy Practice API](https://dev.freeagent.com/docs/accountancy_practice_api) | — | — |
+| [Attachments](https://dev.freeagent.com/docs/attachments) | — | — |
+| [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | — | — |
+| [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Partial | Partial |
+| [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | — | — |
+| [Bank Transaction Explanation Attachments](https://dev.freeagent.com/docs/bank_transaction_explanation_attachments) | Partial | Partial |
+| [Bank Transaction Explanations](https://dev.freeagent.com/docs/bank_transaction_explanations) | Partial | Partial |
+| [Bank Transactions](https://dev.freeagent.com/docs/bank_transactions) | Partial | Partial |
+| [Bills](https://dev.freeagent.com/docs/bills) | — | — |
+| [Capital Asset Types](https://dev.freeagent.com/docs/capital_asset_types) | — | — |
+| [Capital Assets](https://dev.freeagent.com/docs/capital_assets) | — | — |
+| [Cashflow](https://dev.freeagent.com/docs/cashflow) | — | — |
+| [Categories](https://dev.freeagent.com/docs/categories) | Partial | Partial |
+| [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | — | — |
+| [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — | — |
+| [Company](https://dev.freeagent.com/docs/company) | — | — |
+| [Contacts](https://dev.freeagent.com/docs/contacts) | — | — |
+| [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | — | — |
+| [Credit Note Reconciliations](https://dev.freeagent.com/docs/credit_note_reconciliations) | — | — |
+| [Credit Notes](https://dev.freeagent.com/docs/credit_notes) | — | — |
+| [Currencies](https://dev.freeagent.com/docs/currencies) | — | — |
+| [Depreciation Profiles](https://dev.freeagent.com/docs/depreciation_profiles) | — | — |
+| [Email Addresses](https://dev.freeagent.com/docs/email_addresses) | — | — |
+| [Estimates](https://dev.freeagent.com/docs/estimates) | — | — |
+| [Expenses](https://dev.freeagent.com/docs/expenses) | — | — |
+| [Final Accounts Reports](https://dev.freeagent.com/docs/final_accounts_reports) | — | — |
+| [Hire Purchases](https://dev.freeagent.com/docs/hire_purchases) | — | — |
+| [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | — | — |
+| [Invoices](https://dev.freeagent.com/docs/invoices) | Partial | Partial |
+| [Journal Sets](https://dev.freeagent.com/docs/journal_sets) | — | — |
+| [MTD Income Tax Returns](https://dev.freeagent.com/docs/mtd_income_tax_returns) | — | — |
+| [Notes](https://dev.freeagent.com/docs/notes) | — | — |
+| [OAuth](https://dev.freeagent.com/docs/oauth) | Code exchange and automatic refresh | `auth login` and automatic refresh |
+| [Payroll](https://dev.freeagent.com/docs/payroll) | — | — |
+| [Payroll Profiles](https://dev.freeagent.com/docs/payroll_profiles) | — | — |
+| [Price List Items](https://dev.freeagent.com/docs/price_list_items) | — | — |
+| [Profit & Loss](https://dev.freeagent.com/docs/profit_and_loss) | — | — |
+| [Projects](https://dev.freeagent.com/docs/projects) | Partial | Partial |
+| [Properties](https://dev.freeagent.com/docs/properties) | — | — |
+| [Recurring Invoices](https://dev.freeagent.com/docs/recurring_invoices) | — | — |
+| [Sales Tax](https://dev.freeagent.com/docs/sales_tax) | — | — |
+| [Sales Tax Periods](https://dev.freeagent.com/docs/sales_tax_periods) | — | — |
+| [Self Assessment Returns](https://dev.freeagent.com/docs/self_assessment_returns) | — | — |
+| [Stock Items](https://dev.freeagent.com/docs/stock_items) | — | — |
+| [Tasks](https://dev.freeagent.com/docs/tasks) | Partial | Partial |
+| [Timeslips](https://dev.freeagent.com/docs/timeslips) | Partial | Partial |
+| [Tracking Groups](https://dev.freeagent.com/docs/tracking_groups) | — | — |
+| [Transactions](https://dev.freeagent.com/docs/transactions) | — | — |
+| [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | — | — |
+| [Users](https://dev.freeagent.com/docs/users) | Partial | Partial |
+| [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | — | — |
+
+## Supported operations
+
+Paths are relative to `/v2`. Parentheses indicate a request made internally
+by a CLI command, rather than a standalone command for that endpoint.
 
 | Endpoint | Go SDK | CLI | Scope |
 | --- | --- | --- | --- |
@@ -17,12 +83,15 @@ and `Paginate` helpers can be used for endpoints without a dedicated method.
 | `GET /categories` | `Client.ListCategories` | `categories list` | Returns categories grouped by type; supports `sub_accounts=true`. The CLI can filter by group locally. |
 | `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
 | `GET /invoices/:id` | `Client.GetInvoice` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
-| `POST /invoices` | — | `invoices create` | Creates a draft invoice from a project's unbilled timeslips. |
+| `POST /invoices` | `Client.CreateInvoice` | `invoices create` | Creates a draft invoice. The CLI uses this to bill a project's unbilled timeslips. |
 | `GET /projects` | `Client.ListProjects` | `projects list` | Lists projects by view. |
-| `GET /projects/:id` | — | (`invoices create`) | Fetches the project's contact and currency. |
+| `GET /projects/:id` | `Client.GetProject` | (`invoices create`) | Fetches a project by internal ID, including its contact URL and currency. |
 | `GET /tasks` | `Client.ListTasks` | `tasks list` | Lists tasks with an optional project filter. |
 | `GET /timeslips` | `Client.ListTimeslips` | `timeslips list` | Supports view, user, project, task, and date filters. |
 | `POST /timeslips` | `Client.CreateTimeslip` | `timeslips add` | Creates a time entry. |
 | `PUT /timeslips/:id` | `Client.UpdateTimeslip` | `timeslips update` | Updates only the specified fields. |
 | `DELETE /timeslips/:id` | `Client.DeleteTimeslip` | `timeslips delete` | Deletes a time entry. |
 | `GET /users` | `Client.ListUsers` | `users list` | Lists users in the default view. |
+| `GET /approve_app` | — | (`auth login`) | Opens the browser authorization page. |
+| `POST /token_endpoint` (authorization code) | `ExchangeAndSaveAuthorizationCode` | (`auth login`) | Exchanges an authorization code and caches the tokens. |
+| `POST /token_endpoint` (refresh token) | Automatic in `Client.DoRequest` | Automatic | Refreshes the access token after a `401` response. |
