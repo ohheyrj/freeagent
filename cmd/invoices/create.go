@@ -88,7 +88,7 @@ func newCreateCommand(newClient func() (*api.Client, error)) *cobra.Command {
 					Invoice api.CreateInvoiceOptions `json:"invoice"`
 				}{Invoice: input})
 			}
-			
+
 			invoice, err := client.CreateInvoice(input)
 			if err != nil {
 				return err
