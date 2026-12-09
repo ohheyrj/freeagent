@@ -5,6 +5,8 @@ import (
 	"net/url"
 )
 
+// BankTransactionAttachment describes an attachment returned on a bank
+// transaction. FileSize is measured in bytes.
 type BankTransactionAttachment struct {
 	URL         string `json:"url"`
 	FileName    string `json:"file_name"`
@@ -12,6 +14,8 @@ type BankTransactionAttachment struct {
 	FileSize    int    `json:"file_size"`
 }
 
+// BankTransaction represents an entry on a FreeAgent bank account. Amount
+// and UnexplainedAmount are decimal strings, and DatedOn uses YYYY-MM-DD.
 type BankTransaction struct {
 	URL               string                      `json:"url"`
 	Amount            string                      `json:"amount"`
@@ -26,25 +30,18 @@ type BankTransaction struct {
 	UpdatedAt         string                      `json:"updated_at"`
 }
 
-type bankTransactionExplanation struct {
-	BankTransaction string `json:"bank_transaction"`
-	Attachment      *struct {
-		URL string `json:"url"`
-	} `json:"attachment"`
-}
-
-// FetchAttachmentMap returns a set of transaction URLs that have at least one attachment.
+// FetchAttachmentMap returns a set of transaction URLs whose explanations
+// include at least one attachment URL. It does not inspect attachments on the
+// transaction itself or download files.
 func (c *Client) FetchAttachmentMap(accountID string) (map[string]bool, error) {
-	q := url.Values{}
-	q.Set("bank_account", BaseURL+"/bank_accounts/"+accountID)
-	explanations, err := Paginate[bankTransactionExplanation](c, "/bank_transaction_explanations?"+q.Encode(), "bank_transaction_explanations")
+	explanations, err := c.ListBankTransactionExplanations(accountID)
 	if err != nil {
 		return nil, err
 	}
 	m := make(map[string]bool, len(explanations))
 	for _, e := range explanations {
-		if e.Attachment != nil && e.Attachment.URL != "" {
-			m[e.BankTransaction] = true
+		if e.HasAttachment() {
+			m[e.BankTransactionURL] = true
 		}
 	}
 	return m, nil
@@ -56,13 +53,17 @@ var bankTransactionHeaders = map[string]string{
 
 // ListBankTransactionsOptions selects a bank account and optional transaction filters.
 type ListBankTransactionsOptions struct {
+	// AccountID is the required internal bank account ID, not its URL or account number.
 	AccountID string
-	View      string
-	FromDate  string // YYYY-MM-DD
-	ToDate    string // YYYY-MM-DD
+	// View is "all", "unexplained", "explained", "manual", "imported", or
+	// "marked_for_review". Empty uses FreeAgent's default.
+	View     string
+	FromDate string // YYYY-MM-DD
+	ToDate   string // YYYY-MM-DD
 }
 
-// ListBankTransactions returns transactions for the specified bank account.
+// ListBankTransactions fetches transactions for the specified bank account
+// with automatic pagination.
 func (c *Client) ListBankTransactions(opts ListBankTransactionsOptions) ([]BankTransaction, error) {
 	if opts.AccountID == "" {
 		return nil, fmt.Errorf("bank account ID is required")
