@@ -126,6 +126,13 @@ set `View`, `FromDate`, or `ToDate`. Dates use `YYYY-MM-DD`.
 Use `FetchAttachmentMap(accountID)` to look up transaction URLs that have
 an attachment on a transaction explanation.
 
+Use `ListCategories(opts)` to fetch the company's accounting categories, grouped
+into admin expenses, cost of sales, income, and general. Pass
+`freeagent.ListCategoriesOptions{}` for the default list, or set
+`IncludeSubAccounts: true` to show subaccounts instead of their parent accounts
+where available. Use the category's `URL`, not its `NominalCode`, when referencing
+it in a bank transaction explanation.
+
 
 ## Commands
 
@@ -182,6 +189,23 @@ Timeslip lists include an **Invoice ID** column showing the invoice linked by
 FreeAgent's `billed_on_invoice` field, or a blank if no link is returned.
 The ID is FreeAgent's internal invoice ID, not the invoice reference (such as
 `056`). JSON timeslip output includes `invoice_id` and `invoice_url`.
+
+### Categories
+
+```bash
+freeagent categories list
+freeagent categories list --group=income
+freeagent categories list --group=general --sub-accounts
+freeagent categories list --group=admin_expenses --json
+```
+
+`--group` accepts `all` (default), `admin_expenses`, `cost_of_sales`, `income`,
+and `general`. The CLI filters the results locally. `--sub-accounts` shows
+subaccounts instead of their parent accounts where available.
+
+Table output shows the group, nominal code, and description. JSON output keeps
+the four group keys and includes category URLs; with `--group`, unselected
+groups are `null`.
 
 ### Invoices
 

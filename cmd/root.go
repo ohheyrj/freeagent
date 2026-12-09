@@ -10,6 +10,7 @@ import (
 	"github.com/ohheyrj/freeagent/cmd/tasks"
 	"github.com/ohheyrj/freeagent/cmd/timeslips"
 	"github.com/ohheyrj/freeagent/cmd/users"
+	"github.com/ohheyrj/freeagent/cmd/categories"
 )
 
 // version is set at build time via -ldflags "-X github.com/ohheyrj/freeagent/cmd.version=..."
@@ -29,6 +30,7 @@ func init() {
 	rootCmd.AddCommand(tasks.Cmd)
 	rootCmd.AddCommand(users.Cmd)
 	rootCmd.AddCommand(timeslips.Cmd)
+	rootCmd.AddCommand(categories.Cmd)
 }
 
 func Execute() error {
