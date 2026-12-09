@@ -13,6 +13,7 @@ and `Paginate` helpers can be used for endpoints without a dedicated method.
 | `GET /bank_accounts` | `Client.ListBankAccounts` | `bank-accounts list` | Lists bank accounts by view. |
 | `GET /bank_transactions` | `Client.ListBankTransactions` | `bank-accounts transactions` | Lists transactions for a bank account, with view and date filters. |
 | `GET /bank_transaction_explanations` | `Client.FetchAttachmentMap` | (`bank-accounts transactions`) | Identifies transactions with attachments on their explanations; does not download attachments. |
+| `GET /categories` | `Client.ListCategories` | `categories list` | Returns categories grouped by type; supports `sub_accounts=true`. The CLI can filter by group locally. |
 | `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
 | `GET /invoices/:id` | `Client.GetInvoice` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `POST /invoices` | — | `invoices create` | Creates a draft invoice from a project's unbilled timeslips. |

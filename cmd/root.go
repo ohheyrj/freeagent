@@ -5,6 +5,7 @@ import (
 
 	"github.com/ohheyrj/freeagent/cmd/auth"
 	bankaccounts "github.com/ohheyrj/freeagent/cmd/bank_accounts"
+	"github.com/ohheyrj/freeagent/cmd/categories"
 	"github.com/ohheyrj/freeagent/cmd/invoices"
 	"github.com/ohheyrj/freeagent/cmd/projects"
 	"github.com/ohheyrj/freeagent/cmd/tasks"
@@ -29,6 +30,7 @@ func init() {
 	rootCmd.AddCommand(tasks.Cmd)
 	rootCmd.AddCommand(users.Cmd)
 	rootCmd.AddCommand(timeslips.Cmd)
+	rootCmd.AddCommand(categories.Cmd)
 }
 
 func Execute() error {
