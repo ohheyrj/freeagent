@@ -5,12 +5,12 @@ import (
 
 	"github.com/ohheyrj/freeagent/cmd/auth"
 	bankaccounts "github.com/ohheyrj/freeagent/cmd/bank_accounts"
+	"github.com/ohheyrj/freeagent/cmd/categories"
 	"github.com/ohheyrj/freeagent/cmd/invoices"
 	"github.com/ohheyrj/freeagent/cmd/projects"
 	"github.com/ohheyrj/freeagent/cmd/tasks"
 	"github.com/ohheyrj/freeagent/cmd/timeslips"
 	"github.com/ohheyrj/freeagent/cmd/users"
-	"github.com/ohheyrj/freeagent/cmd/categories"
 )
 
 // version is set at build time via -ldflags "-X github.com/ohheyrj/freeagent/cmd.version=..."
