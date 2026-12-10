@@ -3,9 +3,9 @@ package bankaccounts
 import (
 	"encoding/json"
 	"fmt"
+	"math/big"
 	"regexp"
 	"strings"
-	"time"
 
 	"github.com/ohheyrj/freeagent/freeagent"
 	"github.com/spf13/cobra"
@@ -16,7 +16,7 @@ func init() {
 }
 
 func newExplainCommand(newClient func() (*freeagent.Client, error)) *cobra.Command {
-	var transactionID, category, date, amount, description string
+	var transactionID, category, description string
 	var dryRun bool
 	cmd := &cobra.Command{
 		Use:   "explain",
@@ -28,13 +28,6 @@ func newExplainCommand(newClient func() (*freeagent.Client, error)) *cobra.Comma
 			}
 			if strings.TrimSpace(category) == "" {
 				return fmt.Errorf("--category is required")
-			}
-			if _, err := time.Parse(time.DateOnly, date); err != nil {
-				return fmt.Errorf("--date must be a valid date in YYYY-MM-DD format")
-			}
-			if !regexp.MustCompile(`^-[0-9]+(\.[0-9]+)?$`).MatchString(amount) ||
-				strings.Trim(amount, "-0.") == "" {
-				return fmt.Errorf("--amount must be a negative decimal, such as -10.80")
 			}
 			if strings.TrimSpace(description) == "" {
 				return fmt.Errorf("--description is required")
@@ -69,14 +62,28 @@ func newExplainCommand(newClient func() (*freeagent.Client, error)) *cobra.Comma
 				return fmt.Errorf("no category URL found for nominal code %q", code)
 			}
 
+			transaction, err := client.GetBankTransaction(transactionID)
+			if err != nil {
+				return fmt.Errorf("get bank transaction: %w", err)
+			}
+			amount, ok := new(big.Rat).SetString(transaction.Amount)
+			if !ok || amount.Sign() >= 0 {
+				return fmt.Errorf("transaction %s is not an outgoing payment", transactionID)
+			}
+
+			unexplained, ok := new(big.Rat).SetString(transaction.UnexplainedAmount)
+			if !ok || unexplained.Cmp(amount) != 0 {
+				return fmt.Errorf("transaction %s is not fully unexplained", transactionID)
+			}
+
 			payload := struct {
 				Explanation freeagent.CreateBankTransactionExplanationOptions `json:"bank_transaction_explanation"`
 			}{
 				Explanation: freeagent.CreateBankTransactionExplanationOptions{
 					BankTransactionURL: strings.TrimRight(freeagent.BaseURL, "/") + "/bank_transactions/" + transactionID,
 					CategoryURL:        categoryURL,
-					DatedOn:            date,
-					GrossValue:         amount,
+					DatedOn:            transaction.DatedOn,
+					GrossValue:         transaction.Amount,
 					Description:        description,
 				},
 			}
@@ -99,8 +106,6 @@ func newExplainCommand(newClient func() (*freeagent.Client, error)) *cobra.Comma
 	}
 	cmd.Flags().StringVar(&transactionID, "transaction", "", "bank transaction ID")
 	cmd.Flags().StringVar(&category, "category", "", "category nominal code")
-	cmd.Flags().StringVar(&date, "date", "", "transaction date (YYYY-MM-DD)")
-	cmd.Flags().StringVar(&amount, "amount", "", "signed decimal amount, e.g. -10.80")
 	cmd.Flags().StringVar(&description, "description", "", "explanation description")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "print the payload without creating an explanation")
 	return cmd

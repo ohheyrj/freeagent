@@ -78,8 +78,9 @@ by a CLI command, rather than a standalone command for that endpoint.
 | --- | --- | --- | --- |
 | `GET /bank_accounts` | `Client.ListBankAccounts` | `bank-accounts list` | Lists bank accounts by view. |
 | `GET /bank_transactions` | `Client.ListBankTransactions` | `bank-accounts transactions` | Lists transactions for a bank account, with view and date filters. |
+| `GET /bank_transactions/:id` | `Client.GetBankTransaction` | (`bank-accounts explain`) | Fetches one transaction by internal ID, including its date, amount, and unexplained amount. |
 | `GET /bank_transaction_explanations` | `Client.ListBankTransactionExplanations`, `Client.FetchAttachmentMap` | `bank-accounts explanations`, (`bank-accounts transactions`) | Lists explanations by bank account and exposes explanation, transaction, category, and attachment URLs in JSON. Does not download attachments. |
-| `POST /bank_transaction_explanations` | `Client.CreateBankTransactionExplanation` | `bank-accounts explain` | Categorizes an existing transaction. The CLI supports outgoing payments and can preview the payload with `--dry-run`. |
+| `POST /bank_transaction_explanations` | `Client.CreateBankTransactionExplanation` | `bank-accounts explain` | Categorizes an existing transaction. The CLI supports fully unexplained outgoing payments and can preview the payload with `--dry-run`. |
 | `GET /bank_transaction_explanations/:id/attachments` | `Client.ListBankTransactionExplanationAttachments` | `bank-accounts explanation-attachments` | Lists attachment metadata for one explanation by its internal ID. Does not download files. |
 | `GET /categories` | `Client.ListCategories` | `categories list` | Returns categories grouped by type; supports `sub_accounts=true`. The CLI can filter by group locally. |
 | `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |

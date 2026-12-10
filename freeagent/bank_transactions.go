@@ -2,7 +2,9 @@ package freeagent
 
 import (
 	"fmt"
+	"net/http"
 	"net/url"
+	"strconv"
 )
 
 // BankTransactionAttachment describes an attachment returned on a bank
@@ -89,4 +91,24 @@ func (c *Client) ListBankTransactions(opts ListBankTransactionsOptions) ([]BankT
 	}
 
 	return Paginate[BankTransaction](c, "/bank_transactions?"+q.Encode(), "bank_transactions", bankTransactionHeaders)
+}
+
+// GetBankTransaction retrieves details of a given transaction ID.
+// GetBankTransaction fetches one bank transaction by its internal numeric ID.
+func (c *Client) GetBankTransaction(id string) (BankTransaction, error) {
+	n, err := strconv.ParseUint(id, 10, 64)
+	if err != nil || n == 0 {
+		return BankTransaction{}, fmt.Errorf("invalid transaction ID: %q: must be a positive integer", id)
+	}
+	endpoint := "/bank_transactions/" + id
+
+	var result struct {
+		BankTransaction BankTransaction `json:"bank_transaction"`
+	}
+
+	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result, bankTransactionHeaders); err != nil {
+		return BankTransaction{}, err
+	}
+	return result.BankTransaction, nil
+
 }
