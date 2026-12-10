@@ -139,6 +139,8 @@ FreeAgent’s default view, or use `standard_bank_accounts`,
 Use `ListBankTransactions(opts)` to list transactions for a bank account.
 Set `AccountID` in `freeagent.ListBankTransactionsOptions` and optionally
 set `View`, `FromDate`, or `ToDate`. Dates use `YYYY-MM-DD`.
+Use `GetBankTransaction(id)` to fetch one transaction by its internal ID,
+including its date, amount, and unexplained amount.
 
 Use `ListBankTransactionExplanations(accountID)` to list explanations for a
 bank account with automatic pagination. Each explanation includes its own URL,
@@ -248,22 +250,22 @@ download files.
 #### Explain an existing payment
 
 Use `bank-accounts transactions --account=17 --view=unexplained` to find the
-transaction ID, date, and amount. Use `categories list --group=admin_expenses`
+transaction ID. Use `categories list --group=admin_expenses`
 to look up the nominal code. For example, preview an explanation in sandbox:
 
 ```bash
 FREEAGENT_BASE_URL=https://api.sandbox.freeagent.com/v2 \
   freeagent bank-accounts explain --transaction=23 --category=269 \
-    --date=2026-12-10 --amount=-10.80 \
     --description='Sandbox software subscription' --dry-run
 ```
 
 Pass the transaction ID, not the bank account or explanation ID. The command
-resolves the nominal code against the default category list and requires a
-negative amount. `--dry-run` looks up the category and prints the request JSON
-without sending it. Omit `--dry-run` to create the explanation and print its
-URL. Transfers, invoice matching, and attaching files are not supported by
-this command.
+fetches the date and amount from FreeAgent; `--date` and `--amount` are no
+longer accepted. It resolves the nominal code against the default category
+list and only accepts fully unexplained outgoing payments. `--dry-run` makes
+both lookups and prints the request JSON without sending a POST. Omit
+`--dry-run` to create the explanation and print its URL. Transfers, invoice
+matching, and attaching files are not supported by this command.
 
 #### Seed a sandbox payment
 
