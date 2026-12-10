@@ -146,6 +146,12 @@ the bank transaction URL, and the category and attachment URLs when available.
 Use `FetchAttachmentMap(accountID)` if you only need to know which transaction
 URLs have an attachment on an explanation.
 
+Use `CreateBankTransactionExplanation(opts)` to categorize an existing bank
+transaction. Set `BankTransactionURL` and `CategoryURL` to their full resource
+URLs, `DatedOn` to the transaction date (`YYYY-MM-DD`), `GrossValue` to a signed
+decimal string in the account's currency, and `Description` to the explanation
+text. This SDK method sends a POST directly; it does not support dry runs.
+
 Use `ListBankTransactionExplanationAttachments(explanationID)` to get the
 attachment URL, filename, content type, size in bytes, and description for
 one explanation. Pass the internal explanation ID, not the bank transaction
@@ -238,6 +244,45 @@ freeagent bank-accounts explanation-attachments --explanation=31 --json
 The table shows the filename, content type, size in bytes, and description.
 JSON also includes each attachment's resource URL. The command does not
 download files.
+
+#### Explain an existing payment
+
+Use `bank-accounts transactions --account=17 --view=unexplained` to find the
+transaction ID, date, and amount. Use `categories list --group=admin_expenses`
+to look up the nominal code. For example, preview an explanation in sandbox:
+
+```bash
+FREEAGENT_BASE_URL=https://api.sandbox.freeagent.com/v2 \
+  freeagent bank-accounts explain --transaction=23 --category=269 \
+    --date=2026-12-10 --amount=-10.80 \
+    --description='Sandbox software subscription' --dry-run
+```
+
+Pass the transaction ID, not the bank account or explanation ID. The command
+resolves the nominal code against the default category list and requires a
+negative amount. `--dry-run` looks up the category and prints the request JSON
+without sending it. Omit `--dry-run` to create the explanation and print its
+URL. Transfers, invoice matching, and attaching files are not supported by
+this command.
+
+#### Seed a sandbox payment
+
+To import a test payment without creating an explanation, use Bash, `jq`, and
+`curl`. Log in to the sandbox first and use a sandbox bank account ID:
+
+```bash
+export FREEAGENT_BASE_URL=https://api.sandbox.freeagent.com/v2
+freeagent auth login
+freeagent bank-accounts list
+bash scripts/seed-sandbox.sh 17          # preview only
+bash scripts/seed-sandbox.sh --apply 17  # upload to sandbox account 17
+```
+
+Pass an optional `YYYY-MM-DD` after the account ID to override today's UTC date.
+The script uses the sandbox CLI token cache or `FREEAGENT_SANDBOX_ACCESS_TOKEN`.
+It does not refresh expired tokens. A successful upload is not a guarantee that
+FreeAgent imported the payment; use the printed command to check the account.
+Each upload uses a new reference, so rerunning can create another test payment.
 
 ### Categories
 

@@ -1,6 +1,8 @@
 package freeagent
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/url"
 )
@@ -51,6 +53,18 @@ type BankTransactionExplanationAttachment struct {
 	FileSize    int    `json:"file_size"`
 }
 
+// CreateBankTransactionExplanationOptions supplies the fields for categorizing
+// an existing bank transaction. Use full resource URLs for the transaction and
+// category, a YYYY-MM-DD date, and a signed decimal string for GrossValue in
+// the bank account's currency. Outgoing payments have a negative GrossValue.
+type CreateBankTransactionExplanationOptions struct {
+	BankTransactionURL string `json:"bank_transaction"`
+	CategoryURL        string `json:"category"`
+	DatedOn            string `json:"dated_on"`
+	GrossValue         string `json:"gross_value"`
+	Description        string `json:"description"`
+}
+
 // ListBankTransactionExplanationAttachments returns attachment metadata, not
 // file contents. Pass the internal explanation ID, not the bank transaction ID.
 func (c *Client) ListBankTransactionExplanationAttachments(explanationId string) ([]BankTransactionExplanationAttachment, error) {
@@ -62,4 +76,30 @@ func (c *Client) ListBankTransactionExplanationAttachments(explanationId string)
 		return nil, err
 	}
 	return result.Attachments, nil
+}
+
+// CreateBankTransactionExplanation creates an explanation for an existing bank
+// transaction. If the response body omits the explanation URL, it uses the
+// Location header when present. This method sends a POST; it does not preview
+// the request or look up category codes.
+func (c *Client) CreateBankTransactionExplanation(opts CreateBankTransactionExplanationOptions) (BankTransactionExplanation, error) {
+	payload := struct {
+		Explanation CreateBankTransactionExplanationOptions `json:"bank_transaction_explanation"`
+	}{Explanation: opts}
+	endpoint := "/bank_transaction_explanations"
+
+	var result struct {
+		Explanation BankTransactionExplanation `json:"bank_transaction_explanation"`
+	}
+	resp, body, err := c.DoRequest(http.MethodPost, endpoint, payload)
+	if err != nil {
+		return BankTransactionExplanation{}, err
+	}
+	if err := json.Unmarshal(body, &result); err != nil {
+		return BankTransactionExplanation{}, fmt.Errorf("decode created explanation: %w", err)
+	}
+	if result.Explanation.URL == "" {
+		result.Explanation.URL = resp.Header.Get("Location")
+	}
+	return result.Explanation, nil
 }
