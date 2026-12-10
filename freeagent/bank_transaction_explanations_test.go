@@ -1,7 +1,9 @@
 package freeagent
 
 import (
+	"encoding/json"
 	"io"
+	"maps"
 	"net/http"
 	"strings"
 	"testing"
@@ -129,5 +131,68 @@ func TestFetchAttachmentMap(t *testing.T) {
 	const plural = "https://api.freeagent.com/v2/bank_transactions/26"
 	if len(got) != 2 || !got[singular] || !got[plural] {
 		t.Errorf("FetchAttachmentMap = %v, want only %s and %s", got, singular, plural)
+	}
+}
+
+func TestCreateBankTransactionExplanation(t *testing.T) {
+	opts := CreateBankTransactionExplanationOptions{
+		BankTransactionURL: BaseURL + "/bank_transactions/23",
+		CategoryURL:        BaseURL + "/categories/285",
+		DatedOn:            "2026-12-07",
+		GrossValue:         "-10.80",
+		Description:        "Software subscription",
+	}
+	wantFields := map[string]string{
+		"bank_transaction": opts.BankTransactionURL,
+		"category":         opts.CategoryURL,
+		"dated_on":         opts.DatedOn,
+		"gross_value":      opts.GrossValue,
+		"description":      opts.Description,
+	}
+
+	calls := 0
+	wantLocation := BaseURL + "/bank_transaction_explanations/31"
+	client := &Client{HTTPClient: &http.Client{
+		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+			calls++
+			wantURL := BaseURL + "/bank_transaction_explanations"
+			if req.Method != http.MethodPost || req.URL.String() != wantURL {
+				t.Errorf("request = %s %s, want POST %s", req.Method, req.URL, wantURL)
+			}
+
+			var payload map[string]map[string]string
+			if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
+				t.Fatalf("decode request: %v", err)
+			}
+			if len(payload) != 1 || !maps.Equal(payload["bank_transaction_explanation"], wantFields) {
+				t.Errorf("payload = %v, want bank_transaction_explanation with %v", payload, wantFields)
+			}
+
+			return &http.Response{
+				StatusCode: http.StatusCreated,
+				Header:     http.Header{"Location": {wantLocation}},
+				Body: io.NopCloser(strings.NewReader(`{
+					"bank_transaction_explanation": {
+						"bank_transaction": "https://api.freeagent.com/v2/bank_transactions/23",
+						"category": "https://api.freeagent.com/v2/categories/285"
+					}
+				}`)),
+			}, nil
+		}),
+	}}
+
+	got, err := client.CreateBankTransactionExplanation(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.URL != wantLocation {
+		t.Errorf("URL = %q, want %q from Location", got.URL, wantLocation)
+	}
+	if calls != 1 {
+		t.Errorf("sent %d requests, want 1", calls)
+	}
+	if got.BankTransactionURL != "https://api.freeagent.com/v2/bank_transactions/23" ||
+		got.CategoryURL != "https://api.freeagent.com/v2/categories/285" {
+		t.Errorf("unexpected explanation: %+v", got)
 	}
 }
