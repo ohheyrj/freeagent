@@ -3,7 +3,6 @@ package invoices
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
 	"path"
 	"regexp"
 	"strings"
@@ -24,20 +23,6 @@ type createOptions struct {
 	project, date, currency, reference, comments, grouping string
 	terms                                                  int
 	asJSON, dryRun                                         bool
-}
-
-type invoiceInput struct {
-	Contact              string `json:"contact"`
-	Project              string `json:"project"`
-	DatedOn              string `json:"dated_on"`
-	PaymentTermsInDays   int    `json:"payment_terms_in_days"`
-	Currency             string `json:"currency"`
-	Reference            string `json:"reference,omitempty"`
-	Comments             string `json:"comments,omitempty"`
-	IncludeTimeslips     string `json:"include_timeslips"`
-	IncludeExpenses      any    `json:"include_expenses"`
-	IncludeEstimates     any    `json:"include_estimates"`
-	SendNewInvoiceEmails bool   `json:"send_new_invoice_emails"`
 }
 
 func newCreateCommand(newClient func() (*api.Client, error)) *cobra.Command {
@@ -77,53 +62,49 @@ func newCreateCommand(newClient func() (*api.Client, error)) *cobra.Command {
 				return err
 			}
 			projectURL := strings.TrimRight(api.BaseURL, "/") + "/projects/" + opts.project
-			var project struct {
-				Project struct {
-					Contact  string `json:"contact"`
-					Currency string `json:"currency"`
-				} `json:"project"`
+			project, err := client.GetProject(opts.project)
+			if err != nil {
+				return err
 			}
-			if err := client.APIRequest(http.MethodGet, "/projects/"+opts.project, nil, &project); err != nil {
-				return fmt.Errorf("fetch project: %w", err)
-			}
-			if project.Project.Contact == "" {
+
+			if project.ContactURL == "" {
 				return fmt.Errorf("project %s has no contact", opts.project)
 			}
 			if currency == "" {
-				currency = project.Project.Currency
+				currency = project.Currency
 			}
 			if currency == "" {
 				return fmt.Errorf("project %s has no currency; specify --currency", opts.project)
 			}
-			payload := struct {
-				Invoice invoiceInput `json:"invoice"`
-			}{Invoice: invoiceInput{
-				Contact: project.Project.Contact, Project: projectURL,
+			input := api.CreateInvoiceOptions{
+				Contact: project.ContactURL, Project: projectURL,
 				DatedOn: date, PaymentTermsInDays: opts.terms, Currency: currency,
 				Reference: opts.reference, Comments: opts.comments, IncludeTimeslips: grouping,
-			}}
+			}
 			enc := json.NewEncoder(cmd.OutOrStdout())
 			enc.SetIndent("", "  ")
 			if opts.dryRun {
-				return enc.Encode(payload)
+				return enc.Encode(struct {
+					Invoice api.CreateInvoiceOptions `json:"invoice"`
+				}{Invoice: input})
 			}
-			var result struct {
-				Invoice map[string]any `json:"invoice"`
+
+			invoice, err := client.CreateInvoice(input)
+			if err != nil {
+				return err
 			}
-			if err := client.APIRequest(http.MethodPost, "/invoices", payload, &result); err != nil {
-				return fmt.Errorf("create invoice: %w", err)
-			}
-			invoiceURL, _ := result.Invoice["url"].(string)
+
+			invoiceURL, _ := invoice["url"].(string)
 			if invoiceURL == "" {
 				return fmt.Errorf("invoice creation returned no invoice URL; check FreeAgent before retrying")
 			}
 			id := path.Base(invoiceURL)
 			if opts.asJSON {
-				result.Invoice["id"] = id
-				return enc.Encode(result.Invoice)
+				invoice["id"] = id
+				return enc.Encode(invoice)
 			}
 			_, err = fmt.Fprintf(cmd.OutOrStdout(), "Created invoice %s (reference %v, status %v): %v %v\n",
-				id, result.Invoice["reference"], result.Invoice["status"], result.Invoice["total_value"], result.Invoice["currency"])
+				id, invoice["reference"], invoice["status"], invoice["total_value"], invoice["currency"])
 			return err
 		},
 	}

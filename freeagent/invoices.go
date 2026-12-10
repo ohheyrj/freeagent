@@ -39,6 +39,24 @@ type ListInvoicesOptions struct {
 	View string
 }
 
+// CreateInvoiceOptions describes the fields sent to FreeAgent to create a draft
+// invoice. Contact and Project take resource URLs. Supply Contact, DatedOn
+// (YYYY-MM-DD), and PaymentTermsInDays; zero days means due on receipt.
+// The SDK does not fill in a date or payment terms from the CLI defaults.
+type CreateInvoiceOptions struct {
+	Contact              string `json:"contact"`
+	Project              string `json:"project"`
+	DatedOn              string `json:"dated_on"`
+	PaymentTermsInDays   int    `json:"payment_terms_in_days"`
+	Currency             string `json:"currency"`
+	Reference            string `json:"reference,omitempty"`
+	Comments             string `json:"comments,omitempty"`
+	IncludeTimeslips     string `json:"include_timeslips"`
+	IncludeExpenses      any    `json:"include_expenses"`
+	IncludeEstimates     any    `json:"include_estimates"`
+	SendNewInvoiceEmails bool   `json:"send_new_invoice_emails"`
+}
+
 // GetInvoice looks up an invoice by its internal numeric ID, not its reference.
 func (c *Client) GetInvoice(id string) (Invoice, error) {
 	n, err := strconv.ParseUint(id, 10, 64)
@@ -68,6 +86,22 @@ func (c *Client) ListInvoices(opts ListInvoicesOptions) ([]Invoice, error) {
 	}
 
 	return Paginate[Invoice](c, endpoint, "invoices")
+}
+
+// CreateInvoice posts a draft invoice to FreeAgent and returns the fields of
+// the created invoice as a map, without the outer "invoice" wrapper.
+func (c *Client) CreateInvoice(opts CreateInvoiceOptions) (map[string]any, error) {
+	payload := struct {
+		Invoice CreateInvoiceOptions `json:"invoice"`
+	}{Invoice: opts}
+
+	var result struct {
+		Invoice map[string]any `json:"invoice"`
+	}
+	if err := c.APIRequest(http.MethodPost, "/invoices", payload, &result); err != nil {
+		return nil, fmt.Errorf("create invoice: %w", err)
+	}
+	return result.Invoice, nil
 }
 
 var invoiceMonthsView = regexp.MustCompile(`^last_[1-9][0-9]*_months$`)
