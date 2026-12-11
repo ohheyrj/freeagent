@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 21.2% (11 of 52 API areas) · CLI: 21.2% (11 of 52 API areas)**
+**Go SDK: 23.1% (12 of 52 API areas) · CLI: 21.2% (11 of 52 API areas)**
 
 Each percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -33,7 +33,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | — | — |
 | [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — | — |
 | [Company](https://dev.freeagent.com/docs/company) | — | — |
-| [Contacts](https://dev.freeagent.com/docs/contacts) | — | — |
+| [Contacts](https://dev.freeagent.com/docs/contacts) | Partial | — |
 | [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | — | — |
 | [Credit Note Reconciliations](https://dev.freeagent.com/docs/credit_note_reconciliations) | — | — |
 | [Credit Notes](https://dev.freeagent.com/docs/credit_notes) | — | — |
@@ -83,6 +83,8 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `POST /bank_transaction_explanations` | `Client.CreateBankTransactionExplanation` | `bank-accounts explain` | Categorizes an existing transaction. The CLI supports fully unexplained outgoing payments and can preview the payload with `--dry-run`. |
 | `GET /bank_transaction_explanations/:id/attachments` | `Client.ListBankTransactionExplanationAttachments` | `bank-accounts explanation-attachments` | Lists attachment metadata for one explanation by its internal ID. Does not download files. |
 | `GET /categories` | `Client.ListCategories` | `categories list` | Returns categories grouped by type; supports `sub_accounts=true`. The CLI can filter by group locally. |
+| `GET /contacts` | `Client.ListContacts` | — | Paginates contacts by view. Defaults to active contacts; `all` includes hidden contacts. |
+| `GET /contacts/:id` | `Client.GetContact` | — | Looks up a contact's resource URL and name fields by internal numeric ID. |
 | `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
 | `GET /invoices/:id` | `Client.GetInvoice` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `POST /invoices` | `Client.CreateInvoice` | `invoices create` | Creates a draft invoice. The CLI uses this to bill a project's unbilled timeslips. |
