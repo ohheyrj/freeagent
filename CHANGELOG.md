@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/ohheyrj/freeagent/compare/v0.6.0...v0.7.0) (2026-12-11)
+
+
+### Features
+
+* **cli:** show bank explanation details and review status ([#20](https://github.com/ohheyrj/freeagent/issues/20)) ([53bef12](https://github.com/ohheyrj/freeagent/commit/53bef12f3c51c12b94355825905be9c4bea4fc83))
+* **sdk:** add read-only contacts support ([#18](https://github.com/ohheyrj/freeagent/issues/18)) ([8d0800e](https://github.com/ohheyrj/freeagent/commit/8d0800e53a3f1362b61364d8c86648556488642c)), closes [#17](https://github.com/ohheyrj/freeagent/issues/17)
+
 ## [0.6.0](https://github.com/ohheyrj/freeagent/compare/v0.5.0...v0.6.0) (2026-12-10)
 
 
