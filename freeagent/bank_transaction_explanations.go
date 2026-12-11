@@ -12,6 +12,10 @@ type BankTransactionExplanation struct {
 	URL                string `json:"url"`
 	BankTransactionURL string `json:"bank_transaction"`
 	CategoryURL        string `json:"category"`
+	MarkedForReview    bool   `json:"marked_for_review"`
+	DatedOn            string `json:"dated_on"`
+	Description        string `json:"description"`
+	GrossValue         string `json:"gross_value"`
 	Attachment         *struct {
 		URL string `json:"url"`
 	} `json:"attachment"`
