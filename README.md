@@ -114,6 +114,12 @@ Use `UpdateTimeslip(id, opts)` to change an existing entry: leave fields
 `nil` to keep them unchanged, or pass a pointer to an empty string to
 clear the comment. `DeleteTimeslip(id)` deletes an entry without prompting.
 
+Use `GetContact(id)` to look up a contact by the internal numeric ID at the
+end of its resource URL. Use `ListContacts(opts)` to list contacts with automatic
+pagination. Pass `freeagent.ListContactsOptions{}` for active contacts or set
+`View: "all"` to include hidden contacts. Both methods return names and resource
+URLs; there is no contacts CLI command.
+
 Use `ListInvoices(opts)` to list invoices with automatic pagination. Pass
 `freeagent.ListInvoicesOptions{}` to list all invoices, or set `View` to filter
 (for example, `freeagent.ListInvoicesOptions{View: "overdue"}`).
