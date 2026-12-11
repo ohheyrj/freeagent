@@ -9,6 +9,7 @@ import (
 
 	"github.com/ohheyrj/freeagent/freeagent"
 	"github.com/olekukonko/tablewriter"
+	"github.com/olekukonko/tablewriter/tw"
 	"github.com/spf13/cobra"
 )
 
@@ -43,6 +44,20 @@ func newExplanationsCommand(newClient func() (*freeagent.Client, error)) *cobra.
 				enc.SetIndent("", "  ")
 				return enc.Encode(explanations)
 			}
+			categoryNames := make(map[string]string)
+			categories, err := client.ListCategories(freeagent.ListCategoriesOptions{})
+			if err != nil {
+				fmt.Fprintf(cmd.ErrOrStderr(), "Could not load category names; showing codes: %v\n", err)
+			} else {
+				for _, group := range [][]freeagent.Category{
+					categories.AdminExpenses, categories.CostOfSales,
+					categories.Income, categories.General,
+				} {
+					for _, category := range group {
+						categoryNames[category.URL] = category.Description
+					}
+				}
+			}
 
 			rows := make([][]string, 0, len(explanations))
 			for _, e := range explanations {
@@ -50,12 +65,28 @@ func newExplanationsCommand(newClient func() (*freeagent.Client, error)) *cobra.
 				if e.HasAttachment() {
 					attachment = "Yes"
 				}
+				review := "No"
+				if e.MarkedForReview {
+					review = "Yes"
+				}
+				category := resourceID(e.CategoryURL)
+				if name := categoryNames[e.CategoryURL]; name != "" {
+					category = fmt.Sprintf("%s (%s)", name, category)
+				}
 				rows = append(rows, []string{
-					resourceID(e.URL), resourceID(e.BankTransactionURL), resourceID(e.CategoryURL), attachment,
+					e.DatedOn, e.Description, e.GrossValue, category, review, attachment, resourceID(e.URL), resourceID(e.BankTransactionURL),
 				})
+
 			}
-			table := tablewriter.NewWriter(cmd.OutOrStdout())
-			table.Header([]string{"Explanation ID", "Transaction ID", "Category code", "Attachment"})
+			table := tablewriter.NewTable(
+				cmd.OutOrStdout(),
+				tablewriter.WithColumnWidths(tw.Mapper[int, int]{1: 40}),
+				tablewriter.WithRowAutoWrap(tw.WrapNormal),
+			)
+			table.Header([]string{
+				"Date", "Description", "Amount", "Category code",
+				"Needs review", "Attachment", "Explanation ID", "Transaction ID",
+			})
 			if err := table.Bulk(rows); err != nil {
 				return err
 			}
