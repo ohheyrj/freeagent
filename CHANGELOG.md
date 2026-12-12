@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/ohheyrj/freeagent/compare/v0.7.0...v0.8.0) (2026-12-12)
+
+
+### Features
+
+* **bank_transactions:** add Explanations field to BankTransaction struct to support transaction explanations with review status from API response ([#21](https://github.com/ohheyrj/freeagent/issues/21)) ([f4666e6](https://github.com/ohheyrj/freeagent/commit/f4666e6474f718e39477d3c49b0261ee37cc5483))
+
 ## [0.7.0](https://github.com/ohheyrj/freeagent/compare/v0.6.0...v0.7.0) (2026-12-11)
 
 
