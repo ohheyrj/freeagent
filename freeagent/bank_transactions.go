@@ -18,18 +18,21 @@ type BankTransactionAttachment struct {
 
 // BankTransaction represents an entry on a FreeAgent bank account. Amount
 // and UnexplainedAmount are decimal strings, and DatedOn uses YYYY-MM-DD.
+// Explanations contains the explanations included in the API response, each
+// with its own review status.
 type BankTransaction struct {
-	URL               string                      `json:"url"`
-	Amount            string                      `json:"amount"`
-	BankAccount       string                      `json:"bank_account"`
-	DatedOn           string                      `json:"dated_on"`
-	Description       string                      `json:"description"`
-	UnexplainedAmount string                      `json:"unexplained_amount"`
-	IsManual          bool                        `json:"is_manual"`
-	TransactionID     string                      `json:"transaction_id"`
-	Attachments       []BankTransactionAttachment `json:"attachments"`
-	CreatedAt         string                      `json:"created_at"`
-	UpdatedAt         string                      `json:"updated_at"`
+	URL               string                       `json:"url"`
+	Amount            string                       `json:"amount"`
+	BankAccount       string                       `json:"bank_account"`
+	DatedOn           string                       `json:"dated_on"`
+	Description       string                       `json:"description"`
+	UnexplainedAmount string                       `json:"unexplained_amount"`
+	IsManual          bool                         `json:"is_manual"`
+	TransactionID     string                       `json:"transaction_id"`
+	Attachments       []BankTransactionAttachment  `json:"attachments"`
+	Explanations      []BankTransactionExplanation `json:"bank_transaction_explanations,omitempty"`
+	CreatedAt         string                       `json:"created_at"`
+	UpdatedAt         string                       `json:"updated_at"`
 }
 
 // FetchAttachmentMap returns a set of transaction URLs whose explanations

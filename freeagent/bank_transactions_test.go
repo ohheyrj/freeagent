@@ -20,7 +20,11 @@ func TestGetTransaction(t *testing.T) {
 	    "url": "https://api.freeagent.com/v2/bank_transactions/42",
 	    "dated_on": "2026-12-10",
 	    "amount": "-10.80",
-	    "unexplained_amount": "-10.80"
+	    "unexplained_amount": "-5.00",
+	    "bank_transaction_explanations": [{
+	      "url": "https://api.freeagent.com/v2/bank_transaction_explanations/31",
+	      "marked_for_review": true
+	    }]
 	  }
 	}`
 
@@ -49,7 +53,11 @@ func TestGetTransaction(t *testing.T) {
 		URL:               "https://api.freeagent.com/v2/bank_transactions/42",
 		DatedOn:           "2026-12-10",
 		Amount:            "-10.80",
-		UnexplainedAmount: "-10.80",
+		UnexplainedAmount: "-5.00",
+		Explanations: []BankTransactionExplanation{{
+			URL:             "https://api.freeagent.com/v2/bank_transaction_explanations/31",
+			MarkedForReview: true,
+		}},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("bank transaction = %+v, want %+v", got, want)
