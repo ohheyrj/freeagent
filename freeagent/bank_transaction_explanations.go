@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 )
 
 // BankTransactionExplanation describes how a bank transaction was accounted for.
@@ -106,4 +107,22 @@ func (c *Client) CreateBankTransactionExplanation(opts CreateBankTransactionExpl
 		result.Explanation.URL = resp.Header.Get("Location")
 	}
 	return result.Explanation, nil
+}
+
+// ApproveBankTransactionExplanation clears the review flag on an explanation.
+// Pass the internal explanation ID, not the bank transaction ID or a URL.
+func (c *Client) ApproveBankTransactionExplanation(explanationID string) error {
+	n, err := strconv.ParseUint(explanationID, 10, 64)
+	if err != nil || n == 0 {
+		return fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationID)
+	}
+
+	payload := map[string]map[string]bool{
+		"bank_transaction_explanation": {"marked_for_review": false},
+	}
+	endpoint := "/bank_transaction_explanations/" + explanationID
+	if err := c.APIRequest(http.MethodPut, endpoint, payload, nil); err != nil {
+		return fmt.Errorf("approve bank transaction explanation: %w", err)
+	}
+	return nil
 }
