@@ -146,7 +146,9 @@ Use `ListBankTransactions(opts)` to list transactions for a bank account.
 Set `AccountID` in `freeagent.ListBankTransactionsOptions` and optionally
 set `View`, `FromDate`, or `ToDate`. Dates use `YYYY-MM-DD`.
 Use `GetBankTransaction(id)` to fetch one transaction by its internal ID,
-including its date, amount, and unexplained amount.
+including its date, amount, and unexplained amount. When FreeAgent includes
+nested explanations, `BankTransaction.Explanations` exposes their individual
+`MarkedForReview` flags.
 
 Use `ListBankTransactionExplanations(accountID)` to list explanations for a
 bank account with automatic pagination. Each explanation includes its own URL,
@@ -159,6 +161,11 @@ transaction. Set `BankTransactionURL` and `CategoryURL` to their full resource
 URLs, `DatedOn` to the transaction date (`YYYY-MM-DD`), `GrossValue` to a signed
 decimal string in the account's currency, and `Description` to the explanation
 text. This SDK method sends a POST directly; it does not support dry runs.
+
+Use `ApproveBankTransactionExplanation(explanationID)` to approve a suggested
+explanation. Pass the internal numeric explanation ID, not the bank transaction
+ID or the full explanation URL. This SDK-only method sends a PUT that clears
+`marked_for_review` and returns an error if the request fails.
 
 Use `ListBankTransactionExplanationAttachments(explanationID)` to get the
 attachment URL, filename, content type, size in bytes, and description for
