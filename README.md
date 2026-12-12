@@ -167,6 +167,16 @@ explanation. Pass the internal numeric explanation ID, not the bank transaction
 ID or the full explanation URL. This SDK-only method sends a PUT that clears
 `marked_for_review` and returns an error if the request fails.
 
+Use `UpdateBankTransactionExplanation(explanationID, opts)` to change the
+category or description. Set at least one field in
+`freeagent.UpdateBankTransactionExplanationOptions`. A `nil` field is omitted;
+for `CategoryURL`, pass a pointer to the full category resource URL. A pointer
+to an empty description sends an explicit empty string.
+
+Use `DeleteBankTransactionExplanation(explanationID)` to remove an explanation
+without deleting the underlying bank transaction. Both methods take the
+internal numeric explanation ID and have no CLI command.
+
 Use `ListBankTransactionExplanationAttachments(explanationID)` to get the
 attachment URL, filename, content type, size in bytes, and description for
 one explanation. Pass the internal explanation ID, not the bank transaction
