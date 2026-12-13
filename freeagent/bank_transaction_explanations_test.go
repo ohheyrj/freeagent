@@ -230,3 +230,98 @@ func TestApproveBankTransactionExplanation(t *testing.T) {
 		t.Errorf("sent %d requests, want 1", calls)
 	}
 }
+
+func TestCreateBankTransactionExplanationAttachment(t *testing.T) {
+	calls := 0
+	client := &Client{HTTPClient: &http.Client{
+		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+			calls++
+			wantURL := BaseURL + "/bank_transaction_explanations/31/attachments"
+			if req.Method != http.MethodPost || req.URL.String() != wantURL {
+				t.Fatalf("request = %s %s, want POST %s", req.Method, req.URL, wantURL)
+			}
+			if req.Body == nil {
+				t.Fatal("POST request has no body")
+			}
+			defer req.Body.Close()
+
+			var payload map[string][]map[string]string
+			if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
+				t.Fatalf("decode upload request: %v", err)
+			}
+			files := payload["attachments"]
+			want := map[string]string{
+				"data":         "aGVsbG8=",
+				"file_name":    "receipt.txt",
+				"content_type": "text/plain",
+			}
+			if len(payload) != 1 || len(files) != 1 || !maps.Equal(files[0], want) {
+				t.Errorf("payload = %v, want one attachment with %v", payload, want)
+			}
+
+			return &http.Response{
+				StatusCode: http.StatusCreated,
+				Body: io.NopCloser(strings.NewReader(`{"attachments":[
+					{"file_name":"existing.pdf"},
+					{"file_name":"receipt.txt","content_type":"text/plain","file_size":5}
+				]}`)),
+			}, nil
+		}),
+	}}
+
+	got, err := client.CreateBankTransactionExplanationAttachment("31",
+		CreateBankTransactionExplanationAttachmentOptions{
+			Data:        []byte("hello"),
+			FileName:    "receipt.txt",
+			ContentType: "text/plain",
+		},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Errorf("sent %d requests, want 1", calls)
+	}
+	if len(got) != 2 || got[0].FileName != "existing.pdf" ||
+		got[1].FileName != "receipt.txt" || got[1].FileSize != 5 {
+		t.Errorf("attachments = %+v, want the existing and newly uploaded files", got)
+	}
+}
+
+func TestDeleteBankTransactionExplanationAttachment(t *testing.T) {
+	calls := 0
+	client := &Client{HTTPClient: &http.Client{
+		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+			calls++
+			wantURL := BaseURL + "/bank_transaction_explanations/31/attachments"
+			if req.Method != http.MethodPut || req.URL.String() != wantURL {
+				t.Fatalf("request = %s %s, want PUT %s", req.Method, req.URL, wantURL)
+			}
+			if req.Body == nil {
+				t.Fatal("PUT request has no body")
+			}
+			defer req.Body.Close()
+
+			var payload map[string][]map[string]string
+			if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
+				t.Fatalf("decode delete request: %v", err)
+			}
+			files := payload["attachments"]
+			want := map[string]string{
+				"url":      BaseURL + "/attachments/9",
+				"_destroy": "true",
+			}
+			if len(payload) != 1 || len(files) != 1 || !maps.Equal(files[0], want) {
+				t.Errorf("payload = %v, want one attachment with %v", payload, want)
+			}
+			return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
+		}),
+	}}
+
+	if err := client.DeleteBankTransactionExplanationAttachment("31", "9"); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Errorf("sent %d requests, want 1", calls)
+	}
+}
