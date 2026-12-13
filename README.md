@@ -182,6 +182,17 @@ attachment URL, filename, content type, size in bytes, and description for
 one explanation. Pass the internal explanation ID, not the bank transaction
 ID. This method returns metadata without downloading files.
 
+Use `CreateBankTransactionExplanationAttachment(explanationID, opts)` to upload
+one file. Set `Data` to raw file bytes (the SDK base64-encodes them), `FileName`
+to the filename, and `ContentType` to the MIME type. `Description` is optional.
+The method returns the explanation's full attachment list, not just the new file.
+
+Use `GetAttachment(attachmentID)` to fetch one file's metadata and temporary
+download URLs. It does not download the file or verify which explanation owns
+it. Use `DeleteBankTransactionExplanationAttachment(explanationID, attachmentID)`
+to remove just one file from an explanation. Pass internal numeric IDs, not
+resource URLs. Upload, single-file lookup, and deletion are SDK-only.
+
 Use `ListCategories(opts)` to fetch the company's accounting categories, grouped
 into admin expenses, cost of sales, income, and general. Pass
 `freeagent.ListCategoriesOptions{}` for the default list, or set

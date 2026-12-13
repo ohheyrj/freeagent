@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 23.1% (12 of 52 API areas) · CLI: 21.2% (11 of 52 API areas)**
+**Go SDK: 25.0% (13 of 52 API areas) · CLI: 21.2% (11 of 52 API areas)**
 
 Each percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -18,7 +18,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | --- | --- | --- |
 | [Account Locks](https://dev.freeagent.com/docs/account_locks) | — | — |
 | [Accountancy Practice API](https://dev.freeagent.com/docs/accountancy_practice_api) | — | — |
-| [Attachments](https://dev.freeagent.com/docs/attachments) | — | — |
+| [Attachments](https://dev.freeagent.com/docs/attachments) | Partial | — |
 | [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | — | — |
 | [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Partial | Partial |
 | [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | — | — |
@@ -76,6 +76,7 @@ by a CLI command, rather than a standalone command for that endpoint.
 
 | Endpoint | Go SDK | CLI | Scope |
 | --- | --- | --- | --- |
+| `GET /attachments/:id` | `Client.GetAttachment` | — | Fetches metadata and temporary download URLs by internal attachment ID without downloading the file. |
 | `GET /bank_accounts` | `Client.ListBankAccounts` | `bank-accounts list` | Lists bank accounts by view. |
 | `GET /bank_transactions` | `Client.ListBankTransactions` | `bank-accounts transactions` | Lists transactions for a bank account, with view and date filters. |
 | `GET /bank_transactions/:id` | `Client.GetBankTransaction` | (`bank-accounts explain`) | Fetches one transaction by internal ID, including its date, amount, unexplained amount, and any nested explanations with their review status. |
@@ -84,6 +85,8 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `PUT /bank_transaction_explanations/:id` | `Client.ApproveBankTransactionExplanation`, `Client.UpdateBankTransactionExplanation` | — | Clears `marked_for_review` to approve a suggestion, or updates the category or description. |
 | `DELETE /bank_transaction_explanations/:id` | `Client.DeleteBankTransactionExplanation` | — | Removes an explanation by internal ID without deleting the underlying transaction. |
 | `GET /bank_transaction_explanations/:id/attachments` | `Client.ListBankTransactionExplanationAttachments` | `bank-accounts explanation-attachments` | Lists attachment metadata for one explanation by its internal ID. Does not download files. |
+| `POST /bank_transaction_explanations/:id/attachments` | `Client.CreateBankTransactionExplanationAttachment` | — | Uploads one file and returns the full attachment list. |
+| `PUT /bank_transaction_explanations/:id/attachments` | `Client.DeleteBankTransactionExplanationAttachment` | — | Removes one attachment. Does not expose other updates or remove all attachments. |
 | `GET /categories` | `Client.ListCategories` | `categories list` | Returns categories grouped by type; supports `sub_accounts=true`. The CLI can filter by group locally. |
 | `GET /contacts` | `Client.ListContacts` | — | Paginates contacts by view. Defaults to active contacts; `all` includes hidden contacts. |
 | `GET /contacts/:id` | `Client.GetContact` | — | Looks up a contact's resource URL and name fields by internal numeric ID. |

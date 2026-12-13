@@ -127,6 +127,70 @@ func (c *Client) ApproveBankTransactionExplanation(explanationID string) error {
 	return nil
 }
 
+// CreateBankTransactionExplanationAttachmentOptions describes one file to
+// upload. Data holds raw file bytes, which are encoded as base64 in JSON.
+type CreateBankTransactionExplanationAttachmentOptions struct {
+	Data        []byte `json:"data"`
+	FileName    string `json:"file_name"`
+	ContentType string `json:"content_type"`
+	Description string `json:"description,omitempty"`
+}
+
+// CreateBankTransactionExplanationAttachment uploads one file to the explanation
+// identified by its internal numeric ID and returns the full attachment list.
+func (c *Client) CreateBankTransactionExplanationAttachment(
+	explanationId string, opts CreateBankTransactionExplanationAttachmentOptions,
+) ([]BankTransactionExplanationAttachment, error) {
+	n, err := strconv.ParseUint(explanationId, 10, 64)
+	if err != nil || n == 0 {
+		return nil, fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationId)
+	}
+	endpoint := "/bank_transaction_explanations/" + explanationId + "/attachments"
+	payload := struct {
+		Attachments []CreateBankTransactionExplanationAttachmentOptions `json:"attachments"`
+	}{
+		Attachments: []CreateBankTransactionExplanationAttachmentOptions{opts},
+	}
+
+	var result struct {
+		Attachments []BankTransactionExplanationAttachment `json:"attachments"`
+	}
+	if err := c.APIRequest(http.MethodPost, endpoint, payload, &result); err != nil {
+		return nil, err
+	}
+	return result.Attachments, nil
+}
+
+// DeleteBankTransactionExplanationAttachment removes one file from an explanation
+// without removing its other attachments. Pass the internal numeric explanation
+// ID and attachment ID, not their resource URLs.
+func (c *Client) DeleteBankTransactionExplanationAttachment(explanationID, attachmentID string) error {
+	n, err := strconv.ParseUint(explanationID, 10, 64)
+	if err != nil || n == 0 {
+		return fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationID)
+	}
+
+	n, err = strconv.ParseUint(attachmentID, 10, 64)
+	if err != nil || n == 0 {
+		return fmt.Errorf("invalid attachment ID %q: must be a positive integer", attachmentID)
+	}
+
+	payload := map[string][]map[string]string{
+		"attachments": {
+			{
+				"url":      BaseURL + "/attachments/" + attachmentID,
+				"_destroy": "true",
+			},
+		},
+	}
+
+	endpoint := "/bank_transaction_explanations/" + explanationID + "/attachments"
+	if err := c.APIRequest(http.MethodPut, endpoint, payload, nil); err != nil {
+		return fmt.Errorf("delete bank transaction explanation attachment: %w", err)
+	}
+	return nil
+}
+
 // UpdateBankTransactionExplanationOptions describes which fields to update.
 // A nil field leaves the existing value unchanged.
 type UpdateBankTransactionExplanationOptions struct {
