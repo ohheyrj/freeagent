@@ -190,3 +190,48 @@ func (c *Client) DeleteBankTransactionExplanationAttachment(explanationID, attac
 	}
 	return nil
 }
+
+// UpdateBankTransactionExplanationOptions describes which fields to update.
+// A nil field leaves the existing value unchanged.
+type UpdateBankTransactionExplanationOptions struct {
+	// CategoryURL is the full FreeAgent category resource URL.
+	CategoryURL *string `json:"category,omitempty"`
+	Description *string `json:"description,omitempty"`
+}
+
+// UpdateBankTransactionExplanation updates the selected fields on an explanation.
+// Pass the internal explanation ID, not the bank transaction ID.
+func (c *Client) UpdateBankTransactionExplanation(explanationID string, opts UpdateBankTransactionExplanationOptions) error {
+	n, err := strconv.ParseUint(explanationID, 10, 64)
+	if err != nil || n == 0 {
+		return fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationID)
+	}
+	if opts.CategoryURL == nil && opts.Description == nil {
+		return fmt.Errorf("at least one explanation field must be provided")
+	}
+
+	payload := struct {
+		Explanation UpdateBankTransactionExplanationOptions `json:"bank_transaction_explanation"`
+	}{Explanation: opts}
+
+	endpoint := "/bank_transaction_explanations/" + explanationID
+	if err := c.APIRequest(http.MethodPut, endpoint, payload, nil); err != nil {
+		return fmt.Errorf("update bank transaction explanation: %w", err)
+	}
+	return nil
+}
+
+// DeleteBankTransactionExplanation removes an explanation without deleting the
+// underlying bank transaction. Pass the internal numeric explanation ID.
+func (c *Client) DeleteBankTransactionExplanation(explanationID string) error {
+	n, err := strconv.ParseUint(explanationID, 10, 64)
+	if err != nil || n == 0 {
+		return fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationID)
+	}
+
+	endpoint := "/bank_transaction_explanations/" + explanationID
+	if err := c.APIRequest(http.MethodDelete, endpoint, nil, nil); err != nil {
+		return fmt.Errorf("delete bank transaction explanation: %w", err)
+	}
+	return nil
+}

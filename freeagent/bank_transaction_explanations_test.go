@@ -325,3 +325,73 @@ func TestDeleteBankTransactionExplanationAttachment(t *testing.T) {
 		t.Errorf("sent %d requests, want 1", calls)
 	}
 }
+
+func TestUpdateBankTransactionExplanation(t *testing.T) {
+	for _, description := range []string{"Updated description", ""} {
+		name := "set description"
+		if description == "" {
+			name = "send explicit empty description"
+		}
+		t.Run(name, func(t *testing.T) {
+			calls := 0
+			client := &Client{HTTPClient: &http.Client{
+				Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+					calls++
+					wantURL := BaseURL + "/bank_transaction_explanations/31"
+					if req.Method != http.MethodPut || req.URL.String() != wantURL {
+						t.Errorf("request = %s %s, want PUT %s", req.Method, req.URL, wantURL)
+					}
+					if req.Body == nil {
+						t.Fatal("PUT request has no body")
+					}
+					defer req.Body.Close()
+
+					var payload map[string]map[string]any
+					if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
+						t.Fatalf("decode update request: %v", err)
+					}
+					want := map[string]any{"description": description}
+					if len(payload) != 1 || !maps.Equal(payload["bank_transaction_explanation"], want) {
+						t.Errorf("payload = %v, want bank_transaction_explanation with %v", payload, want)
+					}
+					return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
+				}),
+			}}
+
+			err := client.UpdateBankTransactionExplanation("31", UpdateBankTransactionExplanationOptions{
+				Description: &description,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if calls != 1 {
+				t.Errorf("sent %d requests, want 1", calls)
+			}
+		})
+	}
+}
+
+func TestDeleteBankTransactionExplanation(t *testing.T) {
+	calls := 0
+	client := &Client{HTTPClient: &http.Client{
+		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+			calls++
+			wantURL := BaseURL + "/bank_transaction_explanations/31"
+			if req.Method != http.MethodDelete || req.URL.String() != wantURL {
+				t.Errorf("request = %s %s, want DELETE %s", req.Method, req.URL, wantURL)
+			}
+			if req.Body != nil {
+				defer req.Body.Close()
+				t.Error("DELETE request should not have a body")
+			}
+			return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
+		}),
+	}}
+
+	if err := client.DeleteBankTransactionExplanation("31"); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Errorf("sent %d requests, want 1", calls)
+	}
+}
