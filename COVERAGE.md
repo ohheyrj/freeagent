@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 25.0% (13 of 52 API areas) · CLI: 21.2% (11 of 52 API areas)**
+**Go SDK: 26.9% (14 of 52 API areas) · CLI: 23.1% (12 of 52 API areas)**
 
 Each percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -44,7 +44,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Expenses](https://dev.freeagent.com/docs/expenses) | — | — |
 | [Final Accounts Reports](https://dev.freeagent.com/docs/final_accounts_reports) | — | — |
 | [Hire Purchases](https://dev.freeagent.com/docs/hire_purchases) | — | — |
-| [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | — | — |
+| [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | Partial | Partial |
 | [Invoices](https://dev.freeagent.com/docs/invoices) | Partial | Partial |
 | [Journal Sets](https://dev.freeagent.com/docs/journal_sets) | — | — |
 | [MTD Income Tax Returns](https://dev.freeagent.com/docs/mtd_income_tax_returns) | — | — |
@@ -68,6 +68,10 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | — | — |
 | [Users](https://dev.freeagent.com/docs/users) | Partial | Partial |
 | [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | — | — |
+
+The [Self Assessment Returns](https://dev.freeagent.com/docs/self_assessment_returns)
+page points to Income Tax Returns; its operations are counted only under Income
+Tax Returns above.
 
 ## Supported operations
 
@@ -101,6 +105,9 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `PUT /timeslips/:id` | `Client.UpdateTimeslip` | `timeslips update` | Updates only the specified fields. |
 | `DELETE /timeslips/:id` | `Client.DeleteTimeslip` | `timeslips delete` | Deletes a time entry. |
 | `GET /users` | `Client.ListUsers` | `users list` | Lists users in the default view. |
+| `GET /users/me` | `Client.GetCurrentUser` | (`self-assessment-returns list`, `self-assessment-returns get`) | Fetches the authenticated user's name and resource URL. |
+| `GET /users/:user_id/self_assessment_returns` | `Client.ListCurrentUserSelfAssessmentReturns` | `self-assessment-returns list` | Lists the authenticated user's Self Assessment returns, including payments. |
+| `GET /users/:user_id/self_assessment_returns/:period_ends_on` | `Client.GetCurrentUserSelfAssessmentReturn` | `self-assessment-returns get` | Fetches one return for the authenticated user by its period-end date. |
 | `GET /approve_app` | — | (`auth login`) | Opens the browser authorization page. |
 | `POST /token_endpoint` (authorization code) | `ExchangeAndSaveAuthorizationCode` | (`auth login`) | Exchanges an authorization code and caches the tokens. |
 | `POST /token_endpoint` (refresh token) | Automatic in `Client.DoRequest` | Automatic | Refreshes the access token after a `401` response. |

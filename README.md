@@ -200,6 +200,12 @@ into admin expenses, cost of sales, income, and general. Pass
 where available. Use the category's `URL`, not its `NominalCode`, when referencing
 it in a bank transaction explanation.
 
+Use `GetCurrentUser()` to look up the authenticated user's name and resource
+URL. Use `ListCurrentUserSelfAssessmentReturns()` or
+`GetCurrentUserSelfAssessmentReturn(periodEndsOn)` to read that user's Income
+Tax (Self Assessment) returns. Pass the period-end date in `YYYY-MM-DD` format
+for a single return. Payments retain their signed decimal amounts as strings.
+
 
 ## Commands
 
@@ -381,6 +387,19 @@ Timeslip grouping options are `single`, `separate`, `task`, and `date`.
 **The invoice date does not filter timeslips.** The command delegates selection
 of unbilled timeslips to FreeAgent; it does not implement a billing date range.
 Inspect the resulting draft before sending it.
+
+### Self Assessment returns
+
+```bash
+freeagent self-assessment-returns list
+freeagent self-assessment-returns get 2024-04-05
+freeagent self-assessment-returns get 2024-04-05 --json
+```
+
+Both commands are read-only and use the authenticated user. Pass the period-end
+date from `list` to `get`. The table shows the tax period, filing status and due
+date, and each payment's label, amount, due date, and status when available.
+Both commands support `--json`, which keeps payments grouped under their return.
 
 ### Shell completion
 
