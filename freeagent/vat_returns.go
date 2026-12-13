@@ -53,7 +53,7 @@ func (c *Client) ListVATReturns() ([]VATReturn, error) {
 // Pass the period-end date in YYYY-MM-DD format.
 func (c *Client) GetVATReturn(periodEndsOn string) (VATReturn, error) {
 	if _, err := time.Parse(time.DateOnly, periodEndsOn); err != nil {
-		return VATReturn{}, fmt.Errorf("Period Ends On not a valid date: %w", err)
+		return VATReturn{}, fmt.Errorf("period ends on not a valid date: %w", err)
 	}
 	endpoint := "/vat_returns/" + periodEndsOn
 	var result struct {
