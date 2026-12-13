@@ -200,6 +200,11 @@ into admin expenses, cost of sales, income, and general. Pass
 where available. Use the category's `URL`, not its `NominalCode`, when referencing
 it in a bank transaction explanation.
 
+Use `ListVATReturns()` to read VAT return summaries, including filing status
+and payment or refund details. Use `GetVATReturn(periodEndsOn)` to fetch a single
+return and its breakdown, passing the period-end date in `YYYY-MM-DD` format.
+Amounts are returned as decimal strings.
+
 
 ## Commands
 
@@ -381,6 +386,22 @@ Timeslip grouping options are `single`, `separate`, `task`, and `date`.
 **The invoice date does not filter timeslips.** The command delegates selection
 of unbilled timeslips to FreeAgent; it does not implement a billing date range.
 Inspect the resulting draft before sending it.
+
+### VAT returns
+
+```bash
+freeagent vat-returns list
+freeagent vat-returns list --json
+freeagent vat-returns get 2023-07-31
+freeagent vat-returns get 2023-07-31 --json
+```
+
+The table shows each return's period, filing status and due date, and any
+payments or refunds. JSON keeps payments grouped under their return and includes
+filing references when available. For `get`, use the period-end date from
+`list`. The command shows the same filing and payment summary, followed by the
+VAT box numbers, descriptions, and values when a breakdown is available;
+`--json` includes the full return. Neither command files returns or makes payments.
 
 ### Shell completion
 
