@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.0](https://github.com/ohheyrj/freeagent/compare/v0.8.0...v0.9.0) (2026-12-14)
+
+
+### Features
+
+* add UpdateBankTransactionExplanation and DeleteBankTransactionExplanation methods ([#23](https://github.com/ohheyrj/freeagent/issues/23)) ([d679e33](https://github.com/ohheyrj/freeagent/commit/d679e33dfdcb9a036b4c03d127a9af08e99fc142))
+* added corporation tax return get and list ([#27](https://github.com/ohheyrj/freeagent/issues/27)) ([3e495f7](https://github.com/ohheyrj/freeagent/commit/3e495f7972e8d1b1703f86fa16a3f1b42d794f2b))
+* added self assessment list and get. ([#28](https://github.com/ohheyrj/freeagent/issues/28)) ([60ceb4a](https://github.com/ohheyrj/freeagent/commit/60ceb4a7b2c284b42c50239d870905b0aeb7ac30))
+* added vat return listing and retrival ([#26](https://github.com/ohheyrj/freeagent/issues/26)) ([7861af3](https://github.com/ohheyrj/freeagent/commit/7861af3711f2c9e705192bf194a621dccb3cfc07))
+* **sdk:** add attachment lookup and bank explanation attachment management ([#25](https://github.com/ohheyrj/freeagent/issues/25)) ([507b72a](https://github.com/ohheyrj/freeagent/commit/507b72a8657bc0a77faea8293e64670226c06afd))
+
 ## [0.8.0](https://github.com/ohheyrj/freeagent/compare/v0.7.0...v0.8.0) (2026-12-12)
 
 
