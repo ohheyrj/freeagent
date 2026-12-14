@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 26.9% (14 of 52 API areas) · CLI: 23.1% (12 of 52 API areas)**
+**Go SDK: 28.8% (15 of 52 API areas) · CLI: 25.0% (13 of 52 API areas)**
 
 Each percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -67,7 +67,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Transactions](https://dev.freeagent.com/docs/transactions) | — | — |
 | [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | — | — |
 | [Users](https://dev.freeagent.com/docs/users) | Partial | Partial |
-| [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | — | — |
+| [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | Partial | Partial |
 
 ## Supported operations
 
@@ -103,6 +103,8 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `PUT /timeslips/:id` | `Client.UpdateTimeslip` | `timeslips update` | Updates only the specified fields. |
 | `DELETE /timeslips/:id` | `Client.DeleteTimeslip` | `timeslips delete` | Deletes a time entry. |
 | `GET /users` | `Client.ListUsers` | `users list` | Lists users in the default view. |
+| `GET /vat_returns` | `Client.ListVATReturns` | `vat-returns list` | Lists VAT return summaries, including filing and payment or refund details. |
+| `GET /vat_returns/:period_ends_on` | `Client.GetVATReturn` | `vat-returns get` | Fetches a single VAT return by period-end date, including its breakdown when available. |
 | `GET /approve_app` | — | (`auth login`) | Opens the browser authorization page. |
 | `POST /token_endpoint` (authorization code) | `ExchangeAndSaveAuthorizationCode` | (`auth login`) | Exchanges an authorization code and caches the tokens. |
 | `POST /token_endpoint` (refresh token) | Automatic in `Client.DoRequest` | Automatic | Refreshes the access token after a `401` response. |

@@ -204,6 +204,11 @@ Use `ListCorpTaxReturns()` to list the company's Corporation Tax returns, or
 `GetCorpTaxReturn(periodEndsOn)` to fetch one by its `YYYY-MM-DD` period-end date.
 The results include filing and payment details. Amounts are decimal strings.
 
+Use `ListVATReturns()` to read VAT return summaries, including filing status
+and payment or refund details. Use `GetVATReturn(periodEndsOn)` to fetch a single
+return and its breakdown, passing the period-end date in `YYYY-MM-DD` format.
+Amounts are returned as decimal strings.
+
 
 ## Commands
 
@@ -399,6 +404,22 @@ Use the period-end date from `list` to look up a specific return. The table
 shows the period, filing due date and status, amount due, and payment due date
 and status. JSON includes filing timestamps and references when returned by
 FreeAgent. Both commands are read-only.
+
+### VAT returns
+
+```bash
+freeagent vat-returns list
+freeagent vat-returns list --json
+freeagent vat-returns get 2023-07-31
+freeagent vat-returns get 2023-07-31 --json
+```
+
+The table shows each return's period, filing status and due date, and any
+payments or refunds. JSON keeps payments grouped under their return and includes
+filing references when available. For `get`, use the period-end date from
+`list`. The command shows the same filing and payment summary, followed by the
+VAT box numbers, descriptions, and values when a breakdown is available;
+`--json` includes the full return. Neither command files returns or makes payments.
 
 ### Shell completion
 
