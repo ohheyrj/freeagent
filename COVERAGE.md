@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 28.8% (15 of 52 API areas) · CLI: 25.0% (13 of 52 API areas)**
+**Go SDK: 30.8% (16 of 52 API areas) · CLI: 26.9% (14 of 52 API areas)**
 
 Each percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -44,7 +44,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Expenses](https://dev.freeagent.com/docs/expenses) | — | — |
 | [Final Accounts Reports](https://dev.freeagent.com/docs/final_accounts_reports) | — | — |
 | [Hire Purchases](https://dev.freeagent.com/docs/hire_purchases) | — | — |
-| [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | — | — |
+| [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | Partial | Partial |
 | [Invoices](https://dev.freeagent.com/docs/invoices) | Partial | Partial |
 | [Journal Sets](https://dev.freeagent.com/docs/journal_sets) | — | — |
 | [MTD Income Tax Returns](https://dev.freeagent.com/docs/mtd_income_tax_returns) | — | — |
@@ -68,6 +68,10 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | — | — |
 | [Users](https://dev.freeagent.com/docs/users) | Partial | Partial |
 | [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | Partial | Partial |
+
+The [Self Assessment Returns](https://dev.freeagent.com/docs/self_assessment_returns)
+page points to Income Tax Returns; its operations are counted only under Income
+Tax Returns above.
 
 ## Supported operations
 
@@ -103,6 +107,9 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `PUT /timeslips/:id` | `Client.UpdateTimeslip` | `timeslips update` | Updates only the specified fields. |
 | `DELETE /timeslips/:id` | `Client.DeleteTimeslip` | `timeslips delete` | Deletes a time entry. |
 | `GET /users` | `Client.ListUsers` | `users list` | Lists users in the default view. |
+| `GET /users/me` | `Client.GetCurrentUser` | (`self-assessment-returns list`, `self-assessment-returns get`) | Fetches the authenticated user's name and resource URL. |
+| `GET /users/:user_id/self_assessment_returns` | `Client.ListCurrentUserSelfAssessmentReturns` | `self-assessment-returns list` | Lists the authenticated user's Self Assessment returns, including payments. |
+| `GET /users/:user_id/self_assessment_returns/:period_ends_on` | `Client.GetCurrentUserSelfAssessmentReturn` | `self-assessment-returns get` | Fetches one return for the authenticated user by its period-end date. |
 | `GET /vat_returns` | `Client.ListVATReturns` | `vat-returns list` | Lists VAT return summaries, including filing and payment or refund details. |
 | `GET /vat_returns/:period_ends_on` | `Client.GetVATReturn` | `vat-returns get` | Fetches a single VAT return by period-end date, including its breakdown when available. |
 | `GET /approve_app` | — | (`auth login`) | Opens the browser authorization page. |
