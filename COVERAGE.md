@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 26.9% (14 of 52 API areas) · CLI: 23.1% (12 of 52 API areas)**
+**Go SDK: 28.8% (15 of 52 API areas) · CLI: 25.0% (13 of 52 API areas)**
 
 Each percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -34,7 +34,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — | — |
 | [Company](https://dev.freeagent.com/docs/company) | — | — |
 | [Contacts](https://dev.freeagent.com/docs/contacts) | Partial | — |
-| [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | — | — |
+| [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | Partial | Partial |
 | [Credit Note Reconciliations](https://dev.freeagent.com/docs/credit_note_reconciliations) | — | — |
 | [Credit Notes](https://dev.freeagent.com/docs/credit_notes) | — | — |
 | [Currencies](https://dev.freeagent.com/docs/currencies) | — | — |
@@ -90,6 +90,8 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `GET /categories` | `Client.ListCategories` | `categories list` | Returns categories grouped by type; supports `sub_accounts=true`. The CLI can filter by group locally. |
 | `GET /contacts` | `Client.ListContacts` | — | Paginates contacts by view. Defaults to active contacts; `all` includes hidden contacts. |
 | `GET /contacts/:id` | `Client.GetContact` | — | Looks up a contact's resource URL and name fields by internal numeric ID. |
+| `GET /corporation_tax_returns` | `Client.ListCorpTaxReturns` | `corporation-tax-returns list` | Lists Corporation Tax returns with filing and payment details. |
+| `GET /corporation_tax_returns/:period_ends_on` | `Client.GetCorpTaxReturn` | `corporation-tax-returns get` | Fetches one return by its `YYYY-MM-DD` period-end date. |
 | `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
 | `GET /invoices/:id` | `Client.GetInvoice` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `POST /invoices` | `Client.CreateInvoice` | `invoices create` | Creates a draft invoice. The CLI uses this to bill a project's unbilled timeslips. |

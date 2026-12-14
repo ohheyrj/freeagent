@@ -200,6 +200,10 @@ into admin expenses, cost of sales, income, and general. Pass
 where available. Use the category's `URL`, not its `NominalCode`, when referencing
 it in a bank transaction explanation.
 
+Use `ListCorpTaxReturns()` to list the company's Corporation Tax returns, or
+`GetCorpTaxReturn(periodEndsOn)` to fetch one by its `YYYY-MM-DD` period-end date.
+The results include filing and payment details. Amounts are decimal strings.
+
 Use `ListVATReturns()` to read VAT return summaries, including filing status
 and payment or refund details. Use `GetVATReturn(periodEndsOn)` to fetch a single
 return and its breakdown, passing the period-end date in `YYYY-MM-DD` format.
@@ -386,6 +390,20 @@ Timeslip grouping options are `single`, `separate`, `task`, and `date`.
 **The invoice date does not filter timeslips.** The command delegates selection
 of unbilled timeslips to FreeAgent; it does not implement a billing date range.
 Inspect the resulting draft before sending it.
+
+### Corporation Tax returns
+
+```bash
+freeagent corporation-tax-returns list
+freeagent corporation-tax-returns list --json
+freeagent corporation-tax-returns get 2023-12-31
+freeagent corporation-tax-returns get 2023-12-31 --json
+```
+
+Use the period-end date from `list` to look up a specific return. The table
+shows the period, filing due date and status, amount due, and payment due date
+and status. JSON includes filing timestamps and references when returned by
+FreeAgent. Both commands are read-only.
 
 ### VAT returns
 

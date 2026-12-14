@@ -6,6 +6,7 @@ import (
 	"github.com/ohheyrj/freeagent/cmd/auth"
 	bankaccounts "github.com/ohheyrj/freeagent/cmd/bank_accounts"
 	"github.com/ohheyrj/freeagent/cmd/categories"
+	corporationtaxreturns "github.com/ohheyrj/freeagent/cmd/corporation_tax_returns"
 	"github.com/ohheyrj/freeagent/cmd/invoices"
 	"github.com/ohheyrj/freeagent/cmd/projects"
 	"github.com/ohheyrj/freeagent/cmd/tasks"
@@ -32,6 +33,7 @@ func init() {
 	rootCmd.AddCommand(users.Cmd)
 	rootCmd.AddCommand(timeslips.Cmd)
 	rootCmd.AddCommand(categories.Cmd)
+	rootCmd.AddCommand(corporationtaxreturns.Cmd)
 	rootCmd.AddCommand(vatreturns.Cmd)
 }
 
