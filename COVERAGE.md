@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 26.9% (14 of 52 API areas) · CLI: 23.1% (12 of 52 API areas)**
+**Go SDK: 30.8% (16 of 52 API areas) · CLI: 26.9% (14 of 52 API areas)**
 
 Each percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -34,7 +34,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — | — |
 | [Company](https://dev.freeagent.com/docs/company) | — | — |
 | [Contacts](https://dev.freeagent.com/docs/contacts) | Partial | — |
-| [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | — | — |
+| [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | Partial | Partial |
 | [Credit Note Reconciliations](https://dev.freeagent.com/docs/credit_note_reconciliations) | — | — |
 | [Credit Notes](https://dev.freeagent.com/docs/credit_notes) | — | — |
 | [Currencies](https://dev.freeagent.com/docs/currencies) | — | — |
@@ -67,7 +67,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Transactions](https://dev.freeagent.com/docs/transactions) | — | — |
 | [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | — | — |
 | [Users](https://dev.freeagent.com/docs/users) | Partial | Partial |
-| [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | — | — |
+| [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | Partial | Partial |
 
 The [Self Assessment Returns](https://dev.freeagent.com/docs/self_assessment_returns)
 page points to Income Tax Returns; its operations are counted only under Income
@@ -94,6 +94,8 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `GET /categories` | `Client.ListCategories` | `categories list` | Returns categories grouped by type; supports `sub_accounts=true`. The CLI can filter by group locally. |
 | `GET /contacts` | `Client.ListContacts` | — | Paginates contacts by view. Defaults to active contacts; `all` includes hidden contacts. |
 | `GET /contacts/:id` | `Client.GetContact` | — | Looks up a contact's resource URL and name fields by internal numeric ID. |
+| `GET /corporation_tax_returns` | `Client.ListCorpTaxReturns` | `corporation-tax-returns list` | Lists Corporation Tax returns with filing and payment details. |
+| `GET /corporation_tax_returns/:period_ends_on` | `Client.GetCorpTaxReturn` | `corporation-tax-returns get` | Fetches one return by its `YYYY-MM-DD` period-end date. |
 | `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
 | `GET /invoices/:id` | `Client.GetInvoice` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `POST /invoices` | `Client.CreateInvoice` | `invoices create` | Creates a draft invoice. The CLI uses this to bill a project's unbilled timeslips. |
@@ -108,6 +110,8 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `GET /users/me` | `Client.GetCurrentUser` | (`self-assessment-returns list`, `self-assessment-returns get`) | Fetches the authenticated user's name and resource URL. |
 | `GET /users/:user_id/self_assessment_returns` | `Client.ListCurrentUserSelfAssessmentReturns` | `self-assessment-returns list` | Lists the authenticated user's Self Assessment returns, including payments. |
 | `GET /users/:user_id/self_assessment_returns/:period_ends_on` | `Client.GetCurrentUserSelfAssessmentReturn` | `self-assessment-returns get` | Fetches one return for the authenticated user by its period-end date. |
+| `GET /vat_returns` | `Client.ListVATReturns` | `vat-returns list` | Lists VAT return summaries, including filing and payment or refund details. |
+| `GET /vat_returns/:period_ends_on` | `Client.GetVATReturn` | `vat-returns get` | Fetches a single VAT return by period-end date, including its breakdown when available. |
 | `GET /approve_app` | — | (`auth login`) | Opens the browser authorization page. |
 | `POST /token_endpoint` (authorization code) | `ExchangeAndSaveAuthorizationCode` | (`auth login`) | Exchanges an authorization code and caches the tokens. |
 | `POST /token_endpoint` (refresh token) | Automatic in `Client.DoRequest` | Automatic | Refreshes the access token after a `401` response. |
