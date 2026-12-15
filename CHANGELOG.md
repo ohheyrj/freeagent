@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0](https://github.com/ohheyrj/freeagent/compare/v0.9.0...v0.10.0) (2026-12-15)
+
+
+### Features
+
+* added various read only accounting calls ([#29](https://github.com/ohheyrj/freeagent/issues/29)) ([91f4956](https://github.com/ohheyrj/freeagent/commit/91f4956699fc7ec96049d2f6eb68ebb98a5ee0f1))
+* **freeagent:** add balance sheet API client implementation ([91f4956](https://github.com/ohheyrj/freeagent/commit/91f4956699fc7ec96049d2f6eb68ebb98a5ee0f1))
+* **freeagent:** add company information and tax timeline API client ([91f4956](https://github.com/ohheyrj/freeagent/commit/91f4956699fc7ec96049d2f6eb68ebb98a5ee0f1))
+* **profit_loss.go:** add profit and loss summary retrieval from ([91f4956](https://github.com/ohheyrj/freeagent/commit/91f4956699fc7ec96049d2f6eb68ebb98a5ee0f1))
+* **trial_balance.go:** add trial balance summary retrieval with ([91f4956](https://github.com/ohheyrj/freeagent/commit/91f4956699fc7ec96049d2f6eb68ebb98a5ee0f1))
+
 ## [0.9.0](https://github.com/ohheyrj/freeagent/compare/v0.8.0...v0.9.0) (2026-12-14)
 
 
