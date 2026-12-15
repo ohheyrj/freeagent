@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 30.8% (16 of 52 API areas) · CLI: 26.9% (14 of 52 API areas)**
+**Go SDK: 38.5% (20 of 52 API areas) · CLI: 26.9% (14 of 52 API areas)**
 
 Each percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -19,7 +19,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Account Locks](https://dev.freeagent.com/docs/account_locks) | — | — |
 | [Accountancy Practice API](https://dev.freeagent.com/docs/accountancy_practice_api) | — | — |
 | [Attachments](https://dev.freeagent.com/docs/attachments) | Partial | — |
-| [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | — | — |
+| [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | Partial | — |
 | [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Partial | Partial |
 | [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | — | — |
 | [Bank Transaction Explanation Attachments](https://dev.freeagent.com/docs/bank_transaction_explanation_attachments) | Partial | Partial |
@@ -32,7 +32,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Categories](https://dev.freeagent.com/docs/categories) | Partial | Partial |
 | [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | — | — |
 | [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — | — |
-| [Company](https://dev.freeagent.com/docs/company) | — | — |
+| [Company](https://dev.freeagent.com/docs/company) | Partial | — |
 | [Contacts](https://dev.freeagent.com/docs/contacts) | Partial | — |
 | [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | Partial | Partial |
 | [Credit Note Reconciliations](https://dev.freeagent.com/docs/credit_note_reconciliations) | — | — |
@@ -53,7 +53,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Payroll](https://dev.freeagent.com/docs/payroll) | — | — |
 | [Payroll Profiles](https://dev.freeagent.com/docs/payroll_profiles) | — | — |
 | [Price List Items](https://dev.freeagent.com/docs/price_list_items) | — | — |
-| [Profit & Loss](https://dev.freeagent.com/docs/profit_and_loss) | — | — |
+| [Profit & Loss](https://dev.freeagent.com/docs/profit_and_loss) | Partial | — |
 | [Projects](https://dev.freeagent.com/docs/projects) | Partial | Partial |
 | [Properties](https://dev.freeagent.com/docs/properties) | — | — |
 | [Recurring Invoices](https://dev.freeagent.com/docs/recurring_invoices) | — | — |
@@ -65,7 +65,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Timeslips](https://dev.freeagent.com/docs/timeslips) | Partial | Partial |
 | [Tracking Groups](https://dev.freeagent.com/docs/tracking_groups) | — | — |
 | [Transactions](https://dev.freeagent.com/docs/transactions) | — | — |
-| [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | — | — |
+| [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | Partial | — |
 | [Users](https://dev.freeagent.com/docs/users) | Partial | Partial |
 | [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | Partial | Partial |
 
@@ -80,6 +80,9 @@ by a CLI command, rather than a standalone command for that endpoint.
 
 | Endpoint | Go SDK | CLI | Scope |
 | --- | --- | --- | --- |
+| `GET /accounting/balance_sheet` | `Client.GetBalanceSheet` | — | Fetches a balance sheet with an optional `as_at_date` filter. |
+| `GET /accounting/profit_and_loss/summary` | `Client.GetProfitAndLossSummary` | — | Fetches the summary for the current accounting year to date; no filters. |
+| `GET /accounting/trial_balance/summary` | `Client.GetTrialBalanceSummary` | — | Fetches account totals with optional `to_date` and `from_date` filters. |
 | `GET /attachments/:id` | `Client.GetAttachment` | — | Fetches metadata and temporary download URLs by internal attachment ID without downloading the file. |
 | `GET /bank_accounts` | `Client.ListBankAccounts` | `bank-accounts list` | Lists bank accounts by view. |
 | `GET /bank_transactions` | `Client.ListBankTransactions` | `bank-accounts transactions` | Lists transactions for a bank account, with view and date filters. |
@@ -92,6 +95,9 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `POST /bank_transaction_explanations/:id/attachments` | `Client.CreateBankTransactionExplanationAttachment` | — | Uploads one file and returns the full attachment list. |
 | `PUT /bank_transaction_explanations/:id/attachments` | `Client.DeleteBankTransactionExplanationAttachment` | — | Removes one attachment. Does not expose other updates or remove all attachments. |
 | `GET /categories` | `Client.ListCategories` | `categories list` | Returns categories grouped by type; supports `sub_accounts=true`. The CLI can filter by group locally. |
+| `GET /company` | `Client.GetCompanyInfo` | — | Fetches basic company information and annual accounting periods. |
+| `GET /company/business_categories` | `Client.ListBusinessCategories` | — | Lists the names available for a company's business category. |
+| `GET /company/tax_timeline` | `Client.GetTaxTimeline` | — | Fetches upcoming deadlines and payments, with amounts when present. |
 | `GET /contacts` | `Client.ListContacts` | — | Paginates contacts by view. Defaults to active contacts; `all` includes hidden contacts. |
 | `GET /contacts/:id` | `Client.GetContact` | — | Looks up a contact's resource URL and name fields by internal numeric ID. |
 | `GET /corporation_tax_returns` | `Client.ListCorpTaxReturns` | `corporation-tax-returns list` | Lists Corporation Tax returns with filing and payment details. |
