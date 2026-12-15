@@ -215,6 +215,23 @@ and payment or refund details. Use `GetVATReturn(periodEndsOn)` to fetch a singl
 return and its breakdown, passing the period-end date in `YYYY-MM-DD` format.
 Amounts are returned as decimal strings.
 
+The following company and accounting reports are SDK-only:
+
+- `GetCompanyInfo()` fetches the authenticated company's details, including
+  annual accounting periods and tax registration settings.
+- `ListBusinessCategories()` returns business category names, not the accounting
+  categories returned by `ListCategories`.
+- `GetTaxTimeline()` lists upcoming deadlines and payments. It requires
+  FreeAgent's Tax, Accounting and Users access level. A missing `AmountDue` is
+  `nil`, distinct from a zero amount.
+- `GetProfitAndLossSummary()` returns totals and deductions for the current
+  accounting year to date.
+- `GetTrialBalanceSummary(opts)` returns account totals. Pass
+  `freeagent.TrialBalanceSummaryOptions{}` for the default dates, set `ToDate`
+  alone, or set both `FromDate` and `ToDate`. Dates use `YYYY-MM-DD`.
+- `GetBalanceSheet(opts)` returns assets, liabilities, and owners' equity. Pass
+  `freeagent.GetBalanceSheetInput{}` for the default date or set `AsAtDate` in
+  `YYYY-MM-DD` format. Amounts use `json.Number` to preserve precision.
 
 ## Commands
 
