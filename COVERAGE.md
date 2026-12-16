@@ -83,7 +83,7 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `GET /accounting/balance_sheet` | `Client.GetBalanceSheet` | — | Fetches a balance sheet with an optional `as_at_date` filter. |
 | `GET /accounting/profit_and_loss/summary` | `Client.GetProfitAndLossSummary` | — | Fetches the summary for the current accounting year to date; no filters. |
 | `GET /accounting/trial_balance/summary` | `Client.GetTrialBalanceSummary` | — | Fetches account totals with optional `to_date` and `from_date` filters. |
-| `GET /attachments/:id` | `Client.GetAttachment` | — | Fetches metadata and temporary download URLs by internal attachment ID without downloading the file. |
+| `GET /attachments/:id` | `Client.GetAttachment`, `Client.GetAttachmentContent` | — | `GetAttachment` fetches metadata and temporary URLs by internal attachment ID. `GetAttachmentContent` also downloads the original file from `content_src` and returns raw bytes (20 MiB SDK limit). |
 | `GET /bank_accounts` | `Client.ListBankAccounts` | `bank-accounts list` | Lists bank accounts by view. |
 | `GET /bank_transactions` | `Client.ListBankTransactions` | `bank-accounts transactions` | Lists transactions for a bank account, with view and date filters. |
 | `GET /bank_transactions/:id` | `Client.GetBankTransaction` | (`bank-accounts explain`) | Fetches one transaction by internal ID, including its date, amount, unexplained amount, and any nested explanations with their review status. |
