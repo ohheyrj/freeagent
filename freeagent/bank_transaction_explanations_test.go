@@ -51,6 +51,74 @@ func TestListBankTransactionExplanations(t *testing.T) {
 	}
 }
 
+func TestGetBankTransactionExplanation(t *testing.T) {
+	calls := 0
+	client := &Client{HTTPClient: &http.Client{
+		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+			calls++
+			want := BaseURL + "/bank_transaction_explanations/42"
+			if req.Method != http.MethodGet || req.URL.String() != want {
+				t.Errorf("request = %s %s, want GET %s", req.Method, req.URL, want)
+			}
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Body: io.NopCloser(strings.NewReader(`{
+					"bank_transaction_explanation": {
+						"bank_transaction": "https://api.freeagent.com/v2/bank_transactions/8",
+						"gross_value": "-730.0",
+						"sales_tax_value": "-121.67",
+						"is_deletable": true,
+						"attachments": [{"url": "https://api.freeagent.com/v2/attachments/3"}]
+					}
+				}`)),
+			}, nil
+		}),
+	}}
+
+	got, err := client.GetBankTransactionExplanation("42")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.BankTransactionURL != BaseURL+"/bank_transactions/8" || got.GrossValue != "-730.0" ||
+		got.SalesTaxValue != "-121.67" || !got.IsDeletable {
+		t.Errorf("unexpected explanation: %+v", got)
+	}
+	if len(got.Attachments) != 1 || got.Attachments[0].URL != BaseURL+"/attachments/3" {
+		t.Errorf("unexpected attachments: %+v", got.Attachments)
+	}
+	if calls != 1 {
+		t.Errorf("sent %d requests, want 1", calls)
+	}
+}
+
+func TestGetBankTransactionExplanationRejectsInvalidID(t *testing.T) {
+	client := &Client{HTTPClient: &http.Client{
+		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+			t.Fatalf("invalid ID triggered an HTTP request: %s", req.URL)
+			return nil, nil
+		}),
+	}}
+
+	for _, id := range []string{"", "0", "-1", "abc", "17/attachments"} {
+		if _, err := client.GetBankTransactionExplanation(id); err == nil {
+			t.Errorf("GetBankTransactionExplanation(%q) returned no error", id)
+		}
+	}
+}
+
+func TestGetBankTransactionExplanationNotFound(t *testing.T) {
+	client := &Client{HTTPClient: &http.Client{
+		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: http.StatusNotFound, Body: http.NoBody}, nil
+		}),
+	}}
+
+	_, err := client.GetBankTransactionExplanation("17")
+	if err == nil || !strings.Contains(err.Error(), "api error 404") {
+		t.Fatalf("GetBankTransactionExplanation error = %v, want API error 404", err)
+	}
+}
+
 func TestListBankTransactionExplanationAttachments(t *testing.T) {
 	calls := 0
 	client := &Client{HTTPClient: &http.Client{
