@@ -2,7 +2,6 @@ package freeagent
 
 import (
 	"fmt"
-	"net/http"
 	"net/url"
 	"time"
 )
@@ -24,7 +23,7 @@ type TrialBalanceSummaryOptions struct {
 	ToDate   string
 }
 
-// GetTrialBalanceSummary fetches trial balance rows in one request. Pass zero
+// GetTrialBalanceSummary fetches trial balance rows across all pages. Pass zero
 // options to use FreeAgent's default dates.
 func (c *Client) GetTrialBalanceSummary(opts TrialBalanceSummaryOptions) ([]TrialBalanceSummaryItem, error) {
 	if opts.ToDate != "" {
@@ -65,11 +64,9 @@ func (c *Client) GetTrialBalanceSummary(opts TrialBalanceSummaryOptions) ([]Tria
 		endpoint += "?" + encoded
 	}
 
-	var result struct {
-		Items []TrialBalanceSummaryItem `json:"trial_balance_summary"`
-	}
-	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result); err != nil {
+	items, err := Paginate[TrialBalanceSummaryItem](c, endpoint, "trial_balance_summary")
+	if err != nil {
 		return nil, fmt.Errorf("fetch trial balance summary: %w", err)
 	}
-	return result.Items, nil
+	return items, nil
 }
