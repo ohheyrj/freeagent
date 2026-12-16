@@ -189,9 +189,13 @@ The method returns the explanation's full attachment list, not just the new file
 
 Use `GetAttachment(attachmentID)` to fetch one file's metadata and temporary
 download URLs. It does not download the file or verify which explanation owns
-it. Use `DeleteBankTransactionExplanationAttachment(explanationID, attachmentID)`
+it. To download the original file, call `GetAttachmentContent(attachmentID)`
+directly. It fetches a fresh temporary URL and returns the raw bytes (`[]byte`).
+The SDK rejects files larger than 20 MiB rather than returning a truncated file.
+
+Use `DeleteBankTransactionExplanationAttachment(explanationID, attachmentID)`
 to remove just one file from an explanation. Pass internal numeric IDs, not
-resource URLs. Upload, single-file lookup, and deletion are SDK-only.
+resource URLs. Upload, single-file lookup, download, and deletion are SDK-only.
 
 Use `ListCategories(opts)` to fetch the company's accounting categories, grouped
 into admin expenses, cost of sales, income, and general. Pass
