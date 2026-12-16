@@ -75,3 +75,14 @@ func TestGetTaxTimeline(t *testing.T) {
 		}
 	}
 }
+
+func TestGetCompanyInfoNumericID(t *testing.T) {
+	client := mockSingleGET(t, "/company", `{"company":{"id":9007199254740993,"name":"Example Ltd","company_registration_number":"00012345"}}`)
+	got, err := client.GetCompanyInfo()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != "9007199254740993" || got.Name != "Example Ltd" || got.CompanyRegistrationNumber != "00012345" {
+		t.Errorf("unexpected company: %+v", got)
+	}
+}

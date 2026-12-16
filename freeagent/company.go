@@ -34,6 +34,23 @@ type CompanyInformation struct {
 	CisContractor              bool               `json:"cis_contractor"`
 }
 
+// UnmarshalJSON accepts both integer and quoted company IDs while keeping
+// the public ID field a string. json.Number preserves every digit.
+func (c *CompanyInformation) UnmarshalJSON(data []byte) error {
+	type company CompanyInformation
+	aux := struct {
+		*company
+		ID json.Number `json:"id"`
+	}{company: (*company)(c)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if aux.ID != "" {
+		c.ID = aux.ID.String()
+	}
+	return nil
+}
+
 // TaxTimelineItem describes an upcoming filing, payment, or other deadline.
 // AmountDue preserves the signed decimal amount and is nil when no amount is provided.
 type TaxTimelineItem struct {
