@@ -197,6 +197,33 @@ Use `DeleteBankTransactionExplanationAttachment(explanationID, attachmentID)`
 to remove just one file from an explanation. Pass internal numeric IDs, not
 resource URLs. Upload, single-file lookup, download, and deletion are SDK-only.
 
+Use `ListExpenses(freeagent.ListExpensesOptions{})` to fetch all pages of
+FreeAgent's default expense view. Set `View` to `recent` or `recurring`,
+`FromDate` and `ToDate` to `YYYY-MM-DD` dates, `UpdatedSince` to an ISO 8601
+timestamp, or `ProjectID` to an internal numeric project ID. `GetExpense("42")`
+fetches one expense by ID, including receipt metadata when available.
+
+Use `CreateExpense` to submit a new expense. For example, given a configured
+client and the full resource URLs for the user and category:
+
+```go
+expense, err := client.CreateExpense(freeagent.CreateExpenseOptions{
+    ExpenseFields: freeagent.ExpenseFields{
+        UserURL:     userURL,
+        Category:    categoryURL,
+        DatedOn:     "2026-12-01",
+        Description: "Train ticket",
+        GrossValue:  "-25.00",
+    },
+})
+```
+
+To include a receipt, set `Attachment` to a `*freeagent.ExpenseAttachment`
+with `FileName`, `ContentType`, and raw `Data` (up to 5,000,000 bytes before
+base64 encoding). Supported types are `image/png`, `image/x-png`, `image/jpeg`,
+`image/jpg`, `image/gif`, and `application/x-pdf`. To link an existing file,
+set `FileURL` instead. Expense operations are SDK-only.
+
 Use `ListCategories(opts)` to fetch the company's accounting categories, grouped
 into admin expenses, cost of sales, income, and general. Pass
 `freeagent.ListCategoriesOptions{}` for the default list, or set
