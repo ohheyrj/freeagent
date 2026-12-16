@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.1](https://github.com/ohheyrj/freeagent/compare/v0.10.0...v0.10.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* accept numeric company IDs while preserving the string field ([#32](https://github.com/ohheyrj/freeagent/issues/32)) ([2c9a5ba](https://github.com/ohheyrj/freeagent/commit/2c9a5ba0537cd6ad1f7a5d4c865200e64860e0ed))
+* paginate trial balance summaries ([#31](https://github.com/ohheyrj/freeagent/issues/31)) ([0fcc2fb](https://github.com/ohheyrj/freeagent/commit/0fcc2fbc0b62609cc292fa3a1e0615331b12d2d4))
+
 ## [0.10.0](https://github.com/ohheyrj/freeagent/compare/v0.9.0...v0.10.0) (2026-12-15)
 
 
