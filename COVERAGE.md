@@ -41,7 +41,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Depreciation Profiles](https://dev.freeagent.com/docs/depreciation_profiles) | — | — |
 | [Email Addresses](https://dev.freeagent.com/docs/email_addresses) | — | — |
 | [Estimates](https://dev.freeagent.com/docs/estimates) | — | — |
-| [Expenses](https://dev.freeagent.com/docs/expenses) | — | — |
+| [Expenses](https://dev.freeagent.com/docs/expenses) | Partial | — |
 | [Final Accounts Reports](https://dev.freeagent.com/docs/final_accounts_reports) | — | — |
 | [Hire Purchases](https://dev.freeagent.com/docs/hire_purchases) | — | — |
 | [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | Partial | Partial |
@@ -103,6 +103,9 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `GET /contacts/:id` | `Client.GetContact` | — | Looks up a contact's resource URL and name fields by internal numeric ID. |
 | `GET /corporation_tax_returns` | `Client.ListCorpTaxReturns` | `corporation-tax-returns list` | Lists Corporation Tax returns with filing and payment details. |
 | `GET /corporation_tax_returns/:period_ends_on` | `Client.GetCorpTaxReturn` | `corporation-tax-returns get` | Fetches one return by its `YYYY-MM-DD` period-end date. |
+| `GET /expenses` | `Client.ListExpenses` | — | Paginates automatically and filters by view, date range, update timestamp, and project. |
+| `GET /expenses/:id` | `Client.GetExpense` | — | Fetches one expense by internal numeric ID, including attachment metadata when available. |
+| `POST /expenses` | `Client.CreateExpense` | — | Creates an expense with an optional new attachment (up to 5 MB) or existing file URL. |
 | `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
 | `GET /invoices/:id` | `Client.GetInvoice` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `POST /invoices` | `Client.CreateInvoice` | `invoices create` | Creates a draft invoice. The CLI uses this to bill a project's unbilled timeslips. |
