@@ -1,61 +1,15 @@
 package freeagent
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strconv"
+	"strings"
+	"time"
 )
-
-// Invoice describes a FreeAgent invoice. Dates use YYYY-MM-DD and monetary
-// values are decimal strings.
-type Invoice struct {
-	URL          string        `json:"url"`
-	Reference    string        `json:"reference"`
-	Status       string        `json:"status"`
-	ContactURL   string        `json:"contact"`
-	ProjectURL   string        `json:"project"`
-	DatedOn      string        `json:"dated_on"`
-	DueOn        string        `json:"due_on"`
-	Currency     string        `json:"currency"`
-	TotalValue   string        `json:"total_value"`
-	PaidValue    string        `json:"paid_value"`
-	DueValue     string        `json:"due_value"`
-	InvoiceItems []InvoiceItem `json:"invoice_items"`
-}
-
-// InvoiceItem is a line on a FreeAgent invoice. Quantity and Price are decimal strings.
-type InvoiceItem struct {
-	Description string `json:"description"`
-	ItemType    string `json:"item_type"`
-	Quantity    string `json:"quantity"`
-	Price       string `json:"price"`
-}
-
-// ListInvoicesOptions filters the invoice list.
-type ListInvoicesOptions struct {
-	// View selects which invoices to return. Empty uses FreeAgent's default, "all".
-	View string
-}
-
-// CreateInvoiceOptions describes the fields sent to FreeAgent to create a draft
-// invoice. Contact and Project take resource URLs. Supply Contact, DatedOn
-// (YYYY-MM-DD), and PaymentTermsInDays; zero days means due on receipt.
-// The SDK does not fill in a date or payment terms from the CLI defaults.
-type CreateInvoiceOptions struct {
-	Contact              string `json:"contact"`
-	Project              string `json:"project"`
-	DatedOn              string `json:"dated_on"`
-	PaymentTermsInDays   int    `json:"payment_terms_in_days"`
-	Currency             string `json:"currency"`
-	Reference            string `json:"reference,omitempty"`
-	Comments             string `json:"comments,omitempty"`
-	IncludeTimeslips     string `json:"include_timeslips"`
-	IncludeExpenses      any    `json:"include_expenses"`
-	IncludeEstimates     any    `json:"include_estimates"`
-	SendNewInvoiceEmails bool   `json:"send_new_invoice_emails"`
-}
 
 // GetInvoice looks up an invoice by its internal numeric ID, not its reference.
 func (c *Client) GetInvoice(id string) (Invoice, error) {
@@ -88,9 +42,47 @@ func (c *Client) ListInvoices(opts ListInvoicesOptions) ([]Invoice, error) {
 	return Paginate[Invoice](c, endpoint, "invoices")
 }
 
+func validateCreateInvoice(opts CreateInvoiceOptions) error {
+	if strings.TrimSpace(opts.Contact) == "" {
+		return fmt.Errorf("invoice contact is required")
+	}
+	if _, err := time.Parse(time.DateOnly, opts.DatedOn); err != nil {
+		return fmt.Errorf("invoice dated_on must be a valid YYYY-MM-DD date")
+	}
+	if opts.DueOn != "" {
+		if _, err := time.Parse(time.DateOnly, opts.DueOn); err != nil {
+			return fmt.Errorf("invoice due_on must be a valid YYYY-MM-DD date")
+		}
+	}
+	if opts.PaymentTermsInDays < 0 {
+		return fmt.Errorf("invoice payment terms must be zero or greater")
+	}
+	for i, item := range opts.InvoiceItems {
+		if strings.TrimSpace(item.Description) == "" {
+			return fmt.Errorf("invoice item %d: description is required", i+1)
+		}
+		if item.ItemType == "Stock" && strings.TrimSpace(item.StockItemURL) == "" {
+			return fmt.Errorf("invoice item %d: stock_item is required for Stock", i+1)
+		}
+		switch item.ItemType {
+		case "Hours", "Days", "Weeks", "Months", "Years", "Comment":
+			// Time-based lines can use project rates; comments have no price.
+		default:
+			if strings.TrimSpace(item.Price) == "" {
+				return fmt.Errorf("invoice item %d: price is required", i+1)
+			}
+		}
+	}
+	return nil
+}
+
 // CreateInvoice posts a draft invoice to FreeAgent and returns the fields of
 // the created invoice as a map, without the outer "invoice" wrapper.
+// If the invoice omits its URL, the Location header supplies it when present.
 func (c *Client) CreateInvoice(opts CreateInvoiceOptions) (map[string]any, error) {
+	if err := validateCreateInvoice(opts); err != nil {
+		return nil, err
+	}
 	payload := struct {
 		Invoice CreateInvoiceOptions `json:"invoice"`
 	}{Invoice: opts}
@@ -98,8 +90,18 @@ func (c *Client) CreateInvoice(opts CreateInvoiceOptions) (map[string]any, error
 	var result struct {
 		Invoice map[string]any `json:"invoice"`
 	}
-	if err := c.APIRequest(http.MethodPost, "/invoices", payload, &result); err != nil {
+	resp, body, err := c.DoRequest(http.MethodPost, "/invoices", payload)
+	if err != nil {
 		return nil, fmt.Errorf("create invoice: %w", err)
+	}
+	if err := json.Unmarshal(body, &result); err != nil {
+		return nil, fmt.Errorf("decode created invoice: %w", err)
+	}
+	if result.Invoice == nil {
+		return nil, fmt.Errorf("missing invoice in creation response; check FreeAgent before retrying")
+	}
+	if invoiceURL, _ := result.Invoice["url"].(string); invoiceURL == "" && resp.Header.Get("Location") != "" {
+		result.Invoice["url"] = resp.Header.Get("Location")
 	}
 	return result.Invoice, nil
 }
