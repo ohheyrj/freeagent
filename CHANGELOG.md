@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.11.0](https://github.com/ohheyrj/freeagent/compare/v0.10.1...v0.11.0) (2026-12-17)
+
+
+### Features
+
+* **sdk:** add bank transaction explanation retrieval and expand response model ([#34](https://github.com/ohheyrj/freeagent/issues/34)) ([da103fc](https://github.com/ohheyrj/freeagent/commit/da103fcdf66b386d1f4ffaac7c77e35c297fbf86))
+* **sdk:** add support for listing, retrieving and creating expenses ([#37](https://github.com/ohheyrj/freeagent/issues/37)) ([34cbb17](https://github.com/ohheyrj/freeagent/commit/34cbb17658a5684749c7e7783008897fd3bab19d))
+* **sdk:** download attachment content with a 20 MiB size limit ([#36](https://github.com/ohheyrj/freeagent/issues/36)) ([9975f93](https://github.com/ohheyrj/freeagent/commit/9975f93a9ebcd5159e86d37a9dd2cea7435bb346))
+* **sdk:** retrieve invoice PDFs as raw bytes ([#39](https://github.com/ohheyrj/freeagent/issues/39)) ([dbd3cde](https://github.com/ohheyrj/freeagent/commit/dbd3cde1d73b9b0f9aad9f8cf1ba2b6d9af6a20c))
+* **sdk:** support custom invoice line items and expanded draft invoice creation ([#38](https://github.com/ohheyrj/freeagent/issues/38)) ([3dc3dd7](https://github.com/ohheyrj/freeagent/commit/3dc3dd73251a5ad4150c7463e94dd7bf04acb721))
+
 ## [0.10.1](https://github.com/ohheyrj/freeagent/compare/v0.10.0...v0.10.1) (2026-12-16)
 
 
