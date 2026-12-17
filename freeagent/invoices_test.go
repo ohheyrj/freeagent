@@ -1,12 +1,80 @@
 package freeagent
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"reflect"
 	"strings"
 	"testing"
 )
+
+func TestCreateInvoiceCustomItems(t *testing.T) {
+	disabled := false
+	opts := CreateInvoiceOptions{
+		Contact: BaseURL + "/contacts/7", DatedOn: "2026-12-17",
+		PaymentMethods: &InvoicePaymentMethods{Stripe: &disabled},
+		InvoiceItems: []InvoiceItem{
+			{Description: "Consulting", ItemType: "Services", Quantity: "1", Price: "20.00", SalesTaxRate: "0"},
+			{Description: "Thanks", ItemType: "Comment"},
+		},
+	}
+	client := &Client{HTTPClient: &http.Client{Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+		if req.Method != http.MethodPost || req.URL.String() != BaseURL+"/invoices" {
+			t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
+		}
+		var got map[string]any
+		if err := json.NewDecoder(req.Body).Decode(&got); err != nil {
+			t.Fatal(err)
+		}
+		want := map[string]any{"invoice": map[string]any{
+			"contact": opts.Contact, "dated_on": opts.DatedOn, "payment_terms_in_days": float64(0),
+			"send_new_invoice_emails": false, "include_expenses": nil, "include_estimates": nil,
+			"payment_methods": map[string]any{"stripe": false},
+			"invoice_items": []any{
+				map[string]any{"description": "Consulting", "item_type": "Services", "quantity": "1", "price": "20.00", "sales_tax_rate": float64(0)},
+				map[string]any{"description": "Thanks", "item_type": "Comment"},
+			},
+		}}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("payload = %#v, want %#v", got, want)
+		}
+		return &http.Response{StatusCode: http.StatusCreated,
+			Header: http.Header{"Location": {BaseURL + "/invoices/42"}},
+			Body:   io.NopCloser(strings.NewReader(`{"invoice":{"status":"Draft","reference":"042"}}`)),
+		}, nil
+	})}}
+	got, err := client.CreateInvoice(opts)
+	if err != nil || got["url"] != BaseURL+"/invoices/42" || got["status"] != "Draft" || got["reference"] != "042" {
+		t.Fatalf("CreateInvoice = %v, %v", got, err)
+	}
+}
+
+func TestCreateInvoiceRejectsInvalidInput(t *testing.T) {
+	client := &Client{HTTPClient: &http.Client{Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+		t.Fatalf("invalid input triggered request to %s", req.URL)
+		return nil, nil
+	})}}
+	for _, tc := range []struct {
+		field  string
+		change func(*CreateInvoiceOptions)
+	}{
+		{"contact", func(o *CreateInvoiceOptions) { o.Contact = "" }},
+		{"dated_on", func(o *CreateInvoiceOptions) { o.DatedOn = "2026-02-30" }},
+		{"due_on", func(o *CreateInvoiceOptions) { o.DueOn = "tomorrow" }},
+		{"payment terms", func(o *CreateInvoiceOptions) { o.PaymentTermsInDays = -1 }},
+		{"description", func(o *CreateInvoiceOptions) { o.InvoiceItems[0].Description = " " }},
+		{"price", func(o *CreateInvoiceOptions) { o.InvoiceItems[0].Price = "" }},
+		{"stock_item", func(o *CreateInvoiceOptions) { o.InvoiceItems[0].ItemType = "Stock" }},
+	} {
+		opts := CreateInvoiceOptions{Contact: BaseURL + "/contacts/7", DatedOn: "2026-12-17",
+			InvoiceItems: []InvoiceItem{{Description: "Setup", ItemType: "Services", Price: "10"}}}
+		tc.change(&opts)
+		if _, err := client.CreateInvoice(opts); err == nil || !strings.Contains(err.Error(), tc.field) {
+			t.Errorf("expected error mentioning %s, got %v", tc.field, err)
+		}
+	}
+}
 
 func TestGetInvoice(t *testing.T) {
 	calls := 0

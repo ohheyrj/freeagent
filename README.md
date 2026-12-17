@@ -136,7 +136,25 @@ on receipt). For a project invoice, set `Project` to its resource URL and
 `IncludeTimeslips` to the desired FreeAgent grouping value, such as
 `billed_grouped_by_single_timeslip`. The SDK does not apply the CLI's defaults
 or provide a dry run. It returns the created invoice's fields as a
-`map[string]any`, without the outer `invoice` wrapper.
+`map[string]any`, without the outer `invoice` wrapper. If the response omits
+`url`, the SDK uses the `Location` header when available.
+
+For a draft with custom lines, set `InvoiceItems` without a project:
+
+```go
+invoice, err := client.CreateInvoice(freeagent.CreateInvoiceOptions{
+    Contact: contactURL, DatedOn: "2026-12-17", PaymentTermsInDays: 30,
+    InvoiceItems: []freeagent.InvoiceItem{
+        {Description: "Consulting", ItemType: "Days", Quantity: "2", Price: "500.00"},
+    },
+})
+```
+
+Each line needs a description. Supply a price for non-time-based lines
+other than comments, and a `StockItemURL` for stock. The SDK checks these
+fields, the contact, dates and non-negative payment terms before posting.
+For optional payment methods, use a pointer to `false` to explicitly disable
+one, or leave it `nil` to omit it.
 
 Use `ListBankAccounts(view)` to list bank accounts. Pass `""` for
 FreeAgent’s default view, or use `standard_bank_accounts`,
