@@ -129,6 +129,11 @@ numeric ID from the invoice URL, not the invoice reference. For example, if a
 `Timeslip.InvoiceURL` ends in `/invoices/17`, call `GetInvoice("17")`.
 Monetary values are returned as decimal strings.
 
+Use `client.GetInvoicePDF("42")` with the internal invoice ID, not the invoice
+reference or URL. The SDK decodes FreeAgent's base64 response and returns raw
+PDF bytes (`[]byte`) ready to save or display. Missing or empty PDF content
+returns an error. This operation is SDK-only.
+
 Use `CreateInvoice(opts)` with `freeagent.CreateInvoiceOptions` to create a
 draft invoice. Set `Contact` to the contact's resource URL, `DatedOn` to a
 `YYYY-MM-DD` date, and `PaymentTermsInDays` to the number of days (`0` means due

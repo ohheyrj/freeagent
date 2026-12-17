@@ -108,6 +108,7 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `POST /expenses` | `Client.CreateExpense` | — | Creates an expense with an optional new attachment (up to 5 MB) or existing file URL. |
 | `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
 | `GET /invoices/:id` | `Client.GetInvoice` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
+| `GET /invoices/:id/pdf` | `Client.GetInvoicePDF` | — | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |
 | `POST /invoices` | `Client.CreateInvoice` | `invoices create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. The CLI bills a project's unbilled timeslips. |
 | `GET /projects` | `Client.ListProjects` | `projects list` | Lists projects by view. |
 | `GET /projects/:id` | `Client.GetProject` | (`invoices create`) | Fetches a project by internal ID, including its contact URL and currency. |

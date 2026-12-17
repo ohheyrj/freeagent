@@ -27,6 +27,29 @@ func (c *Client) GetInvoice(id string) (Invoice, error) {
 	return result.Invoice, nil
 }
 
+// GetInvoicePDF returns the raw PDF bytes for an invoice identified by its
+// internal numeric ID, not its reference or resource URL.
+func (c *Client) GetInvoicePDF(invoiceID string) ([]byte, error) {
+	n, err := strconv.ParseUint(invoiceID, 10, 64)
+	if err != nil || n == 0 {
+		return nil, fmt.Errorf("invalid invoice ID %q: must be a positive integer", invoiceID)
+	}
+
+	var result struct {
+		PDF struct {
+			Content []byte `json:"content"`
+		} `json:"pdf"`
+	}
+	endpoint := "/invoices/" + invoiceID + "/pdf"
+	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result); err != nil {
+		return nil, fmt.Errorf("get invoice PDF: %w", err)
+	}
+	if len(result.PDF.Content) == 0 {
+		return nil, fmt.Errorf("no PDF content available for invoice %s", invoiceID)
+	}
+	return result.PDF.Content, nil
+}
+
 // ListInvoices gets the complete list of invoices based on the view given.
 func (c *Client) ListInvoices(opts ListInvoicesOptions) ([]Invoice, error) {
 	if !validInvoiceView(opts.View) {

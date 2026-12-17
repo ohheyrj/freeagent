@@ -76,6 +76,63 @@ func TestCreateInvoiceRejectsInvalidInput(t *testing.T) {
 	}
 }
 
+func TestGetInvoicePDF(t *testing.T) {
+	calls := 0
+	client := &Client{HTTPClient: &http.Client{Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+		calls++
+		if req.Method != http.MethodGet || req.URL.String() != BaseURL+"/invoices/42/pdf" {
+			t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
+		}
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Body:       io.NopCloser(strings.NewReader(`{"pdf":{"content":"JVBERi0x\r\nLjQKAP8="}}`)),
+		}, nil
+	})}}
+	got, err := client.GetInvoicePDF("42")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 || string(got) != "%PDF-1.4\n\x00\xff" {
+		t.Errorf("got %d requests and %q, want one request and decoded PDF bytes", calls, got)
+	}
+}
+
+func TestGetInvoicePDFRejectsInvalidID(t *testing.T) {
+	client := &Client{HTTPClient: &http.Client{Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+		t.Fatalf("invalid ID triggered a request to %s", req.URL)
+		return nil, nil
+	})}}
+	for _, id := range []string{"", "0", "-1", "INV-003", "42/pdf", BaseURL + "/invoices/42"} {
+		if _, err := client.GetInvoicePDF(id); err == nil {
+			t.Errorf("GetInvoicePDF(%q) returned no error", id)
+		}
+	}
+}
+
+func TestGetInvoicePDFErrors(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		status int
+		body   string
+		want   string
+	}{
+		{"not found", http.StatusNotFound, "", "api error 404"},
+		{"missing content", http.StatusOK, `{"pdf":{}}`, "no PDF content"},
+		{"empty content", http.StatusOK, `{"pdf":{"content":""}}`, "no PDF content"},
+		{"invalid base64", http.StatusOK, `{"pdf":{"content":"!invalid!"}}`, "base64"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client := &Client{HTTPClient: &http.Client{Transport: timeslipTransport(func(*http.Request) (*http.Response, error) {
+				return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
+			})}}
+			got, err := client.GetInvoicePDF("42")
+			if got != nil || err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("got %q, %v; want nil and error containing %q", got, err, tc.want)
+			}
+		})
+	}
+}
+
 func TestGetInvoice(t *testing.T) {
 	calls := 0
 	client := &Client{HTTPClient: &http.Client{
