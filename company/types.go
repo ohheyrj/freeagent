@@ -1,10 +1,6 @@
-package freeagent
+package company
 
-import (
-	"encoding/json"
-	"fmt"
-	"net/http"
-)
+import "encoding/json"
 
 // AccountingPeriod is the start and end date of a set of annual accounts.
 type AccountingPeriod struct {
@@ -12,9 +8,9 @@ type AccountingPeriod struct {
 	EndsOn   string `json:"ends_on"`
 }
 
-// CompanyInformation contains the authenticated company's basic details,
+// Info contains the authenticated company's basic details,
 // annual accounting periods, and tax registration settings.
-type CompanyInformation struct {
+type Info struct {
 	URL                        string             `json:"url"`
 	ID                         string             `json:"id"`
 	Name                       string             `json:"name"`
@@ -35,9 +31,9 @@ type CompanyInformation struct {
 }
 
 // UnmarshalJSON accepts both integer and quoted company IDs while keeping
-// the public ID field a string. json.Number preserves every digit.
-func (c *CompanyInformation) UnmarshalJSON(data []byte) error {
-	type company CompanyInformation
+// the public ID field a string. [json.Number] preserves every digit.
+func (c *Info) UnmarshalJSON(data []byte) error {
+	type company Info
 	aux := struct {
 		*company
 		ID json.Number `json:"id"`
@@ -59,42 +55,4 @@ type TaxTimelineItem struct {
 	DatedOn     string       `json:"dated_on"`
 	AmountDue   *json.Number `json:"amount_due"`
 	IsPersonal  bool         `json:"is_personal"`
-}
-
-// GetCompanyInfo fetches basic information about the authenticated company.
-func (c *Client) GetCompanyInfo() (CompanyInformation, error) {
-	var result struct {
-		CompanyInformation CompanyInformation `json:"company"`
-	}
-	endpoint := "/company"
-	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result); err != nil {
-		return CompanyInformation{}, fmt.Errorf("fetch company: %w", err)
-	}
-	return result.CompanyInformation, nil
-}
-
-// ListBusinessCategories returns the names FreeAgent accepts for a company's
-// business category. These are not accounting categories.
-func (c *Client) ListBusinessCategories() ([]string, error) {
-	var result struct {
-		Categories []string `json:"business_categories"`
-	}
-	endpoint := "/company/business_categories"
-	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result); err != nil {
-		return nil, fmt.Errorf("fetch categories: %w", err)
-	}
-	return result.Categories, nil
-}
-
-// GetTaxTimeline fetches upcoming deadlines and payments. It requires
-// FreeAgent's Tax, Accounting and Users access level.
-func (c *Client) GetTaxTimeline() ([]TaxTimelineItem, error) {
-	var result struct {
-		TaxTimeline []TaxTimelineItem `json:"timeline_items"`
-	}
-	endpoint := "/company/tax_timeline"
-	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result); err != nil {
-		return nil, fmt.Errorf("fetch tax timeline: %w", err)
-	}
-	return result.TaxTimeline, nil
 }
