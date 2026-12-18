@@ -1,9 +1,70 @@
-package freeagent
+package bank
 
 import "encoding/json"
 
-// BankTransactionExplanation describes how a bank transaction was accounted for.
-type BankTransactionExplanation struct {
+// Account describes a FreeAgent bank account. Balances are decimal strings
+// in the account's currency.
+type Account struct {
+	URL            string `json:"url"`
+	Type           string `json:"type"`
+	Name           string `json:"name"`
+	Currency       string `json:"currency"`
+	IsPersonal     bool   `json:"is_personal"`
+	IsPrimary      bool   `json:"is_primary"`
+	Status         string `json:"status"`
+	OpeningBalance string `json:"opening_balance"`
+	CurrentBalance string `json:"current_balance"`
+	BankName       string `json:"bank_name"`
+	BankCode       string `json:"bank_code"`
+	AccountNumber  string `json:"account_number"`
+	SortCode       string `json:"sort_code"`
+	IBAN           string `json:"iban"`
+	BIC            string `json:"bic"`
+	CreatedAt      string `json:"created_at"`
+	UpdatedAt      string `json:"updated_at"`
+}
+
+// TransactionAttachment describes an attachment returned on a bank
+// transaction. FileSize is measured in bytes.
+type TransactionAttachment struct {
+	URL         string `json:"url"`
+	FileName    string `json:"file_name"`
+	ContentType string `json:"content_type"`
+	FileSize    int    `json:"file_size"`
+}
+
+// Transaction represents an entry on a FreeAgent bank account. Amount
+// and UnexplainedAmount are decimal strings, and DatedOn uses YYYY-MM-DD.
+// Explanations contains the explanations included in the API response, each
+// with its own review status.
+type Transaction struct {
+	URL               string                   `json:"url"`
+	Amount            string                   `json:"amount"`
+	BankAccount       string                   `json:"bank_account"`
+	DatedOn           string                   `json:"dated_on"`
+	Description       string                   `json:"description"`
+	UnexplainedAmount string                   `json:"unexplained_amount"`
+	IsManual          bool                     `json:"is_manual"`
+	TransactionID     string                   `json:"transaction_id"`
+	Attachments       []TransactionAttachment  `json:"attachments"`
+	Explanations      []TransactionExplanation `json:"bank_transaction_explanations,omitempty"`
+	CreatedAt         string                   `json:"created_at"`
+	UpdatedAt         string                   `json:"updated_at"`
+}
+
+// ListTransactionsOptions selects a bank account and optional transaction filters.
+type ListTransactionsOptions struct {
+	// AccountID is the required internal bank account ID, not its URL or account number.
+	AccountID string
+	// View is "all", "unexplained", "explained", "manual", "imported", or
+	// "marked_for_review". Empty uses FreeAgent's default.
+	View     string
+	FromDate string // YYYY-MM-DD
+	ToDate   string // YYYY-MM-DD
+}
+
+// TransactionExplanation describes how a bank transaction was accounted for.
+type TransactionExplanation struct {
 	URL                string `json:"url"`
 	BankAccountURL     string `json:"bank_account"`
 	BankTransactionURL string `json:"bank_transaction"`
@@ -86,7 +147,7 @@ type BankTransactionExplanation struct {
 
 // HasAttachment reports whether the explanation includes a nonempty attachment URL
 // in either the attachment list or the legacy singular field.
-func (e BankTransactionExplanation) HasAttachment() bool {
+func (e TransactionExplanation) HasAttachment() bool {
 	if e.Attachment != nil && e.Attachment.URL != "" {
 		return true
 	}
@@ -98,10 +159,10 @@ func (e BankTransactionExplanation) HasAttachment() bool {
 	return false
 }
 
-// BankTransactionExplanationAttachment describes a file attached to an
+// TransactionExplanationAttachment describes a file attached to an
 // explanation. FileSize is measured in bytes; URL identifies the attachment
 // resource, not the file contents.
-type BankTransactionExplanationAttachment struct {
+type TransactionExplanationAttachment struct {
 	URL         string `json:"url"`
 	FileName    string `json:"file_name"`
 	ContentType string `json:"content_type"`
@@ -109,11 +170,11 @@ type BankTransactionExplanationAttachment struct {
 	FileSize    int    `json:"file_size"`
 }
 
-// CreateBankTransactionExplanationOptions supplies the fields for categorizing
+// CreateTransactionExplanationOptions supplies the fields for categorizing
 // an existing bank transaction. Use full resource URLs for the transaction and
 // category, a YYYY-MM-DD date, and a signed decimal string for GrossValue in
 // the bank account's currency. Outgoing payments have a negative GrossValue.
-type CreateBankTransactionExplanationOptions struct {
+type CreateTransactionExplanationOptions struct {
 	BankTransactionURL string `json:"bank_transaction"`
 	CategoryURL        string `json:"category"`
 	DatedOn            string `json:"dated_on"`
@@ -121,18 +182,18 @@ type CreateBankTransactionExplanationOptions struct {
 	Description        string `json:"description"`
 }
 
-// CreateBankTransactionExplanationAttachmentOptions describes one file to
+// CreateTransactionExplanationAttachmentOptions describes one file to
 // upload. Data holds raw file bytes, which are encoded as base64 in JSON.
-type CreateBankTransactionExplanationAttachmentOptions struct {
+type CreateTransactionExplanationAttachmentOptions struct {
 	Data        []byte `json:"data"`
 	FileName    string `json:"file_name"`
 	ContentType string `json:"content_type"`
 	Description string `json:"description,omitempty"`
 }
 
-// UpdateBankTransactionExplanationOptions describes which fields to update.
+// UpdateTransactionExplanationOptions describes which fields to update.
 // A nil field leaves the existing value unchanged.
-type UpdateBankTransactionExplanationOptions struct {
+type UpdateTransactionExplanationOptions struct {
 	// CategoryURL is the full FreeAgent category resource URL.
 	CategoryURL *string `json:"category,omitempty"`
 	Description *string `json:"description,omitempty"`

@@ -1,4 +1,4 @@
-package freeagent
+package bank
 
 import (
 	"io"
@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/ohheyrj/freeagent"
 )
 
 type transactionTransport func(*http.Request) (*http.Response, error)
@@ -29,10 +31,10 @@ func TestGetTransaction(t *testing.T) {
 	}`
 
 	calls := 0
-	client := &Client{HTTPClient: &http.Client{
+	client := &freeagent.Client{HTTPClient: &http.Client{
 		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			if want := BaseURL + "/bank_transactions/42"; req.Method != http.MethodGet || req.URL.String() != want {
+			if want := freeagent.BaseURL + "/bank_transactions/42"; req.Method != http.MethodGet || req.URL.String() != want {
 				t.Errorf("request = %s %s, want GET %s", req.Method, req.URL, want)
 			}
 			if got := req.Header.Get("X-Api-Version"); got != "2026-09-01" {
@@ -45,16 +47,16 @@ func TestGetTransaction(t *testing.T) {
 		}),
 	}}
 
-	got, err := client.GetBankTransaction("42")
+	got, err := GetTransaction(client, "42")
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := BankTransaction{
+	want := Transaction{
 		URL:               "https://api.freeagent.com/v2/bank_transactions/42",
 		DatedOn:           "2026-12-10",
 		Amount:            "-10.80",
 		UnexplainedAmount: "-5.00",
-		Explanations: []BankTransactionExplanation{{
+		Explanations: []TransactionExplanation{{
 			URL:             "https://api.freeagent.com/v2/bank_transaction_explanations/31",
 			MarkedForReview: true,
 		}},

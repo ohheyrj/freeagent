@@ -1,0 +1,42 @@
+package bank
+
+import (
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/ohheyrj/freeagent"
+)
+
+func TestListAccounts(t *testing.T) {
+	for _, view := range []string{"", "standard_bank_accounts", "credit_card_accounts", "paypal_accounts"} {
+		t.Run(view, func(t *testing.T) {
+			client := &freeagent.Client{HTTPClient: &http.Client{
+				Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
+					q := req.URL.Query()
+					if req.Method != http.MethodGet || !strings.HasSuffix(req.URL.Path, "/bank_accounts") || q.Get("view") != view || q.Has("view") != (view != "") {
+						t.Errorf("unexpected request: %s %s for view %q", req.Method, req.URL, view)
+					}
+					return &http.Response{
+						StatusCode: http.StatusOK,
+						Body:       io.NopCloser(strings.NewReader(`{"bank_accounts":[{"name":"Business","current_balance":"42.00"}]}`)),
+					}, nil
+				}),
+			}}
+			got, err := ListAccounts(client, view)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(got) != 1 || got[0].Name != "Business" || got[0].CurrentBalance != "42.00" {
+				t.Errorf("unexpected accounts: %+v", got)
+			}
+		})
+	}
+}
+
+func TestListAccountsRejectsInvalidView(t *testing.T) {
+	if _, err := ListAccounts(&freeagent.Client{}, "invalid"); err == nil {
+		t.Fatal("expected an error for invalid view")
+	}
+}

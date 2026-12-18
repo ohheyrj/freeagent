@@ -1,4 +1,4 @@
-package freeagent
+package bank
 
 import (
 	"encoding/json"
@@ -7,18 +7,20 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/ohheyrj/freeagent"
 )
 
-func TestListBankTransactionExplanations(t *testing.T) {
+func TestListTransactionExplanations(t *testing.T) {
 	calls := 0
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
 			endpoint, _, _ := strings.Cut(req.URL.String(), "?")
-			if want := BaseURL + "/bank_transaction_explanations"; req.Method != http.MethodGet || endpoint != want {
+			if want := freeagent.BaseURL + "/bank_transaction_explanations"; req.Method != http.MethodGet || endpoint != want {
 				t.Errorf("request = %s %s, want GET %s", req.Method, endpoint, want)
 			}
-			if got, want := req.URL.Query().Get("bank_account"), BaseURL+"/bank_accounts/17"; got != want {
+			if got, want := req.URL.Query().Get("bank_account"), freeagent.BaseURL+"/bank_accounts/17"; got != want {
 				t.Errorf("bank_account = %q, want %q", got, want)
 			}
 			return &http.Response{
@@ -33,7 +35,7 @@ func TestListBankTransactionExplanations(t *testing.T) {
 		}),
 	}}
 
-	got, err := client.ListBankTransactionExplanations("17")
+	got, err := ListTransactionExplanations(client, "17")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,12 +53,12 @@ func TestListBankTransactionExplanations(t *testing.T) {
 	}
 }
 
-func TestGetBankTransactionExplanation(t *testing.T) {
+func TestGetTransactionExplanation(t *testing.T) {
 	calls := 0
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			want := BaseURL + "/bank_transaction_explanations/42"
+			want := freeagent.BaseURL + "/bank_transaction_explanations/42"
 			if req.Method != http.MethodGet || req.URL.String() != want {
 				t.Errorf("request = %s %s, want GET %s", req.Method, req.URL, want)
 			}
@@ -75,15 +77,15 @@ func TestGetBankTransactionExplanation(t *testing.T) {
 		}),
 	}}
 
-	got, err := client.GetBankTransactionExplanation("42")
+	got, err := GetTransactionExplanation(client, "42")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.BankTransactionURL != BaseURL+"/bank_transactions/8" || got.GrossValue != "-730.0" ||
+	if got.BankTransactionURL != freeagent.BaseURL+"/bank_transactions/8" || got.GrossValue != "-730.0" ||
 		got.SalesTaxValue != "-121.67" || !got.IsDeletable {
 		t.Errorf("unexpected explanation: %+v", got)
 	}
-	if len(got.Attachments) != 1 || got.Attachments[0].URL != BaseURL+"/attachments/3" {
+	if len(got.Attachments) != 1 || got.Attachments[0].URL != freeagent.BaseURL+"/attachments/3" {
 		t.Errorf("unexpected attachments: %+v", got.Attachments)
 	}
 	if calls != 1 {
@@ -91,40 +93,40 @@ func TestGetBankTransactionExplanation(t *testing.T) {
 	}
 }
 
-func TestGetBankTransactionExplanationRejectsInvalidID(t *testing.T) {
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+func TestGetTransactionExplanationRejectsInvalidID(t *testing.T) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			t.Fatalf("invalid ID triggered an HTTP request: %s", req.URL)
 			return nil, nil
 		}),
 	}}
 
 	for _, id := range []string{"", "0", "-1", "abc", "17/attachments"} {
-		if _, err := client.GetBankTransactionExplanation(id); err == nil {
-			t.Errorf("GetBankTransactionExplanation(%q) returned no error", id)
+		if _, err := GetTransactionExplanation(client, id); err == nil {
+			t.Errorf("GetTransactionExplanation(%q) returned no error", id)
 		}
 	}
 }
 
-func TestGetBankTransactionExplanationNotFound(t *testing.T) {
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+func TestGetTransactionExplanationNotFound(t *testing.T) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			return &http.Response{StatusCode: http.StatusNotFound, Body: http.NoBody}, nil
 		}),
 	}}
 
-	_, err := client.GetBankTransactionExplanation("17")
+	_, err := GetTransactionExplanation(client, "17")
 	if err == nil || !strings.Contains(err.Error(), "api error 404") {
-		t.Fatalf("GetBankTransactionExplanation error = %v, want API error 404", err)
+		t.Fatalf("GetTransactionExplanation error = %v, want API error 404", err)
 	}
 }
 
-func TestListBankTransactionExplanationAttachments(t *testing.T) {
+func TestListTransactionExplanationAttachments(t *testing.T) {
 	calls := 0
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			if want := BaseURL + "/bank_transaction_explanations/31/attachments"; req.Method != http.MethodGet || req.URL.String() != want {
+			if want := freeagent.BaseURL + "/bank_transaction_explanations/31/attachments"; req.Method != http.MethodGet || req.URL.String() != want {
 				t.Errorf("request = %s %s, want GET %s", req.Method, req.URL, want)
 			}
 			return &http.Response{
@@ -142,14 +144,14 @@ func TestListBankTransactionExplanationAttachments(t *testing.T) {
 		}),
 	}}
 
-	got, err := client.ListBankTransactionExplanationAttachments("31")
+	got, err := ListTransactionExplanationAttachments(client, "31")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {
 		t.Errorf("sent %d requests, want 1", calls)
 	}
-	want := BankTransactionExplanationAttachment{
+	want := TransactionExplanationAttachment{
 		URL:         "https://api.freeagent.com/v2/attachments/8",
 		FileName:    "receipt.pdf",
 		ContentType: "application/pdf",
@@ -162,8 +164,8 @@ func TestListBankTransactionExplanationAttachments(t *testing.T) {
 }
 
 func TestFetchAttachmentMap(t *testing.T) {
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Body: io.NopCloser(strings.NewReader(`{
@@ -190,7 +192,7 @@ func TestFetchAttachmentMap(t *testing.T) {
 		}),
 	}}
 
-	got, err := client.FetchAttachmentMap("17")
+	got, err := FetchAttachmentMap(client, "17")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -202,10 +204,10 @@ func TestFetchAttachmentMap(t *testing.T) {
 	}
 }
 
-func TestCreateBankTransactionExplanation(t *testing.T) {
-	opts := CreateBankTransactionExplanationOptions{
-		BankTransactionURL: BaseURL + "/bank_transactions/23",
-		CategoryURL:        BaseURL + "/categories/285",
+func TestCreateTransactionExplanation(t *testing.T) {
+	opts := CreateTransactionExplanationOptions{
+		BankTransactionURL: freeagent.BaseURL + "/bank_transactions/23",
+		CategoryURL:        freeagent.BaseURL + "/categories/285",
 		DatedOn:            "2026-12-07",
 		GrossValue:         "-10.80",
 		Description:        "Software subscription",
@@ -219,11 +221,11 @@ func TestCreateBankTransactionExplanation(t *testing.T) {
 	}
 
 	calls := 0
-	wantLocation := BaseURL + "/bank_transaction_explanations/31"
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+	wantLocation := freeagent.BaseURL + "/bank_transaction_explanations/31"
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			wantURL := BaseURL + "/bank_transaction_explanations"
+			wantURL := freeagent.BaseURL + "/bank_transaction_explanations"
 			if req.Method != http.MethodPost || req.URL.String() != wantURL {
 				t.Errorf("request = %s %s, want POST %s", req.Method, req.URL, wantURL)
 			}
@@ -249,7 +251,7 @@ func TestCreateBankTransactionExplanation(t *testing.T) {
 		}),
 	}}
 
-	got, err := client.CreateBankTransactionExplanation(opts)
+	got, err := CreateTransactionExplanation(client, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,12 +267,12 @@ func TestCreateBankTransactionExplanation(t *testing.T) {
 	}
 }
 
-func TestApproveBankTransactionExplanation(t *testing.T) {
+func TestApproveTransactionExplanation(t *testing.T) {
 	calls := 0
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			wantURL := BaseURL + "/bank_transaction_explanations/31"
+			wantURL := freeagent.BaseURL + "/bank_transaction_explanations/31"
 			if req.Method != http.MethodPut || req.URL.String() != wantURL {
 				t.Errorf("request = %s %s, want PUT %s", req.Method, req.URL, wantURL)
 			}
@@ -291,7 +293,7 @@ func TestApproveBankTransactionExplanation(t *testing.T) {
 		}),
 	}}
 
-	if err := client.ApproveBankTransactionExplanation("31"); err != nil {
+	if err := ApproveTransactionExplanation(client, "31"); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {
@@ -299,12 +301,12 @@ func TestApproveBankTransactionExplanation(t *testing.T) {
 	}
 }
 
-func TestCreateBankTransactionExplanationAttachment(t *testing.T) {
+func TestCreateTransactionExplanationAttachment(t *testing.T) {
 	calls := 0
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			wantURL := BaseURL + "/bank_transaction_explanations/31/attachments"
+			wantURL := freeagent.BaseURL + "/bank_transaction_explanations/31/attachments"
 			if req.Method != http.MethodPost || req.URL.String() != wantURL {
 				t.Fatalf("request = %s %s, want POST %s", req.Method, req.URL, wantURL)
 			}
@@ -337,8 +339,8 @@ func TestCreateBankTransactionExplanationAttachment(t *testing.T) {
 		}),
 	}}
 
-	got, err := client.CreateBankTransactionExplanationAttachment("31",
-		CreateBankTransactionExplanationAttachmentOptions{
+	got, err := CreateTransactionExplanationAttachment(client, "31",
+		CreateTransactionExplanationAttachmentOptions{
 			Data:        []byte("hello"),
 			FileName:    "receipt.txt",
 			ContentType: "text/plain",
@@ -356,12 +358,12 @@ func TestCreateBankTransactionExplanationAttachment(t *testing.T) {
 	}
 }
 
-func TestDeleteBankTransactionExplanationAttachment(t *testing.T) {
+func TestDeleteTransactionExplanationAttachment(t *testing.T) {
 	calls := 0
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			wantURL := BaseURL + "/bank_transaction_explanations/31/attachments"
+			wantURL := freeagent.BaseURL + "/bank_transaction_explanations/31/attachments"
 			if req.Method != http.MethodPut || req.URL.String() != wantURL {
 				t.Fatalf("request = %s %s, want PUT %s", req.Method, req.URL, wantURL)
 			}
@@ -376,7 +378,7 @@ func TestDeleteBankTransactionExplanationAttachment(t *testing.T) {
 			}
 			files := payload["attachments"]
 			want := map[string]string{
-				"url":      BaseURL + "/attachments/9",
+				"url":      freeagent.BaseURL + "/attachments/9",
 				"_destroy": "true",
 			}
 			if len(payload) != 1 || len(files) != 1 || !maps.Equal(files[0], want) {
@@ -386,7 +388,7 @@ func TestDeleteBankTransactionExplanationAttachment(t *testing.T) {
 		}),
 	}}
 
-	if err := client.DeleteBankTransactionExplanationAttachment("31", "9"); err != nil {
+	if err := DeleteTransactionExplanationAttachment(client, "31", "9"); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {
@@ -394,7 +396,7 @@ func TestDeleteBankTransactionExplanationAttachment(t *testing.T) {
 	}
 }
 
-func TestUpdateBankTransactionExplanation(t *testing.T) {
+func TestUpdateTransactionExplanation(t *testing.T) {
 	for _, description := range []string{"Updated description", ""} {
 		name := "set description"
 		if description == "" {
@@ -402,10 +404,10 @@ func TestUpdateBankTransactionExplanation(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			calls := 0
-			client := &Client{HTTPClient: &http.Client{
-				Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+			client := &freeagent.Client{HTTPClient: &http.Client{
+				Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 					calls++
-					wantURL := BaseURL + "/bank_transaction_explanations/31"
+					wantURL := freeagent.BaseURL + "/bank_transaction_explanations/31"
 					if req.Method != http.MethodPut || req.URL.String() != wantURL {
 						t.Errorf("request = %s %s, want PUT %s", req.Method, req.URL, wantURL)
 					}
@@ -426,7 +428,7 @@ func TestUpdateBankTransactionExplanation(t *testing.T) {
 				}),
 			}}
 
-			err := client.UpdateBankTransactionExplanation("31", UpdateBankTransactionExplanationOptions{
+			err := UpdateTransactionExplanation(client, "31", UpdateTransactionExplanationOptions{
 				Description: &description,
 			})
 			if err != nil {
@@ -439,12 +441,12 @@ func TestUpdateBankTransactionExplanation(t *testing.T) {
 	}
 }
 
-func TestDeleteBankTransactionExplanation(t *testing.T) {
+func TestDeleteTransactionExplanation(t *testing.T) {
 	calls := 0
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+	client := &freeagent.Client{HTTPClient: &http.Client{
+		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			wantURL := BaseURL + "/bank_transaction_explanations/31"
+			wantURL := freeagent.BaseURL + "/bank_transaction_explanations/31"
 			if req.Method != http.MethodDelete || req.URL.String() != wantURL {
 				t.Errorf("request = %s %s, want DELETE %s", req.Method, req.URL, wantURL)
 			}
@@ -456,7 +458,7 @@ func TestDeleteBankTransactionExplanation(t *testing.T) {
 		}),
 	}}
 
-	if err := client.DeleteBankTransactionExplanation("31"); err != nil {
+	if err := DeleteTransactionExplanation(client, "31"); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {
