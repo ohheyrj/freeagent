@@ -1,31 +1,16 @@
-package freeagent
+package accounting
 
 import (
 	"fmt"
 	"net/url"
 	"time"
+
+	"github.com/ohheyrj/freeagent"
 )
 
-// TrialBalanceSummaryItem is an account row in the trial balance. Total is a
-// signed decimal string; DisplayNominalCode is the human-readable account code.
-type TrialBalanceSummaryItem struct {
-	Category           string `json:"category"`
-	NominalCode        string `json:"nominal_code"`
-	DisplayNominalCode string `json:"display_nominal_code"`
-	Name               string `json:"name"`
-	Total              string `json:"total"`
-}
-
-// TrialBalanceSummaryOptions specifies optional dates in YYYY-MM-DD format.
-// FromDate requires ToDate and must be on or before it.
-type TrialBalanceSummaryOptions struct {
-	FromDate string
-	ToDate   string
-}
-
-// GetTrialBalanceSummary fetches trial balance rows across all pages. Pass zero
-// options to use FreeAgent's default dates.
-func (c *Client) GetTrialBalanceSummary(opts TrialBalanceSummaryOptions) ([]TrialBalanceSummaryItem, error) {
+// GetTrialBalanceSummary returns trial balance rows with automatic pagination.
+// The zero value of [TrialBalanceSummaryOptions] uses FreeAgent's default dates.
+func GetTrialBalanceSummary(c *freeagent.Client, opts TrialBalanceSummaryOptions) ([]TrialBalanceSummaryItem, error) {
 	if opts.ToDate != "" {
 		if _, err := time.Parse(time.DateOnly, opts.ToDate); err != nil {
 			return nil, fmt.Errorf("invalid to date %q: %w", opts.ToDate, err)
@@ -64,7 +49,7 @@ func (c *Client) GetTrialBalanceSummary(opts TrialBalanceSummaryOptions) ([]Tria
 		endpoint += "?" + encoded
 	}
 
-	items, err := Paginate[TrialBalanceSummaryItem](c, endpoint, "trial_balance_summary")
+	items, err := freeagent.Paginate[TrialBalanceSummaryItem](c, endpoint, "trial_balance_summary")
 	if err != nil {
 		return nil, fmt.Errorf("fetch trial balance summary: %w", err)
 	}
