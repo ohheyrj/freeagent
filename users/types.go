@@ -21,6 +21,7 @@ func (u User) ID() (string, error) {
 		return "", fmt.Errorf("parse user URL: %w", err)
 	}
 	id := path.Base(parsed.Path)
+	// TODO: Move ID validation to internal/validate.
 	if n, err := strconv.ParseUint(id, 10, 64); err != nil || n == 0 {
 		return "", fmt.Errorf("invalid user ID %q: must be a positive integer", id)
 	}

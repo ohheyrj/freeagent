@@ -11,6 +11,8 @@ import (
 func (c *Client) ListTasks(projectID string) ([]Task, error) {
 	endpoint := "/tasks"
 	if projectID != "" {
+		// TODO: Move ID validation to internal/validate.
+		// Currently accepts zero and negative IDs.
 		if _, err := strconv.Atoi(projectID); err != nil {
 			return nil, fmt.Errorf("invalid project ID %q: must be numeric", projectID)
 		}

@@ -152,6 +152,8 @@ func (c *Client) DeleteTimeslip(id string) error {
 }
 
 func timeslipEndpoint(id string) (string, error) {
+	// TODO: Move ID validation to internal/validate.
+	// Currently accepts zero and negative IDs.
 	if _, err := strconv.Atoi(id); err != nil {
 		return "", fmt.Errorf("invalid timeslip ID %q: must be numeric", id)
 	}

@@ -26,6 +26,7 @@ const maxAttachmentSize = 20 << 20 // 20 MiB
 // GetAttachment fetches metadata and temporary download URLs by internal
 // numeric attachment ID. It does not download the file or check its parent.
 func (c *Client) GetAttachment(attachmentID string) (Attachment, error) {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(attachmentID, 10, 64)
 	if err != nil || n == 0 {
 		return Attachment{}, fmt.Errorf("invalid attachment ID %q: must be a positive integer", attachmentID)

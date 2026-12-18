@@ -45,6 +45,7 @@ func (c *Client) ListExpenses(opts ListExpensesOptions) ([]ExpenseItem, error) {
 // GetExpense fetches a single expense by its internal numeric ID,
 // not its resource URL.
 func (c *Client) GetExpense(expenseID string) (ExpenseItem, error) {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(expenseID, 10, 64)
 	if err != nil || n == 0 {
 		return ExpenseItem{}, fmt.Errorf(

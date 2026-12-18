@@ -13,6 +13,7 @@ import (
 
 // GetInvoice looks up an invoice by its internal numeric ID, not its reference.
 func (c *Client) GetInvoice(id string) (Invoice, error) {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(id, 10, 64)
 	if err != nil || n == 0 {
 		return Invoice{}, fmt.Errorf("invalid invoice ID: %q: must be a positive integer", id)
@@ -30,6 +31,7 @@ func (c *Client) GetInvoice(id string) (Invoice, error) {
 // GetInvoicePDF returns the raw PDF bytes for an invoice identified by its
 // internal numeric ID, not its reference or resource URL.
 func (c *Client) GetInvoicePDF(invoiceID string) ([]byte, error) {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(invoiceID, 10, 64)
 	if err != nil || n == 0 {
 		return nil, fmt.Errorf("invalid invoice ID %q: must be a positive integer", invoiceID)

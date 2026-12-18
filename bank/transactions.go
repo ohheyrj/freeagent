@@ -61,6 +61,7 @@ func ListTransactions(c *freeagent.Client, opts ListTransactionsOptions) ([]Tran
 
 // GetTransaction fetches one bank transaction by its internal numeric ID.
 func GetTransaction(c *freeagent.Client, id string) (Transaction, error) {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(id, 10, 64)
 	if err != nil || n == 0 {
 		return Transaction{}, fmt.Errorf("invalid transaction ID: %q: must be a positive integer", id)

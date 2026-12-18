@@ -60,6 +60,7 @@ func CreateTransactionExplanation(c *freeagent.Client, opts CreateTransactionExp
 // ApproveTransactionExplanation clears the review flag on an explanation.
 // Pass the internal explanation ID, not the bank transaction ID or a URL.
 func ApproveTransactionExplanation(c *freeagent.Client, explanationID string) error {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(explanationID, 10, 64)
 	if err != nil || n == 0 {
 		return fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationID)
@@ -80,6 +81,7 @@ func ApproveTransactionExplanation(c *freeagent.Client, explanationID string) er
 func CreateTransactionExplanationAttachment(c *freeagent.Client,
 	explanationID string, opts CreateTransactionExplanationAttachmentOptions,
 ) ([]TransactionExplanationAttachment, error) {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(explanationID, 10, 64)
 	if err != nil || n == 0 {
 		return nil, fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationID)
@@ -104,11 +106,13 @@ func CreateTransactionExplanationAttachment(c *freeagent.Client,
 // without removing its other attachments. Pass the internal numeric explanation
 // ID and attachment ID, not their resource URLs.
 func DeleteTransactionExplanationAttachment(c *freeagent.Client, explanationID, attachmentID string) error {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(explanationID, 10, 64)
 	if err != nil || n == 0 {
 		return fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationID)
 	}
 
+	// TODO: Move ID validation to internal/validate.
 	n, err = strconv.ParseUint(attachmentID, 10, 64)
 	if err != nil || n == 0 {
 		return fmt.Errorf("invalid attachment ID %q: must be a positive integer", attachmentID)
@@ -133,6 +137,7 @@ func DeleteTransactionExplanationAttachment(c *freeagent.Client, explanationID, 
 // UpdateTransactionExplanation updates the selected fields on an explanation.
 // Pass the internal explanation ID, not the bank transaction ID.
 func UpdateTransactionExplanation(c *freeagent.Client, explanationID string, opts UpdateTransactionExplanationOptions) error {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(explanationID, 10, 64)
 	if err != nil || n == 0 {
 		return fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationID)
@@ -155,6 +160,7 @@ func UpdateTransactionExplanation(c *freeagent.Client, explanationID string, opt
 // DeleteTransactionExplanation removes an explanation without deleting the
 // underlying bank transaction. Pass the internal numeric explanation ID.
 func DeleteTransactionExplanation(c *freeagent.Client, explanationID string) error {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(explanationID, 10, 64)
 	if err != nil || n == 0 {
 		return fmt.Errorf("invalid explanation ID %q: must be a positive integer", explanationID)
@@ -170,6 +176,7 @@ func DeleteTransactionExplanation(c *freeagent.Client, explanationID string) err
 // GetTransactionExplanation fetches a single explanation by its
 // internal numeric ID, not the bank transaction ID or a URL.
 func GetTransactionExplanation(c *freeagent.Client, explanationID string) (TransactionExplanation, error) {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(explanationID, 10, 64)
 	if err != nil || n == 0 {
 		return TransactionExplanation{}, fmt.Errorf(

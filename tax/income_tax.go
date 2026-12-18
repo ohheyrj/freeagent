@@ -12,7 +12,7 @@ import (
 // ListSelfAssessmentReturns lists Self Assessment returns for the specified
 // user with automatic pagination. Pass a positive numeric user ID.
 func ListSelfAssessmentReturns(c *freeagent.Client, userID string) ([]SelfAssessmentReturn, error) {
-	// To be moved to validations package when created.
+	// TODO: Move ID validation to internal/validate.
 	if n, err := strconv.ParseUint(userID, 10, 64); err != nil || n == 0 {
 		return nil, fmt.Errorf("invalid user ID %q: must be a positive integer", userID)
 	}
@@ -27,7 +27,7 @@ func GetSelfAssessmentReturn(c *freeagent.Client, userID, periodEndsOn string) (
 	if _, err := time.Parse(time.DateOnly, periodEndsOn); err != nil {
 		return SelfAssessmentReturn{}, fmt.Errorf("invalid period-end date %q: %w", periodEndsOn, err)
 	}
-	// To be moved to validations package when created.
+	// TODO: Move ID validation to internal/validate.
 	if n, err := strconv.ParseUint(userID, 10, 64); err != nil || n == 0 {
 		return SelfAssessmentReturn{}, fmt.Errorf("invalid user ID %q: must be a positive integer", userID)
 	}

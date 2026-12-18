@@ -16,6 +16,7 @@ type Contact struct {
 
 // GetContact fetches a contact by its positive numeric ID, not its resource URL.
 func (c *Client) GetContact(contactID string) (Contact, error) {
+	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(contactID, 10, 64)
 	if err != nil || n == 0 {
 		return Contact{}, fmt.Errorf("invalid contact ID %q: must be a positive integer", contactID)
