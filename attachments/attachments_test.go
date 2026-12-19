@@ -1,13 +1,18 @@
-package freeagent
+package attachments
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
+	"testing/iotest"
+
+	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/testutil"
 )
 
-func TestGetAttachmentContent(t *testing.T) {
+func TestGetContent(t *testing.T) {
 	const metadata = `{"attachment":{"content_src":"https://example.com/receipt.pdf?signature=abc"}}`
 	const binary = "\x00\xffPDF\n"
 	for _, tc := range []struct {
@@ -23,14 +28,14 @@ func TestGetAttachmentContent(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			calls := 0
-			client := &Client{AccessToken: "test-token", HTTPClient: &http.Client{
-				Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
+			client := &freeagent.Client{AccessToken: "test-token", HTTPClient: &http.Client{
+				Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
 					calls++
 					if req.Method != http.MethodGet {
 						t.Fatalf("method = %s, want GET", req.Method)
 					}
 					if calls == 1 {
-						if req.URL.String() != BaseURL+"/attachments/9" || req.Header.Get("Authorization") != "Bearer test-token" {
+						if req.URL.String() != freeagent.BaseURL+"/attachments/9" || req.Header.Get("Authorization") != "Bearer test-token" {
 							t.Fatalf("expected authenticated metadata request, got %s", req.URL)
 						}
 						return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(metadata))}, nil
@@ -44,7 +49,7 @@ func TestGetAttachmentContent(t *testing.T) {
 					return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
 				}),
 			}}
-			got, err := client.GetAttachmentContent("9")
+			got, err := GetContent(client, "9")
 			if calls != 2 {
 				t.Fatalf("sent %d requests, want 2", calls)
 			}
@@ -61,32 +66,23 @@ func TestGetAttachmentContent(t *testing.T) {
 	}
 }
 
-func TestGetAttachmentContentRejectsInvalidID(t *testing.T) {
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
-			t.Fatalf("invalid ID triggered a request to %s", req.URL)
-			return nil, nil
-		}),
-	}}
+func TestGetContentRejectsInvalidID(t *testing.T) {
+	client := testutil.NoRequests(t)
 	for _, id := range []string{"", "0", "-1", "abc", "9/content"} {
-		if _, err := client.GetAttachmentContent(id); err == nil {
-			t.Errorf("GetAttachmentContent(%q) returned no error", id)
+		if _, err := GetContent(client, id); err == nil {
+			t.Errorf("GetContent(%q) returned no error", id)
 		}
 	}
 }
 
-func TestGetAttachmentContentMissingURL(t *testing.T) {
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
-			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"attachment":{}}`))}, nil
-		}),
-	}}
-	if _, err := client.GetAttachmentContent("9"); err == nil || !strings.Contains(err.Error(), "no content URL") {
+func TestGetContentMissingURL(t *testing.T) {
+	client := testutil.MockSingleGET(t, "/attachments/9", `{"attachment":{}}`)
+	if _, err := GetContent(client, "9"); err == nil || !strings.Contains(err.Error(), "no content URL") {
 		t.Fatalf("expected missing content URL error, got %v", err)
 	}
 }
 
-func TestGetAttachment(t *testing.T) {
+func TestGet(t *testing.T) {
 	const fixture = `{"attachment":{
 		"url":"https://api.freeagent.com/v2/attachments/9",
 		"file_name":"receipt.pdf",
@@ -98,18 +94,8 @@ func TestGetAttachment(t *testing.T) {
 		"content_src_small":"https://example.com/small.png",
 		"expires_at":"2026-12-13T12:00:00Z"
 	}}`
-	calls := 0
-	client := &Client{HTTPClient: &http.Client{
-		Transport: timeslipTransport(func(req *http.Request) (*http.Response, error) {
-			calls++
-			if want := BaseURL + "/attachments/9"; req.Method != http.MethodGet || req.URL.String() != want {
-				t.Fatalf("request = %s %s, want GET %s", req.Method, req.URL, want)
-			}
-			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(fixture))}, nil
-		}),
-	}}
-
-	got, err := client.GetAttachment("9")
+	client := testutil.MockSingleGET(t, "/attachments/9", fixture)
+	got, err := Get(client, "9")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +110,38 @@ func TestGetAttachment(t *testing.T) {
 		ContentSrcSmall:  "https://example.com/small.png",
 		ExpiresAt:        "2026-12-13T12:00:00Z",
 	}
-	if calls != 1 || got != want {
-		t.Errorf("made %d requests and got %+v; want 1 request and %+v", calls, got, want)
+	if got != want {
+		t.Errorf("got %+v; want %+v", got, want)
+	}
+}
+
+func TestGetRejectsMalformedJSON(t *testing.T) {
+	client := testutil.MockSingleGET(t, "/attachments/9", "{")
+	if _, err := Get(client, "9"); err == nil {
+		t.Fatal("expected a decoding error")
+	}
+}
+
+func TestGetContentDownloadErrors(t *testing.T) {
+	for _, stage := range []string{"request", "read"} {
+		t.Run(stage, func(t *testing.T) {
+			failure := errors.New("download interrupted")
+			client := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
+				if req.URL.String() == freeagent.BaseURL+"/attachments/9" {
+					return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"attachment":{"content_src":"https://example.com/file"}}`))}, nil
+				}
+				if req.URL.String() != "https://example.com/file" {
+					t.Fatalf("unexpected URL: %s", req.URL)
+				}
+				if stage == "request" {
+					return nil, failure
+				}
+				body := io.MultiReader(strings.NewReader("partial"), iotest.ErrReader(failure))
+				return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(body)}, nil
+			})}}
+			if got, err := GetContent(client, "9"); got != nil || !errors.Is(err, failure) {
+				t.Fatalf("got %d bytes and %v, want nil and download error", len(got), err)
+			}
+		})
 	}
 }

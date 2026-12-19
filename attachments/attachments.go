@@ -1,31 +1,19 @@
-package freeagent
+package attachments
 
 import (
 	"fmt"
 	"io"
 	"net/http"
 	"strconv"
-)
 
-// Attachment describes a file and its temporary download URLs. FileSize is
-// measured in bytes. ExpiresAt indicates when the ContentSrc URLs expire.
-type Attachment struct {
-	URL              string `json:"url"`
-	ContentSrc       string `json:"content_src"`
-	ContentSrcMedium string `json:"content_src_medium"`
-	ContentSrcSmall  string `json:"content_src_small"`
-	ExpiresAt        string `json:"expires_at"`
-	ContentType      string `json:"content_type"`
-	FileName         string `json:"file_name"`
-	FileSize         int    `json:"file_size"`
-	Description      string `json:"description"`
-}
+	"github.com/ohheyrj/freeagent"
+)
 
 const maxAttachmentSize = 20 << 20 // 20 MiB
 
-// GetAttachment fetches metadata and temporary download URLs by internal
+// Get fetches metadata and temporary download URLs by internal
 // numeric attachment ID. It does not download the file or check its parent.
-func (c *Client) GetAttachment(attachmentID string) (Attachment, error) {
+func Get(c *freeagent.Client, attachmentID string) (Attachment, error) {
 	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(attachmentID, 10, 64)
 	if err != nil || n == 0 {
@@ -42,12 +30,12 @@ func (c *Client) GetAttachment(attachmentID string) (Attachment, error) {
 	return result.Attachment, nil
 }
 
-// GetAttachmentContent returns the original file as raw bytes. It calls
-// GetAttachment with the internal numeric attachment ID, then downloads the
+// GetContent returns the original file as raw bytes. It calls [Get]
+// with the internal numeric attachment ID, then downloads the
 // file from its temporary URL. Files larger than 20 MiB return an error
 // rather than partial content.
-func (c *Client) GetAttachmentContent(attachmentID string) ([]byte, error) {
-	attachment, err := c.GetAttachment(attachmentID)
+func GetContent(c *freeagent.Client, attachmentID string) ([]byte, error) {
+	attachment, err := Get(c, attachmentID)
 	if err != nil {
 		return nil, err
 	}
