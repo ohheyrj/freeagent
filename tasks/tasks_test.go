@@ -1,0 +1,64 @@
+package tasks
+
+import (
+	"maps"
+	"net/url"
+	"testing"
+
+	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/testutil"
+)
+
+func TestListByProject(t *testing.T) {
+	endpoint := "/tasks?page=1&per_page=100&project=" + url.QueryEscape(freeagent.BaseURL+"/projects/17")
+	client := testutil.MockSingleGET(t, endpoint, `{"tasks":[{"url":"/tasks/9","name":"Planning","status":"Active","project":"/projects/17"}]}`)
+	got, err := List(client, "17")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Task{URL: "/tasks/9", Name: "Planning", Status: "Active", ProjectURL: "/projects/17"}
+	if len(got) != 1 || got[0] != want {
+		t.Errorf("tasks = %+v, want [%+v]", got, want)
+	}
+}
+
+func TestListRejectsNonNumericProjectID(t *testing.T) {
+	client := testutil.NoRequests(t)
+	for _, id := range []string{"abc", "/projects/17", "1.5"} {
+		if _, err := List(client, id); err == nil {
+			t.Errorf("accepted project ID %q", id)
+		}
+	}
+}
+
+func TestFetchNames(t *testing.T) {
+	client := testutil.MockSingleGET(t, "/tasks?page=1&per_page=100", `{"tasks":[{"url":"/tasks/9","name":"Planning"},{"url":"/tasks/10","name":"Review"}]}`)
+	got, err := FetchNames(client)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"/tasks/9": "Planning", "/tasks/10": "Review"}
+	if !maps.Equal(got, want) {
+		t.Errorf("names = %v, want %v", got, want)
+	}
+}
+
+func TestFetchNamesRejectsMalformedJSON(t *testing.T) {
+	client := testutil.MockSingleGET(t, "/tasks?page=1&per_page=100", "{")
+	if _, err := FetchNames(client); err == nil {
+		t.Fatal("expected a decoding error")
+	}
+}
+
+func TestTaskID(t *testing.T) {
+	for _, raw := range []string{"/tasks/17", "https://api.freeagent.com/v2/tasks/17/?view=active#details"} {
+		if id, err := (Task{URL: raw}).ID(); err != nil || id != "17" {
+			t.Errorf("ID for %q = %q, %v; want 17 and no error", raw, id, err)
+		}
+	}
+	for _, raw := range []string{"", "/tasks/", "/tasks/0", "/tasks/-1", "/tasks/abc", "/tasks/%zz", "/tasks/18446744073709551616"} {
+		if id, err := (Task{URL: raw}).ID(); err == nil || id != "" {
+			t.Errorf("ID for %q = %q, %v; want empty ID and error", raw, id, err)
+		}
+	}
+}
