@@ -106,10 +106,10 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `GET /expenses` | `expenses.List` | — | Paginates automatically and filters by view, date range, update timestamp, and project. |
 | `GET /expenses/:id` | `expenses.Get` | — | Fetches one expense by internal numeric ID, including attachment metadata when available. |
 | `POST /expenses` | `expenses.Create` | — | Creates an expense with an optional new attachment (up to 5 MB) or existing file URL. |
-| `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
-| `GET /invoices/:id` | `Client.GetInvoice` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
-| `GET /invoices/:id/pdf` | `Client.GetInvoicePDF` | — | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |
-| `POST /invoices` | `Client.CreateInvoice` | `invoices create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. The CLI bills a project's unbilled timeslips. |
+| `GET /invoices` | `invoices.List` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
+| `GET /invoices/:id` | `invoices.Get` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
+| `GET /invoices/:id/pdf` | `invoices.GetPDF` | — | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |
+| `POST /invoices` | `invoices.Create` | `invoices create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. The CLI bills a project's unbilled timeslips. |
 | `GET /projects` | `Client.ListProjects` | `projects list` | Lists projects by view. |
 | `GET /projects/:id` | `Client.GetProject` | (`invoices create`) | Fetches a project by internal ID, including its contact URL and currency. |
 | `GET /tasks` | `Client.ListTasks` | `tasks list` | Lists tasks with an optional project filter. |

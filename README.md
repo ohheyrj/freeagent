@@ -120,21 +120,21 @@ pagination. Pass `freeagent.ListContactsOptions{}` for active contacts or set
 `View: "all"` to include hidden contacts. Both methods return names and resource
 URLs; there is no contacts CLI command.
 
-Use `ListInvoices(opts)` to list invoices with automatic pagination. Pass
-`freeagent.ListInvoicesOptions{}` to list all invoices, or set `View` to filter
-(for example, `freeagent.ListInvoicesOptions{View: "overdue"}`).
+Use `invoices.List(client, opts)` to list invoices with automatic pagination. Pass
+`invoices.ListOptions{}` to list all invoices, or set `View` to filter
+(for example, `invoices.ListOptions{View: "overdue"}`).
 
-Use `GetInvoice(id)` to fetch invoice details and line items. Pass the internal
+Use `invoices.Get(client, id)` to fetch invoice details and line items. Pass the internal
 numeric ID from the invoice URL, not the invoice reference. For example, if a
-`Timeslip.InvoiceURL` ends in `/invoices/17`, call `GetInvoice("17")`.
+`Timeslip.InvoiceURL` ends in `/invoices/17`, call `invoices.Get(client, "17")`.
 Monetary values are returned as decimal strings.
 
-Use `client.GetInvoicePDF("42")` with the internal invoice ID, not the invoice
+Use `invoices.GetPDF(client, "42")` with the internal invoice ID, not the invoice
 reference or URL. The SDK decodes FreeAgent's base64 response and returns raw
 PDF bytes (`[]byte`) ready to save or display. Missing or empty PDF content
 returns an error. This operation is SDK-only.
 
-Use `CreateInvoice(opts)` with `freeagent.CreateInvoiceOptions` to create a
+Use `invoices.Create(client, opts)` with `invoices.CreateOptions` to create a
 draft invoice. Set `Contact` to the contact's resource URL, `DatedOn` to a
 `YYYY-MM-DD` date, and `PaymentTermsInDays` to the number of days (`0` means due
 on receipt). For a project invoice, set `Project` to its resource URL and
@@ -147,9 +147,9 @@ or provide a dry run. It returns the created invoice's fields as a
 For a draft with custom lines, set `InvoiceItems` without a project:
 
 ```go
-invoice, err := client.CreateInvoice(freeagent.CreateInvoiceOptions{
+invoice, err := invoices.Create(client, invoices.CreateOptions{
     Contact: contactURL, DatedOn: "2026-12-17", PaymentTermsInDays: 30,
-    InvoiceItems: []freeagent.InvoiceItem{
+    InvoiceItems: []invoices.InvoiceItem{
         {Description: "Consulting", ItemType: "Days", Quantity: "2", Price: "500.00"},
     },
 })

@@ -1,4 +1,4 @@
-package freeagent
+package invoices
 
 import "encoding/json"
 
@@ -96,18 +96,18 @@ type InvoiceItem struct {
 	ProjectURL   string `json:"project,omitempty"`
 }
 
-// ListInvoicesOptions filters the invoice list.
-type ListInvoicesOptions struct {
+// ListOptions filters the invoice list.
+type ListOptions struct {
 	// View selects which invoices to return. Empty uses FreeAgent's default, "all".
 	View string
 }
 
-// CreateInvoiceOptions describes the fields sent to FreeAgent to create a draft
+// CreateOptions describes the fields sent to FreeAgent to create a draft
 // invoice. Contact and Project take resource URLs. Supply Contact, DatedOn
 // (YYYY-MM-DD), and PaymentTermsInDays; zero days means due on receipt.
 // Use InvoiceItems for custom lines or IncludeTimeslips for project billing.
 // The SDK does not fill in a date or payment terms from the CLI defaults.
-type CreateInvoiceOptions struct {
+type CreateOptions struct {
 	Contact     string `json:"contact"`
 	Project     string `json:"project,omitempty"`
 	PropertyURL string `json:"property,omitempty"`

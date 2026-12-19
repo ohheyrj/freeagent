@@ -1,8 +1,9 @@
-package freeagent
+package invoices
 
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/ohheyrj/freeagent"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -11,8 +12,8 @@ import (
 	"time"
 )
 
-// GetInvoice looks up an invoice by its internal numeric ID, not its reference.
-func (c *Client) GetInvoice(id string) (Invoice, error) {
+// Get looks up an invoice by its internal numeric ID, not its reference.
+func Get(c *freeagent.Client, id string) (Invoice, error) {
 	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(id, 10, 64)
 	if err != nil || n == 0 {
@@ -28,9 +29,9 @@ func (c *Client) GetInvoice(id string) (Invoice, error) {
 	return result.Invoice, nil
 }
 
-// GetInvoicePDF returns the raw PDF bytes for an invoice identified by its
+// GetPDF returns the raw PDF bytes for an invoice identified by its
 // internal numeric ID, not its reference or resource URL.
-func (c *Client) GetInvoicePDF(invoiceID string) ([]byte, error) {
+func GetPDF(c *freeagent.Client, invoiceID string) ([]byte, error) {
 	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(invoiceID, 10, 64)
 	if err != nil || n == 0 {
@@ -52,8 +53,8 @@ func (c *Client) GetInvoicePDF(invoiceID string) ([]byte, error) {
 	return result.PDF.Content, nil
 }
 
-// ListInvoices gets the complete list of invoices based on the view given.
-func (c *Client) ListInvoices(opts ListInvoicesOptions) ([]Invoice, error) {
+// List gets the complete list of invoices based on the view given.
+func List(c *freeagent.Client, opts ListOptions) ([]Invoice, error) {
 	if !validInvoiceView(opts.View) {
 		return nil, fmt.Errorf("invalid invoice view %q", opts.View)
 	}
@@ -64,10 +65,10 @@ func (c *Client) ListInvoices(opts ListInvoicesOptions) ([]Invoice, error) {
 		endpoint += "?" + query.Encode()
 	}
 
-	return Paginate[Invoice](c, endpoint, "invoices")
+	return freeagent.Paginate[Invoice](c, endpoint, "invoices")
 }
 
-func validateCreateInvoice(opts CreateInvoiceOptions) error {
+func validateCreate(opts CreateOptions) error {
 	if strings.TrimSpace(opts.Contact) == "" {
 		return fmt.Errorf("invoice contact is required")
 	}
@@ -101,15 +102,15 @@ func validateCreateInvoice(opts CreateInvoiceOptions) error {
 	return nil
 }
 
-// CreateInvoice posts a draft invoice to FreeAgent and returns the fields of
+// Create posts a draft invoice to FreeAgent and returns the fields of
 // the created invoice as a map, without the outer "invoice" wrapper.
 // If the invoice omits its URL, the Location header supplies it when present.
-func (c *Client) CreateInvoice(opts CreateInvoiceOptions) (map[string]any, error) {
-	if err := validateCreateInvoice(opts); err != nil {
+func Create(c *freeagent.Client, opts CreateOptions) (map[string]any, error) {
+	if err := validateCreate(opts); err != nil {
 		return nil, err
 	}
 	payload := struct {
-		Invoice CreateInvoiceOptions `json:"invoice"`
+		Invoice CreateOptions `json:"invoice"`
 	}{Invoice: opts}
 
 	var result struct {
