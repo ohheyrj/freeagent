@@ -3,18 +3,17 @@ package tax
 import (
 	"fmt"
 	"net/http"
-	"strconv"
 	"time"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
 // ListSelfAssessmentReturns lists Self Assessment returns for the specified
 // user with automatic pagination. Pass a positive numeric user ID.
 func ListSelfAssessmentReturns(c *freeagent.Client, userID string) ([]SelfAssessmentReturn, error) {
-	// TODO: Move ID validation to internal/validate.
-	if n, err := strconv.ParseUint(userID, 10, 64); err != nil || n == 0 {
-		return nil, fmt.Errorf("invalid user ID %q: must be a positive integer", userID)
+	if err := validate.ID("user", userID); err != nil {
+		return nil, err
 	}
 
 	endpoint := "/users/" + userID + "/self_assessment_returns"
@@ -27,9 +26,8 @@ func GetSelfAssessmentReturn(c *freeagent.Client, userID, periodEndsOn string) (
 	if _, err := time.Parse(time.DateOnly, periodEndsOn); err != nil {
 		return SelfAssessmentReturn{}, fmt.Errorf("invalid period-end date %q: %w", periodEndsOn, err)
 	}
-	// TODO: Move ID validation to internal/validate.
-	if n, err := strconv.ParseUint(userID, 10, 64); err != nil || n == 0 {
-		return SelfAssessmentReturn{}, fmt.Errorf("invalid user ID %q: must be a positive integer", userID)
+	if err := validate.ID("user", userID); err != nil {
+		return SelfAssessmentReturn{}, err
 	}
 
 	endpoint := "/users/" + userID + "/self_assessment_returns/" + periodEndsOn

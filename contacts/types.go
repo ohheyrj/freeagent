@@ -1,11 +1,6 @@
 package contacts
 
-import (
-	"fmt"
-	"net/url"
-	"path"
-	"strconv"
-)
+import "github.com/ohheyrj/freeagent/internal/validate"
 
 // Contact identifies a FreeAgent contact by its resource URL and name.
 type Contact struct {
@@ -17,16 +12,7 @@ type Contact struct {
 
 // ID extracts the internal numeric ID from the contact's URL without an HTTP request.
 func (c Contact) ID() (string, error) {
-	parsed, err := url.Parse(c.URL)
-	if err != nil {
-		return "", fmt.Errorf("parse contact URL: %w", err)
-	}
-	id := path.Base(parsed.Path)
-	// TODO: Move ID validation to internal/validate.
-	if n, err := strconv.ParseUint(id, 10, 64); err != nil || n == 0 {
-		return "", fmt.Errorf("invalid contact ID %q: must be a positive integer", id)
-	}
-	return id, nil
+	return validate.IDFromURL("contact", c.URL)
 }
 
 // ListOptions filters which contacts are returned.

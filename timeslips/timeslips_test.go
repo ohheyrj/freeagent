@@ -129,14 +129,17 @@ func TestInvalidTimeslipInputs(t *testing.T) {
 	if _, err := List(c, ListOptions{View: "invalid"}); err == nil {
 		t.Error("accepted invalid view")
 	}
-	if _, err := Update(c, "invalid", UpdateOptions{}); err == nil || !strings.Contains(err.Error(), "invalid timeslip ID") {
-		t.Errorf("expected invalid ID error, got %v", err)
+	hours := "1"
+	for _, id := range []string{"", "invalid", "0", "-1", "+1"} {
+		if _, err := Update(c, id, UpdateOptions{Hours: &hours}); err == nil {
+			t.Errorf("Update accepted ID %q", id)
+		}
+		if err := Delete(c, id); err == nil {
+			t.Errorf("Delete accepted ID %q", id)
+		}
 	}
 	if _, err := Update(c, "4", UpdateOptions{}); err == nil {
 		t.Error("accepted empty update")
-	}
-	if err := Delete(c, "invalid"); err == nil {
-		t.Error("accepted invalid ID")
 	}
 }
 

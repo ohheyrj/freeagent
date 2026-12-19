@@ -3,17 +3,15 @@ package contacts
 import (
 	"fmt"
 	"net/http"
-	"strconv"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
 // Get fetches a contact by its positive numeric ID, not its resource URL.
 func Get(c *freeagent.Client, contactID string) (Contact, error) {
-	// TODO: Move ID validation to internal/validate.
-	n, err := strconv.ParseUint(contactID, 10, 64)
-	if err != nil || n == 0 {
-		return Contact{}, fmt.Errorf("invalid contact ID %q: must be a positive integer", contactID)
+	if err := validate.ID("contact", contactID); err != nil {
+		return Contact{}, err
 	}
 
 	var result struct {

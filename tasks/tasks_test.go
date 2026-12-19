@@ -22,9 +22,9 @@ func TestListByProject(t *testing.T) {
 	}
 }
 
-func TestListRejectsNonNumericProjectID(t *testing.T) {
+func TestListRejectsInvalidProjectID(t *testing.T) {
 	client := testutil.NoRequests(t)
-	for _, id := range []string{"abc", "/projects/17", "1.5"} {
+	for _, id := range []string{"abc", "/projects/17", "1.5", "0", "-1", "+1"} {
 		if _, err := List(client, id); err == nil {
 			t.Errorf("accepted project ID %q", id)
 		}

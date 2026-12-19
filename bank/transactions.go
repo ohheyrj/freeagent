@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
 // FetchAttachmentMap returns a set of transaction URLs whose explanations
@@ -61,10 +61,8 @@ func ListTransactions(c *freeagent.Client, opts ListTransactionsOptions) ([]Tran
 
 // GetTransaction fetches one bank transaction by its internal numeric ID.
 func GetTransaction(c *freeagent.Client, id string) (Transaction, error) {
-	// TODO: Move ID validation to internal/validate.
-	n, err := strconv.ParseUint(id, 10, 64)
-	if err != nil || n == 0 {
-		return Transaction{}, fmt.Errorf("invalid transaction ID: %q: must be a positive integer", id)
+	if err := validate.ID("transaction", id); err != nil {
+		return Transaction{}, err
 	}
 	endpoint := "/bank_transactions/" + id
 

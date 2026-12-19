@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
 // List returns time entries matching opts. Pass ListOptions{} to use the
@@ -60,7 +60,7 @@ func Create(c *freeagent.Client, opts CreateOptions) (Timeslip, error) {
 	return writeTimeslip(c, http.MethodPost, "/timeslips", fields)
 }
 
-// Update updates a time entry and returns the saved timeslip.
+// Update updates a time entry by positive numeric ID and returns the saved timeslip.
 func Update(c *freeagent.Client, id string, opts UpdateOptions) (Timeslip, error) {
 	endpoint, err := timeslipEndpoint(id)
 	if err != nil {
@@ -92,7 +92,7 @@ func Update(c *freeagent.Client, id string, opts UpdateOptions) (Timeslip, error
 	return writeTimeslip(c, http.MethodPut, endpoint, fields)
 }
 
-// Delete deletes a time entry without prompting for confirmation.
+// Delete deletes a time entry by positive numeric ID without prompting for confirmation.
 func Delete(c *freeagent.Client, id string) error {
 	endpoint, err := timeslipEndpoint(id)
 	if err != nil {
@@ -102,10 +102,8 @@ func Delete(c *freeagent.Client, id string) error {
 }
 
 func timeslipEndpoint(id string) (string, error) {
-	// TODO: Move ID validation to internal/validate.
-	// Currently accepts zero and negative IDs.
-	if _, err := strconv.Atoi(id); err != nil {
-		return "", fmt.Errorf("invalid timeslip ID %q: must be numeric", id)
+	if err := validate.ID("timeslip", id); err != nil {
+		return "", err
 	}
 	return "/timeslips/" + id, nil
 }

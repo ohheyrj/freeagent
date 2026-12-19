@@ -1,22 +1,19 @@
 package tasks
 
 import (
-	"fmt"
 	"net/url"
-	"strconv"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
-// List returns all pages of tasks for an internal numeric project ID.
+// List returns all pages of tasks for a positive numeric project ID.
 // Pass an empty string to list tasks across projects.
 func List(c *freeagent.Client, projectID string) ([]Task, error) {
 	endpoint := "/tasks"
 	if projectID != "" {
-		// TODO: Move ID validation to internal/validate.
-		// Currently accepts zero and negative IDs.
-		if _, err := strconv.Atoi(projectID); err != nil {
-			return nil, fmt.Errorf("invalid project ID %q: must be numeric", projectID)
+		if err := validate.ID("project", projectID); err != nil {
+			return nil, err
 		}
 		query := url.Values{}
 		query.Set("project", freeagent.BaseURL+"/projects/"+projectID)

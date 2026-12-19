@@ -4,20 +4,18 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/validate"
 	"net/http"
 	"net/url"
 	"regexp"
-	"strconv"
 	"strings"
 	"time"
 )
 
 // Get looks up an invoice by its internal numeric ID, not its reference.
 func Get(c *freeagent.Client, id string) (Invoice, error) {
-	// TODO: Move ID validation to internal/validate.
-	n, err := strconv.ParseUint(id, 10, 64)
-	if err != nil || n == 0 {
-		return Invoice{}, fmt.Errorf("invalid invoice ID: %q: must be a positive integer", id)
+	if err := validate.ID("invoice", id); err != nil {
+		return Invoice{}, err
 	}
 
 	var result struct {
@@ -32,10 +30,8 @@ func Get(c *freeagent.Client, id string) (Invoice, error) {
 // GetPDF returns the raw PDF bytes for an invoice identified by its
 // internal numeric ID, not its reference or resource URL.
 func GetPDF(c *freeagent.Client, invoiceID string) ([]byte, error) {
-	// TODO: Move ID validation to internal/validate.
-	n, err := strconv.ParseUint(invoiceID, 10, 64)
-	if err != nil || n == 0 {
-		return nil, fmt.Errorf("invalid invoice ID %q: must be a positive integer", invoiceID)
+	if err := validate.ID("invoice", invoiceID); err != nil {
+		return nil, err
 	}
 
 	var result struct {

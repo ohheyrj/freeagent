@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
 // List returns expenses matching opts with automatic pagination.
@@ -47,12 +47,8 @@ func List(c *freeagent.Client, opts ListOptions) ([]ExpenseItem, error) {
 // Get fetches a single expense by its internal numeric ID,
 // not its resource URL.
 func Get(c *freeagent.Client, expenseID string) (ExpenseItem, error) {
-	// TODO: Move ID validation to internal/validate.
-	n, err := strconv.ParseUint(expenseID, 10, 64)
-	if err != nil || n == 0 {
-		return ExpenseItem{}, fmt.Errorf(
-			"invalid expense ID %q: must be a positive integer", expenseID,
-		)
+	if err := validate.ID("expense", expenseID); err != nil {
+		return ExpenseItem{}, err
 	}
 
 	endpoint := "/expenses/" + expenseID

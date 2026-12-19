@@ -3,9 +3,9 @@ package projects
 import (
 	"fmt"
 	"net/http"
-	"strconv"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
 // List returns all pages of projects for the given view. Use "active", "completed",
@@ -39,9 +39,8 @@ func FetchNames(c *freeagent.Client) (map[string]string, error) {
 
 // Get fetches a project by its positive numeric ID, not its resource URL.
 func Get(c *freeagent.Client, projectID string) (Project, error) {
-	// TODO: Move ID validation to internal/validate.
-	if n, err := strconv.ParseUint(projectID, 10, 64); err != nil || n == 0 {
-		return Project{}, fmt.Errorf("invalid project ID %q: must be a positive integer", projectID)
+	if err := validate.ID("project", projectID); err != nil {
+		return Project{}, err
 	}
 	var result struct {
 		Project Project `json:"project"`
