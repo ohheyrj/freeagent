@@ -1,0 +1,158 @@
+package timeslips
+
+import (
+	"encoding/json"
+	"io"
+	"maps"
+	"net/http"
+	"net/url"
+	"strings"
+	"testing"
+
+	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/testutil"
+)
+
+func TestTimeslipWrites(t *testing.T) {
+	user, project, task, date := "1", "2", "3", "2026-12-01"
+	empty, hours := "", "1.5"
+	for _, tt := range []struct {
+		name, method, path string
+		fields             map[string]string
+		write              func(*freeagent.Client) (Timeslip, error)
+	}{
+		{
+			name: "create", method: http.MethodPost, path: "/timeslips",
+			fields: map[string]string{
+				"user": freeagent.BaseURL + "/users/1", "project": freeagent.BaseURL + "/projects/2",
+				"task": freeagent.BaseURL + "/tasks/3", "dated_on": "2026-12-01", "hours": hours,
+			},
+			write: func(c *freeagent.Client) (Timeslip, error) {
+				return Create(c, CreateOptions{
+					UserID: "1", ProjectID: "2", TaskID: "3", DatedOn: "2026-12-01", Hours: hours,
+				})
+			},
+		},
+		{
+			name: "update references and date", method: http.MethodPut, path: "/timeslips/4",
+			fields: map[string]string{"user": freeagent.BaseURL + "/users/1", "project": freeagent.BaseURL + "/projects/2", "task": freeagent.BaseURL + "/tasks/3", "dated_on": date},
+			write: func(c *freeagent.Client) (Timeslip, error) {
+				return Update(c, "4", UpdateOptions{UserID: &user, ProjectID: &project, TaskID: &task, DatedOn: &date})
+			},
+		}, {
+			name: "update leaves comment unchanged", method: http.MethodPut, path: "/timeslips/4",
+			fields: map[string]string{"hours": hours},
+			write: func(c *freeagent.Client) (Timeslip, error) {
+				return Update(c, "4", UpdateOptions{Hours: &hours})
+			},
+		},
+		{
+			name: "update clears comment", method: http.MethodPut, path: "/timeslips/4",
+			fields: map[string]string{"comment": ""},
+			write: func(c *freeagent.Client) (Timeslip, error) {
+				return Update(c, "4", UpdateOptions{Comment: &empty})
+			},
+		},
+		{
+			name: "delete", method: http.MethodDelete, path: "/timeslips/4",
+			write: func(c *freeagent.Client) (Timeslip, error) {
+				return Timeslip{}, Delete(c, "4")
+			},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			calls := 0
+			c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
+				calls++
+				if req.Method != tt.method || req.URL.String() != freeagent.BaseURL+tt.path {
+					t.Errorf("request = %s %s, want %s %s", req.Method, req.URL, tt.method, freeagent.BaseURL+tt.path)
+				}
+				if tt.fields == nil {
+					if req.Body != nil {
+						req.Body.Close()
+						t.Error("delete request should not have a body")
+					}
+					return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
+				}
+				if req.Body == nil {
+					t.Fatal("write request is missing its body")
+				}
+				defer req.Body.Close()
+				var payload map[string]map[string]string
+				if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
+					t.Fatalf("decode request: %v", err)
+				}
+				if len(payload) != 1 || !maps.Equal(payload["timeslip"], tt.fields) {
+					t.Errorf("payload = %v, want timeslip fields %v", payload, tt.fields)
+				}
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(strings.NewReader(`{"timeslip":{"url":"/v2/timeslips/4","dated_on":"2026-12-01","hours":"1.5"}}`)),
+				}, nil
+			})}}
+
+			got, err := tt.write(c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if calls != 1 {
+				t.Errorf("sent %d requests, want 1", calls)
+			}
+			if tt.fields != nil {
+				want := Timeslip{URL: "/v2/timeslips/4", DatedOn: "2026-12-01", Hours: hours}
+				if got != want {
+					t.Errorf("timeslip = %+v, want %+v", got, want)
+				}
+			}
+		})
+	}
+}
+
+func TestList(t *testing.T) {
+	q := url.Values{"view": {"unbilled"}, "user": {freeagent.BaseURL + "/users/1"}, "project": {freeagent.BaseURL + "/projects/2"}, "task": {freeagent.BaseURL + "/tasks/3"}, "from_date": {"2026-12-01"}, "to_date": {"2026-12-31"}, "page": {"1"}, "per_page": {"100"}}
+	client := testutil.MockSingleGET(t, "/timeslips?"+q.Encode(), `{"timeslips":[{"hours":"1.5"}]}`)
+	got, err := List(client, ListOptions{View: "unbilled", UserID: "1", ProjectID: "2", TaskID: "3", FromDate: "2026-12-01", ToDate: "2026-12-31"})
+	if err != nil || len(got) != 1 || got[0].Hours != "1.5" {
+		t.Fatalf("unexpected timeslips: %+v, %v", got, err)
+	}
+}
+
+func TestListDefaultView(t *testing.T) {
+	client := testutil.MockSingleGET(t, "/timeslips?page=1&per_page=100", `{"timeslips":[]}`)
+	if _, err := List(client, ListOptions{}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestInvalidTimeslipInputs(t *testing.T) {
+	c := testutil.NoRequests(t)
+	if _, err := List(c, ListOptions{View: "invalid"}); err == nil {
+		t.Error("accepted invalid view")
+	}
+	if _, err := Update(c, "invalid", UpdateOptions{}); err == nil || !strings.Contains(err.Error(), "invalid timeslip ID") {
+		t.Errorf("expected invalid ID error, got %v", err)
+	}
+	if _, err := Update(c, "4", UpdateOptions{}); err == nil {
+		t.Error("accepted empty update")
+	}
+	if err := Delete(c, "invalid"); err == nil {
+		t.Error("accepted invalid ID")
+	}
+}
+
+func TestCreateFailure(t *testing.T) {
+	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
+		defer req.Body.Close()
+		var payload map[string]map[string]string
+		if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
+			t.Fatal(err)
+		}
+		if payload["timeslip"]["comment"] != "Review" {
+			t.Error("missing comment")
+		}
+		return &http.Response{StatusCode: http.StatusUnprocessableEntity, Body: http.NoBody}, nil
+	})}}
+	if _, err := Create(c, CreateOptions{Comment: "Review"}); err == nil || !strings.Contains(err.Error(), "422") {
+		t.Errorf("expected API error 422, got %v", err)
+	}
+}

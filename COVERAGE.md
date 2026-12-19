@@ -113,10 +113,10 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `GET /projects` | `Client.ListProjects` | `projects list` | Lists projects by view. |
 | `GET /projects/:id` | `Client.GetProject` | (`invoices create`) | Fetches a project by internal ID, including its contact URL and currency. |
 | `GET /tasks` | `Client.ListTasks` | `tasks list` | Lists tasks with an optional project filter. |
-| `GET /timeslips` | `Client.ListTimeslips` | `timeslips list` | Supports view, user, project, task, and date filters. |
-| `POST /timeslips` | `Client.CreateTimeslip` | `timeslips add` | Creates a time entry. |
-| `PUT /timeslips/:id` | `Client.UpdateTimeslip` | `timeslips update` | Updates only the specified fields. |
-| `DELETE /timeslips/:id` | `Client.DeleteTimeslip` | `timeslips delete` | Deletes a time entry. |
+| `GET /timeslips` | `timeslips.List` | `timeslips list` | Supports view, user, project, task, and date filters. |
+| `POST /timeslips` | `timeslips.Create` | `timeslips add` | Creates a time entry. |
+| `PUT /timeslips/:id` | `timeslips.Update` | `timeslips update` | Updates only the specified fields. |
+| `DELETE /timeslips/:id` | `timeslips.Delete` | `timeslips delete` | Deletes a time entry. |
 | `GET /users` | `Client.ListUsers` | `users list` | Lists users in the default view. |
 | `GET /users/me` | `Client.GetCurrentUser` | (`self-assessment-returns list`, `self-assessment-returns get`) | Fetches the authenticated user's name and resource URL. |
 | `GET /users/:user_id/self_assessment_returns` | `Client.ListCurrentUserSelfAssessmentReturns` | `self-assessment-returns list` | Lists the authenticated user's Self Assessment returns, including payments. |

@@ -101,18 +101,18 @@ func main() {
 ```
 
 Use `ListProjects(view)` to filter by project status, `ListTasks(projectID)`
-to list tasks for a project, and `ListTimeslips(opts)` to filter time entries
+to list tasks for a project, and `timeslips.List(client, opts)` to filter time entries
 by view, user, project, task, or date range. Your editor shows the accepted
 values in the method and options documentation.
 
 Use `GetProject(id)` to fetch a single project, including its contact URL and
 currency. Pass the internal numeric project ID, not the full project URL.
 
-Use `CreateTimeslip(opts)` to log time. Set `DatedOn` in `YYYY-MM-DD`
+Use `timeslips.Create(client, opts)` to log time. Set `DatedOn` in `YYYY-MM-DD`
 format and pass `Hours` as a decimal string, such as `"1.5"`.
-Use `UpdateTimeslip(id, opts)` to change an existing entry: leave fields
+Use `timeslips.Update(client, id, opts)` to change an existing entry: leave fields
 `nil` to keep them unchanged, or pass a pointer to an empty string to
-clear the comment. `DeleteTimeslip(id)` deletes an entry without prompting.
+clear the comment. `timeslips.Delete(client, id)` deletes an entry without prompting.
 
 Use `GetContact(id)` to look up a contact by the internal numeric ID at the
 end of its resource URL. Use `ListContacts(opts)` to list contacts with automatic
