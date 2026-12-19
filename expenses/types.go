@@ -1,4 +1,4 @@
-package freeagent
+package expenses
 
 import "encoding/json"
 
@@ -68,6 +68,20 @@ type ExpenseFields struct {
 	PropertyURL string `json:"property,omitempty"`
 }
 
+// Attachment describes a file and its temporary download URLs. FileSize is
+// measured in bytes. ExpiresAt indicates when the ContentSrc URLs expire.
+type Attachment struct {
+	URL              string `json:"url"`
+	ContentSrc       string `json:"content_src"`
+	ContentSrcMedium string `json:"content_src_medium"`
+	ContentSrcSmall  string `json:"content_src_small"`
+	ExpiresAt        string `json:"expires_at"`
+	ContentType      string `json:"content_type"`
+	FileName         string `json:"file_name"`
+	FileSize         int    `json:"file_size"`
+	Description      string `json:"description"`
+}
+
 // ExpenseItem describes an expense returned by FreeAgent.
 type ExpenseItem struct {
 	ExpenseFields
@@ -86,9 +100,9 @@ type ExpenseItem struct {
 	DepreciationSchedule string `json:"depreciation_schedule,omitempty"`
 }
 
-// CreateExpenseOptions describes a new expense. Set Attachment to upload a
+// CreateOptions describes a new expense. Set Attachment to upload a
 // new file or FileURL to link an existing one, but not both.
-type CreateExpenseOptions struct {
+type CreateOptions struct {
 	ExpenseFields
 
 	Attachment          *ExpenseAttachment `json:"attachment,omitempty"`
@@ -96,9 +110,9 @@ type CreateExpenseOptions struct {
 	TrackingGroupLabels []string           `json:"tracking_group_labels,omitempty"`
 }
 
-// ListExpensesOptions specifies optional filters when listing expenses.
+// ListOptions specifies optional filters when listing expenses.
 // Leave fields empty to omit them from the request.
-type ListExpensesOptions struct {
+type ListOptions struct {
 	// View filter
 	View string
 

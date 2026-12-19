@@ -103,9 +103,9 @@ by a CLI command, rather than a standalone command for that endpoint.
 | `GET /contacts/:id` | `Client.GetContact` | — | Looks up a contact's resource URL and name fields by internal numeric ID. |
 | `GET /corporation_tax_returns` | `Client.ListCorpTaxReturns` | `corporation-tax-returns list` | Lists Corporation Tax returns with filing and payment details. |
 | `GET /corporation_tax_returns/:period_ends_on` | `Client.GetCorpTaxReturn` | `corporation-tax-returns get` | Fetches one return by its `YYYY-MM-DD` period-end date. |
-| `GET /expenses` | `Client.ListExpenses` | — | Paginates automatically and filters by view, date range, update timestamp, and project. |
-| `GET /expenses/:id` | `Client.GetExpense` | — | Fetches one expense by internal numeric ID, including attachment metadata when available. |
-| `POST /expenses` | `Client.CreateExpense` | — | Creates an expense with an optional new attachment (up to 5 MB) or existing file URL. |
+| `GET /expenses` | `expenses.List` | — | Paginates automatically and filters by view, date range, update timestamp, and project. |
+| `GET /expenses/:id` | `expenses.Get` | — | Fetches one expense by internal numeric ID, including attachment metadata when available. |
+| `POST /expenses` | `expenses.Create` | — | Creates an expense with an optional new attachment (up to 5 MB) or existing file URL. |
 | `GET /invoices` | `Client.ListInvoices` | `invoices list` | Paginates automatically and supports view filters. Does not expose other list parameters. |
 | `GET /invoices/:id` | `Client.GetInvoice` | — | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `GET /invoices/:id/pdf` | `Client.GetInvoicePDF` | — | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |

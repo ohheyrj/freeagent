@@ -220,18 +220,18 @@ Use `DeleteBankTransactionExplanationAttachment(explanationID, attachmentID)`
 to remove just one file from an explanation. Pass internal numeric IDs, not
 resource URLs. Upload, single-file lookup, download, and deletion are SDK-only.
 
-Use `ListExpenses(freeagent.ListExpensesOptions{})` to fetch all pages of
+Use `expenses.List(client, expenses.ListOptions{})` to fetch all pages of
 FreeAgent's default expense view. Set `View` to `recent` or `recurring`,
 `FromDate` and `ToDate` to `YYYY-MM-DD` dates, `UpdatedSince` to an ISO 8601
-timestamp, or `ProjectID` to an internal numeric project ID. `GetExpense("42")`
+timestamp, or `ProjectID` to an internal numeric project ID. `expenses.Get(client, "42")`
 fetches one expense by ID, including receipt metadata when available.
 
-Use `CreateExpense` to submit a new expense. For example, given a configured
+Use `expenses.Create` to submit a new expense. For example, given a configured
 client and the full resource URLs for the user and category:
 
 ```go
-expense, err := client.CreateExpense(freeagent.CreateExpenseOptions{
-    ExpenseFields: freeagent.ExpenseFields{
+expense, err := expenses.Create(client, expenses.CreateOptions{
+    ExpenseFields: expenses.ExpenseFields{
         UserURL:     userURL,
         Category:    categoryURL,
         DatedOn:     "2026-12-01",
@@ -241,7 +241,7 @@ expense, err := client.CreateExpense(freeagent.CreateExpenseOptions{
 })
 ```
 
-To include a receipt, set `Attachment` to a `*freeagent.ExpenseAttachment`
+To include a receipt, set `Attachment` to a `*expenses.ExpenseAttachment`
 with `FileName`, `ContentType`, and raw `Data` (up to 5,000,000 bytes before
 base64 encoding). Supported types are `image/png`, `image/x-png`, `image/jpeg`,
 `image/jpg`, `image/gif`, and `application/x-pdf`. To link an existing file,

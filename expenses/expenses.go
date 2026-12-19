@@ -1,4 +1,4 @@
-package freeagent
+package expenses
 
 import (
 	"encoding/json"
@@ -6,12 +6,14 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+
+	"github.com/ohheyrj/freeagent"
 )
 
-// ListExpenses returns expenses matching opts with automatic pagination.
-// Pass ListExpensesOptions{} to use FreeAgent's default view with no
+// List returns expenses matching opts with automatic pagination.
+// Pass ListOptions{} to use FreeAgent's default view with no
 // additional filters.
-func (c *Client) ListExpenses(opts ListExpensesOptions) ([]ExpenseItem, error) {
+func List(c *freeagent.Client, opts ListOptions) ([]ExpenseItem, error) {
 	query := url.Values{}
 	switch opts.View {
 	case "":
@@ -23,7 +25,7 @@ func (c *Client) ListExpenses(opts ListExpensesOptions) ([]ExpenseItem, error) {
 	}
 
 	if opts.ProjectID != "" {
-		query.Set("project", BaseURL+"/projects/"+opts.ProjectID)
+		query.Set("project", freeagent.BaseURL+"/projects/"+opts.ProjectID)
 	}
 	if opts.FromDate != "" {
 		query.Set("from_date", opts.FromDate)
@@ -39,12 +41,12 @@ func (c *Client) ListExpenses(opts ListExpensesOptions) ([]ExpenseItem, error) {
 	if len(query) > 0 {
 		endpoint += "?" + query.Encode()
 	}
-	return Paginate[ExpenseItem](c, endpoint, "expenses")
+	return freeagent.Paginate[ExpenseItem](c, endpoint, "expenses")
 }
 
-// GetExpense fetches a single expense by its internal numeric ID,
+// Get fetches a single expense by its internal numeric ID,
 // not its resource URL.
-func (c *Client) GetExpense(expenseID string) (ExpenseItem, error) {
+func Get(c *freeagent.Client, expenseID string) (ExpenseItem, error) {
 	// TODO: Move ID validation to internal/validate.
 	n, err := strconv.ParseUint(expenseID, 10, 64)
 	if err != nil || n == 0 {
@@ -92,17 +94,17 @@ func validateExpenseAttachment(attachment *ExpenseAttachment, fileURL string) er
 	}
 }
 
-// CreateExpense creates an expense and returns the created resource.
+// Create creates an expense and returns the created resource.
 // It validates any attachment before sending the request.
 // If the response body omits the expense URL, it uses the Location
 // header when present.
-func (c *Client) CreateExpense(opts CreateExpenseOptions) (ExpenseItem, error) {
+func Create(c *freeagent.Client, opts CreateOptions) (ExpenseItem, error) {
 	if err := validateExpenseAttachment(opts.Attachment, opts.FileURL); err != nil {
 		return ExpenseItem{}, err
 	}
 
 	payload := struct {
-		Expense CreateExpenseOptions `json:"expense"`
+		Expense CreateOptions `json:"expense"`
 	}{Expense: opts}
 	endpoint := "/expenses"
 
