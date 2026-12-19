@@ -1,6 +1,4 @@
-package freeagent
-
-import "net/http"
+package categories
 
 // Category describes a company's accounting category. NominalCode is a string
 // to preserve leading zeros and subaccount suffixes. AllowableForTax is nil
@@ -22,23 +20,8 @@ type CategoryList struct {
 	General       []Category `json:"general_categories"`
 }
 
-// ListCategoriesOptions controls whether the category list includes subaccounts.
-type ListCategoriesOptions struct {
+// ListOptions controls whether the category list includes subaccounts.
+type ListOptions struct {
 	// IncludeSubAccounts replaces parent accounts with their subaccounts where available.
 	IncludeSubAccounts bool
-}
-
-// ListCategories fetches the company's accounting categories in a single
-// grouped response. Pass zero-value options for the default list.
-func (c *Client) ListCategories(opts ListCategoriesOptions) (CategoryList, error) {
-	endpoint := "/categories"
-	if opts.IncludeSubAccounts {
-		endpoint += "?sub_accounts=true"
-	}
-
-	var result CategoryList
-	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result); err != nil {
-		return CategoryList{}, err
-	}
-	return result, nil
 }
