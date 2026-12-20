@@ -227,3 +227,13 @@ func TestValidateExpenseAttachment(t *testing.T) {
 		}
 	}
 }
+
+func TestCreateMalformedResponse(t *testing.T) {
+	c := expenseTestClient(func(req *http.Request) *http.Response {
+		req.Body.Close()
+		return expenseResponse(http.StatusCreated, "{")
+	})
+	if _, err := Create(c, CreateOptions{}); err == nil || !strings.Contains(err.Error(), "decode created expense") {
+		t.Errorf("expected decoding error, got %v", err)
+	}
+}

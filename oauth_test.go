@@ -62,3 +62,12 @@ func TestExchangeAuthorizationCode(t *testing.T) {
 		})
 	}
 }
+
+func TestExchangeRejectsInvalidConfiguration(t *testing.T) {
+	for _, cfg := range []Config{{}, {ClientID: "id", ClientSecret: "secret", BaseURL: "/relative"}} {
+		cfg.HTTPClient = &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) { t.Fatal("unexpected token request"); return nil, nil })}
+		if tokens, err := ExchangeAuthorizationCode(cfg, "code", "https://app.example/callback"); err == nil || tokens != (Tokens{}) {
+			t.Error("expected no tokens and a configuration error")
+		}
+	}
+}

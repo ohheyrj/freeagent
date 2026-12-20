@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"testing/iotest"
 )
 
 // internal/testutil imports this package, so internal tests need their own adapter.
@@ -151,5 +152,58 @@ func TestAPIRequestRefreshFailure(t *testing.T) {
 	})}
 	if err := c.APIRequest("GET", "/items", nil, nil); err == nil || !strings.Contains(err.Error(), "token refresh failed 400") {
 		t.Fatalf("expected refresh error, got %v", err)
+	}
+}
+
+func TestDoRequestInvalidInput(t *testing.T) {
+	c := &Client{HTTPClient: &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+		t.Fatal("unexpected HTTP request")
+		return nil, nil
+	})}}
+	if _, _, err := c.DoRequest("POST", "/items", make(chan int)); err == nil {
+		t.Error("accepted unsupported JSON body")
+	}
+	if _, _, err := c.DoRequest("GET", "/%zz", nil); err == nil {
+		t.Error("accepted invalid URL")
+	}
+}
+
+func TestRequestFailures(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		failAt int
+		read   bool
+	}{
+		{"initial transport", 1, false},
+		{"initial read", 1, true},
+		{"refresh transport", 2, false},
+		{"refresh read", 2, true},
+		{"retry transport", 3, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := refreshClient(t, nil)
+			calls := 0
+			failure := errors.New("connection interrupted")
+			c.HTTPClient.Transport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				if req.Body != nil {
+					req.Body.Close()
+				}
+				calls++
+				if calls == tc.failAt {
+					if tc.read {
+						return &http.Response{StatusCode: 200, Body: io.NopCloser(iotest.ErrReader(failure))}, nil
+					}
+					return nil, failure
+				}
+				if calls == 1 {
+					return response(401, "expired"), nil
+				}
+				return response(200, `{"access_token":"new"}`), nil
+			})
+			err := c.APIRequest("GET", "/items", nil, nil)
+			if calls != tc.failAt || !errors.Is(err, failure) {
+				t.Errorf("got %v after %d requests, want wrapped failure after %d", err, calls, tc.failAt)
+			}
+		})
 	}
 }

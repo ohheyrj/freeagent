@@ -7,13 +7,14 @@ import (
 	"testing"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/testutil"
 )
 
 func TestListAccounts(t *testing.T) {
 	for _, view := range []string{"", "standard_bank_accounts", "credit_card_accounts", "paypal_accounts"} {
 		t.Run(view, func(t *testing.T) {
 			client := &freeagent.Client{HTTPClient: &http.Client{
-				Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
+				Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
 					q := req.URL.Query()
 					if req.Method != http.MethodGet || !strings.HasSuffix(req.URL.Path, "/bank_accounts") || q.Get("view") != view || q.Has("view") != (view != "") {
 						t.Errorf("unexpected request: %s %s for view %q", req.Method, req.URL, view)

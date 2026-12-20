@@ -244,3 +244,40 @@ func TestListPaginates(t *testing.T) {
 		t.Fatalf("got %d requests and invoices %+v; want two pages with references 003 and 004", calls, got)
 	}
 }
+
+func TestListMonthsView(t *testing.T) {
+	c := testutil.MockSingleGET(t, "/invoices?page=1&per_page=100&view=last_12_months", `{"invoices":[]}`)
+	if _, err := List(c, ListOptions{View: "last_12_months"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, view := range []string{"last_0_months", "last_-1_months", "invalid"} {
+		if _, err := List(testutil.NoRequests(t), ListOptions{View: view}); err == nil {
+			t.Errorf("accepted view %q", view)
+		}
+	}
+}
+
+func TestCreateResponseErrors(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		status     int
+		body, want string
+	}{
+		{"rejected", 422, "invalid contact", "422"},
+		{"malformed", 201, "{", "decode created invoice"},
+		{"missing invoice", 201, "{}", "check FreeAgent before retrying"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
+				calls++
+				req.Body.Close()
+				return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
+			})}}
+			got, err := Create(c, CreateOptions{Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17"})
+			if calls != 1 || got != nil || err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Errorf("got %v, %v after %d requests; want one request and error containing %q", got, err, calls, tc.want)
+			}
+		})
+	}
+}
