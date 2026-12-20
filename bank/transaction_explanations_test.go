@@ -526,3 +526,27 @@ func TestCreateTransactionExplanationMalformedResponse(t *testing.T) {
 		t.Errorf("expected decoding error, got %v", err)
 	}
 }
+
+func TestCreateAttachmentRequiresList(t *testing.T) {
+	for _, body := range []string{"", `{}`, `{"attachments":null}`, `{"attachments":[]}`} {
+		t.Run(body, func(t *testing.T) {
+			calls := 0
+			c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(r *http.Request) (*http.Response, error) {
+				calls++
+				r.Body.Close()
+				return &http.Response{StatusCode: 201, Header: http.Header{"Location": {"/attachments/1"}}, Body: io.NopCloser(strings.NewReader(body))}, nil
+			})}}
+			got, err := CreateTransactionExplanationAttachment(t.Context(), c, "1", CreateTransactionExplanationAttachmentOptions{})
+			if calls != 1 {
+				t.Fatalf("calls = %d", calls)
+			}
+			if body == `{"attachments":[]}` {
+				if err != nil || got == nil || len(got) != 0 {
+					t.Fatalf("expected empty list, got %v, %v", got, err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "check FreeAgent before retrying") {
+				t.Fatalf("expected missing list error, got %v", err)
+			}
+		})
+	}
+}

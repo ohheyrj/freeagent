@@ -2,12 +2,12 @@ package expenses
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/create"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
@@ -95,6 +95,7 @@ func validateExpenseAttachment(attachment *ExpenseAttachment, fileURL string) er
 // It validates any attachment before sending the request.
 // If the response body omits the expense URL, it uses the Location
 // header when present.
+// An empty response with a Location header returns only the resource URL.
 func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (ExpenseItem, error) {
 	if err := validateExpenseAttachment(opts.Attachment, opts.FileURL); err != nil {
 		return ExpenseItem{}, err
@@ -103,20 +104,5 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Expen
 	payload := struct {
 		Expense CreateOptions `json:"expense"`
 	}{Expense: opts}
-	endpoint := "/expenses"
-
-	var result struct {
-		Expense ExpenseItem `json:"expense"`
-	}
-	resp, body, err := c.DoRequest(ctx, http.MethodPost, endpoint, payload)
-	if err != nil {
-		return ExpenseItem{}, err
-	}
-	if err := json.Unmarshal(body, &result); err != nil {
-		return ExpenseItem{}, fmt.Errorf("decode created expense: %w", err)
-	}
-	if result.Expense.ExpenseURL == "" {
-		result.Expense.ExpenseURL = resp.Header.Get("Location")
-	}
-	return result.Expense, nil
+	return create.Post[ExpenseItem](ctx, c, "/expenses", "expense", payload)
 }

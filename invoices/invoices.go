@@ -2,9 +2,9 @@ package invoices
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/create"
 	"github.com/ohheyrj/freeagent/internal/validate"
 	"net/http"
 	"net/url"
@@ -102,6 +102,7 @@ func validateCreate(opts CreateOptions) error {
 // Create posts a draft invoice to FreeAgent and returns the fields of
 // the created invoice as a map, without the outer "invoice" wrapper.
 // If the invoice omits its URL, the Location header supplies it when present.
+// An empty response with a Location header returns only the resource URL.
 func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (map[string]any, error) {
 	if err := validateCreate(opts); err != nil {
 		return nil, err
@@ -109,24 +110,7 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (map[s
 	payload := struct {
 		Invoice CreateOptions `json:"invoice"`
 	}{Invoice: opts}
-
-	var result struct {
-		Invoice map[string]any `json:"invoice"`
-	}
-	resp, body, err := c.DoRequest(ctx, http.MethodPost, "/invoices", payload)
-	if err != nil {
-		return nil, fmt.Errorf("create invoice: %w", err)
-	}
-	if err := json.Unmarshal(body, &result); err != nil {
-		return nil, fmt.Errorf("decode created invoice: %w", err)
-	}
-	if result.Invoice == nil {
-		return nil, fmt.Errorf("missing invoice in creation response; check FreeAgent before retrying")
-	}
-	if invoiceURL, _ := result.Invoice["url"].(string); invoiceURL == "" && resp.Header.Get("Location") != "" {
-		result.Invoice["url"] = resp.Header.Get("Location")
-	}
-	return result.Invoice, nil
+	return create.Post[map[string]any](ctx, c, "/invoices", "invoice", payload)
 }
 
 var invoiceMonthsView = regexp.MustCompile(`^last_[1-9][0-9]*_months$`)

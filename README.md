@@ -115,6 +115,13 @@ Canceling a request stops its wait for a shared token refresh. Rotation and
 on the HTTP client timeout (30 seconds if unset). A store should honour its
 context. Do not retry a canceled write without checking whether it succeeded.
 
+When creating an expense, draft invoice, timeslip or bank transaction explanation,
+the SDK uses the response URL first, then the `Location` header. If only the
+header is available, the result contains just the URL. The SDK does not fetch
+the resource automatically. If the response is malformed or contains neither
+a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
+
+
 ## Client settings
 
 - **API environment:** `Config.BaseURL` defaults to `https://api.freeagent.com/v2`.

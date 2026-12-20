@@ -2,12 +2,12 @@ package bank
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/create"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
@@ -36,26 +36,12 @@ func ListTransactionExplanationAttachments(ctx context.Context, c *freeagent.Cli
 // transaction. If the response body omits the explanation URL, it uses the
 // Location header when present. This function sends a POST; it does not preview
 // the request or look up category codes.
+// An empty response with a Location header returns only the resource URL.
 func CreateTransactionExplanation(ctx context.Context, c *freeagent.Client, opts CreateTransactionExplanationOptions) (TransactionExplanation, error) {
 	payload := struct {
 		Explanation CreateTransactionExplanationOptions `json:"bank_transaction_explanation"`
 	}{Explanation: opts}
-	endpoint := "/bank_transaction_explanations"
-
-	var result struct {
-		Explanation TransactionExplanation `json:"bank_transaction_explanation"`
-	}
-	resp, body, err := c.DoRequest(ctx, http.MethodPost, endpoint, payload)
-	if err != nil {
-		return TransactionExplanation{}, err
-	}
-	if err := json.Unmarshal(body, &result); err != nil {
-		return TransactionExplanation{}, fmt.Errorf("decode created explanation: %w", err)
-	}
-	if result.Explanation.URL == "" {
-		result.Explanation.URL = resp.Header.Get("Location")
-	}
-	return result.Explanation, nil
+	return create.Post[TransactionExplanation](ctx, c, "/bank_transaction_explanations", "bank_transaction_explanation", payload)
 }
 
 // ApproveTransactionExplanation clears the review flag on an explanation.
@@ -77,6 +63,7 @@ func ApproveTransactionExplanation(ctx context.Context, c *freeagent.Client, exp
 
 // CreateTransactionExplanationAttachment uploads one file to the explanation
 // identified by its internal numeric ID and returns the full attachment list.
+// If the list is missing, check FreeAgent before retrying the upload.
 func CreateTransactionExplanationAttachment(ctx context.Context, c *freeagent.Client,
 	explanationID string, opts CreateTransactionExplanationAttachmentOptions,
 ) ([]TransactionExplanationAttachment, error) {
@@ -95,6 +82,9 @@ func CreateTransactionExplanationAttachment(ctx context.Context, c *freeagent.Cl
 	}
 	if err := c.APIRequest(ctx, http.MethodPost, endpoint, payload, &result); err != nil {
 		return nil, err
+	}
+	if result.Attachments == nil {
+		return nil, fmt.Errorf("missing attachments in creation response; check FreeAgent before retrying")
 	}
 	return result.Attachments, nil
 }

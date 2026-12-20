@@ -7,6 +7,7 @@ import (
 	"net/url"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/create"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
@@ -47,6 +48,7 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Timesli
 }
 
 // Create creates a time entry and returns the saved timeslip.
+// An empty response with a Location header returns only the resource URL.
 func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Timeslip, error) {
 	fields := map[string]string{
 		"user":     c.ResourceURL("/users/" + opts.UserID),
@@ -58,7 +60,8 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Times
 	if opts.Comment != "" {
 		fields["comment"] = opts.Comment
 	}
-	return writeTimeslip(ctx, c, http.MethodPost, "/timeslips", fields)
+	payload := map[string]map[string]string{"timeslip": fields}
+	return create.Post[Timeslip](ctx, c, "/timeslips", "timeslip", payload)
 }
 
 // Update updates a time entry by positive numeric ID and returns the saved timeslip.
@@ -90,7 +93,14 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 	if len(fields) == 0 {
 		return Timeslip{}, fmt.Errorf("at least one timeslip field must be provided")
 	}
-	return writeTimeslip(ctx, c, http.MethodPut, endpoint, fields)
+	payload := map[string]map[string]string{"timeslip": fields}
+	var result struct {
+		Timeslip Timeslip `json:"timeslip"`
+	}
+	if err := c.APIRequest(ctx, http.MethodPut, endpoint, payload, &result); err != nil {
+		return Timeslip{}, err
+	}
+	return result.Timeslip, nil
 }
 
 // Delete deletes a time entry by positive numeric ID without prompting for confirmation.
@@ -107,15 +117,4 @@ func timeslipEndpoint(id string) (string, error) {
 		return "", err
 	}
 	return "/timeslips/" + id, nil
-}
-
-func writeTimeslip(ctx context.Context, c *freeagent.Client, method, endpoint string, fields map[string]string) (Timeslip, error) {
-	payload := map[string]map[string]string{"timeslip": fields}
-	var result struct {
-		Timeslip Timeslip `json:"timeslip"`
-	}
-	if err := c.APIRequest(ctx, method, endpoint, payload, &result); err != nil {
-		return Timeslip{}, err
-	}
-	return result.Timeslip, nil
 }
