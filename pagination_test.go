@@ -1,6 +1,7 @@
 package freeagent
 
 import (
+	"math"
 	"net/http"
 	"slices"
 	"strconv"
@@ -12,12 +13,22 @@ func TestPaginate(t *testing.T) {
 		name, total string
 		want        []int
 	}{
-		{"missing count", "", []int{1}}, {"invalid count", "unknown", []int{1}}, {"exact page", "100", []int{1}}, {"two pages", "200", []int{1, 2}}, {"partial last page", "201", []int{1, 2, 3}},
+		{"missing count", "", []int{1}},
+		{"invalid count", "unknown", []int{1}},
+		{"negative count", "-1", []int{1}},
+		{"zero count", "0", []int{1}},
+		{"overflowing count", "18446744073709551616", []int{1}},
+		{"exact page", "100", []int{1}},
+		{"two pages", "200", []int{1, 2}},
+		{"partial last page", "201", []int{1, 2, 3}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			calls := 0
 			c := &Client{HTTPClient: &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 				calls++
+				if calls > len(tc.want) {
+					t.Fatal("unexpected extra page request")
+				}
 				page := strconv.Itoa(calls)
 				if r.Method != "GET" || r.URL.String() != BaseURL+"/items?page="+page+"&per_page=100&view=active" || r.Header.Get("X-Api-Version") != "test" {
 					t.Fatalf("unexpected page request: %s %s", r.Method, r.URL)
@@ -33,6 +44,29 @@ func TestPaginate(t *testing.T) {
 				t.Errorf("got %v, %v; want %v", got, err, tc.want)
 			}
 		})
+	}
+}
+
+func TestPaginateStopsAtEmptyPage(t *testing.T) {
+	for _, emptyPage := range []int{1, 2} {
+		calls := 0
+		c := &Client{HTTPClient: &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			calls++
+			if calls > emptyPage {
+				t.Fatal("requested another page after an empty page")
+			}
+			body := `{"items":[1]}`
+			if calls == emptyPage {
+				body = `{"items":[]}`
+			}
+			res := response(200, body)
+			res.Header.Set("X-Total-Count", strconv.Itoa(math.MaxInt))
+			return res, nil
+		})}}
+		got, err := Paginate[int](c, "/items", "items")
+		if err != nil || calls != emptyPage || len(got) != emptyPage-1 {
+			t.Errorf("empty page %d: got %v, %v after %d requests", emptyPage, got, err, calls)
+		}
 	}
 }
 
