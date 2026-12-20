@@ -106,7 +106,7 @@ type ListOptions struct {
 // invoice. Contact and Project take resource URLs. Supply Contact, DatedOn
 // (YYYY-MM-DD), and PaymentTermsInDays; zero days means due on receipt.
 // Use InvoiceItems for custom lines or IncludeTimeslips for project billing.
-// The SDK does not fill in a date or payment terms from the CLI defaults.
+// The SDK does not supply a default date or override payment terms.
 type CreateOptions struct {
 	Contact     string `json:"contact"`
 	Project     string `json:"project,omitempty"`
