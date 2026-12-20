@@ -1,5 +1,60 @@
 # Changelog
 
+## [0.12.0](https://github.com/ohheyrj/freeagent/compare/v0.11.0...v0.12.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* standardise resource types and invoice creation
+* Pass context.Context first to resource operations, DoRequest, APIRequest, Paginate and ExchangeAuthorizationCode. Update token stores to implement Save(context.Context, freeagent.Tokens) error.
+* Client credential fields are no longer exported. Supply credentials through Config and retrieve tokens using Client.Tokens().
+* introduce explicit client configuration and consumer-managed authentication
+* extract invoices into dedicated package
+* extract expenses into dedicated package
+* extract timeslips into dedicated package
+* extract tasks into dedicated package
+* extract projects into dedicated package
+* extract attachments into dedicated package
+* extract categories into dedicated package
+* extract contacts into dedicated package
+* extract company into dedicated package
+* extract users into dedicated package
+* extract tax returns into dedicated package
+* extract accounting reports into dedicated package
+* extract bank resources into dedicated package
+* move shared FreeAgent client to module root
+* remove CLI following migration to separate repository
+
+### Bug Fixes
+
+* harden pagination against invalid and excessive response counts ([ec5ed59](https://github.com/ohheyrj/freeagent/commit/ec5ed5936db924d7b2331a51b918c9392b0daaf3))
+* limit token refresh to one retry per API request ([ef618f2](https://github.com/ohheyrj/freeagent/commit/ef618f29ecac088f0a253c2f0515c5e98e1c0dc9))
+* standardise resource creation response handling ([2660e19](https://github.com/ohheyrj/freeagent/commit/2660e19db2b6a55085f2af1f7be7e15350707f62))
+* validate resource IDs and reject incomplete API responses ([48c4f70](https://github.com/ohheyrj/freeagent/commit/48c4f70e95445fa7068d48976be47011a86f33c1))
+
+
+### Code Refactoring
+
+* add context support across the FreeAgent SDK ([79905da](https://github.com/ohheyrj/freeagent/commit/79905da38ea0c063e88439b8408cda4df313b7af))
+* extract accounting reports into dedicated package ([958a93d](https://github.com/ohheyrj/freeagent/commit/958a93df9389dffae7613b2343c3352ce9060095))
+* extract attachments into dedicated package ([ee249be](https://github.com/ohheyrj/freeagent/commit/ee249bec39d0e5d5c5ede9fc91d0e2c36ea00e4b))
+* extract bank resources into dedicated package ([7cb66f9](https://github.com/ohheyrj/freeagent/commit/7cb66f976480e594d98b396f1c12e89d1b1b0dfa))
+* extract categories into dedicated package ([79982db](https://github.com/ohheyrj/freeagent/commit/79982dba5df417c13b5f4549f288632cdada226f))
+* extract company into dedicated package ([6392bf5](https://github.com/ohheyrj/freeagent/commit/6392bf5751c17d85d735382d3249a6494f4966d2))
+* extract contacts into dedicated package ([84a6396](https://github.com/ohheyrj/freeagent/commit/84a63961e721bf3010e7cc3a2f86d290262b34e7))
+* extract expenses into dedicated package ([85fb481](https://github.com/ohheyrj/freeagent/commit/85fb48115c3cf4ff9f7e9d11654134e3fc9cdd5e))
+* extract invoices into dedicated package ([31d4017](https://github.com/ohheyrj/freeagent/commit/31d4017c4b2de4f262fbe3899210a607d5cc0315))
+* extract projects into dedicated package ([a426a0f](https://github.com/ohheyrj/freeagent/commit/a426a0fe5f8936e98822c39a760630301952881c))
+* extract tasks into dedicated package ([0d12988](https://github.com/ohheyrj/freeagent/commit/0d12988965dda7b1ab65cdffcf680217441402ce))
+* extract tax returns into dedicated package ([c3bdb0e](https://github.com/ohheyrj/freeagent/commit/c3bdb0e030eaa923a23d2665f7dffd537cd6de66))
+* extract timeslips into dedicated package ([ca79e0d](https://github.com/ohheyrj/freeagent/commit/ca79e0d5b3081c8fb5e6554e8f4d43829613bce5))
+* extract users into dedicated package ([a996e98](https://github.com/ohheyrj/freeagent/commit/a996e985a94dfa4a048dbb122c6f824c0a01a855))
+* harden HTTP requests and encapsulate client credentials ([e003ef4](https://github.com/ohheyrj/freeagent/commit/e003ef4902c0568bd8bcfebeab905a37ed46c752))
+* introduce explicit client configuration and consumer-managed authentication ([ff169d8](https://github.com/ohheyrj/freeagent/commit/ff169d8d0884da5ee33fea92d2fd6f29f92e5c31))
+* move shared FreeAgent client to module root ([7ba8e99](https://github.com/ohheyrj/freeagent/commit/7ba8e997b48bd6e22e102fb87804a461170c892c))
+* remove CLI following migration to separate repository ([740eedc](https://github.com/ohheyrj/freeagent/commit/740eedc5b1e8c02777969ca3ddbb950b5f80d1df))
+* standardise resource types and invoice creation ([e1ad050](https://github.com/ohheyrj/freeagent/commit/e1ad0504af0aeef4787989cb1ab93117b3425d8e))
+
 ## [0.11.0](https://github.com/ohheyrj/freeagent/compare/v0.10.1...v0.11.0) (2026-12-17)
 
 
