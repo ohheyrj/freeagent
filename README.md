@@ -573,10 +573,8 @@ Release Please opens or updates a release PR based on Conventional Commits
 PR title so the resulting commit keeps that prefix.
 
 To release, **merge the release PR**. Release Please creates the version tag and
-GitHub release with changelog notes. In the same workflow run, GoReleaser tests
-the tagged commit, uploads CLI archives and checksums, and updates
-`ohheyrj/homebrew-tap`. The tag also versions the Go SDK. No manual tagging or
-separate SDK publishing step is needed.
+GitHub release with changelog notes. The tag versions the Go module directly;
+there is no separate publishing step or CLI binary build.
 
 GitHub repository setup:
 
@@ -584,12 +582,3 @@ GitHub repository setup:
   requests if using the default `GITHUB_TOKEN`. If release PRs need to trigger
   CI without approval, set `RELEASE_PLEASE_TOKEN` to a fine-grained token with
   write access to this repository's contents, pull requests, and issues.
-- Set `HOMEBREW_TAP_GITHUB_TOKEN` to a token with write access to the contents of
-  `ohheyrj/homebrew-tap`.
-
-To preview CLI artifacts locally without publishing, use GoReleaser v2:
-
-```sh
-goreleaser check
-goreleaser release --snapshot --clean
-```
