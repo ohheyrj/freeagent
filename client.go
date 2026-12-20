@@ -12,7 +12,10 @@ import (
 	"strings"
 )
 
-const productionURL = "https://api.freeagent.com/v2"
+const (
+	productionURL = "https://api.freeagent.com/v2"
+	userAgent     = "freeagent-sdk-go"
+)
 
 // BaseURL is the API prefix used for requests and resource URLs. It defaults to
 // https://api.freeagent.com/v2 and reads FREEAGENT_BASE_URL at package initialization.
@@ -95,6 +98,7 @@ func (c *Client) refreshAccessToken() error {
 	creds := base64.StdEncoding.EncodeToString([]byte(c.ClientID + ":" + c.ClientSecret))
 	req.Header.Set("Authorization", "Basic "+creds)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("User-Agent", userAgent)
 
 	// Do the http request
 	res, err := c.HTTPClient.Do(req)
@@ -164,7 +168,7 @@ func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[st
 	// Set Headers
 	req.Header.Set("Authorization", "Bearer "+c.AccessToken)
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "freeagent-cli/1.0")
+	req.Header.Set("User-Agent", userAgent)
 	for _, headers := range extraHeaders {
 		for k, v := range headers {
 			req.Header.Set(k, v)

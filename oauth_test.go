@@ -10,6 +10,9 @@ func checkTokenRequest(t *testing.T, r *http.Request, grant string) {
 	if r.Method != "POST" || r.URL.String() != BaseURL+"/token_endpoint" {
 		t.Fatalf("unexpected token request: %s %s", r.Method, r.URL)
 	}
+	if got := r.UserAgent(); got != "freeagent-sdk-go" {
+		t.Errorf("%s User-Agent = %q, want freeagent-sdk-go", grant, got)
+	}
 	id, secret, ok := r.BasicAuth()
 	if !ok || id != "id" || secret != "secret" {
 		t.Fatal("invalid client authentication")

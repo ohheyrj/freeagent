@@ -54,6 +54,9 @@ func TestAPIRequestRefreshAndRetry(t *testing.T) {
 		if calls > 3 {
 			t.Fatal("unexpected retry")
 		}
+		if got := r.UserAgent(); got != "freeagent-sdk-go" {
+			t.Errorf("API User-Agent = %q, want freeagent-sdk-go", got)
+		}
 		auth := "Bearer old"
 		if calls == 3 {
 			auth = "Bearer new"

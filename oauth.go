@@ -34,6 +34,7 @@ func exchangeCodeForTokens(code, clientID, clientSecret, redirectURI string) (to
 	creds := base64.StdEncoding.EncodeToString([]byte(clientID + ":" + clientSecret))
 	req.Header.Set("Authorization", "Basic "+creds)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("User-Agent", userAgent)
 
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
