@@ -54,7 +54,7 @@ func TestConcurrentRefresh(t *testing.T) {
 			})
 			results := make(chan error, workers)
 			for range workers {
-				go func() { results <- c.APIRequest("GET", "/items", nil, nil) }()
+				go func() { results <- c.APIRequest(t.Context(), "GET", "/items", nil, nil) }()
 			}
 			for range workers {
 				err := <-results
@@ -104,7 +104,7 @@ func TestRefreshUsesRotatedCredentials(t *testing.T) {
 		return response(200, `{"access_token":"new","refresh_token":"rotated"}`), nil
 	})
 	for range 2 {
-		if err := c.APIRequest("GET", "/items", nil, nil); err == nil {
+		if err := c.APIRequest(t.Context(), "GET", "/items", nil, nil); err == nil {
 			t.Error("expected second 401")
 		}
 	}

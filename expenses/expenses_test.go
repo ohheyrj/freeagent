@@ -58,7 +58,7 @@ func TestList(t *testing.T) {
 				}
 				return expenseResponse(http.StatusOK, `{"expenses":[{"description":"second"}]}`)
 			})
-			got, err := List(client, tc.opts)
+			got, err := List(t.Context(), client, tc.opts)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -74,7 +74,7 @@ func TestListRejectsInvalidView(t *testing.T) {
 		t.Fatalf("invalid view triggered request to %s", req.URL)
 		return nil
 	})
-	if _, err := List(client, ListOptions{View: "invalid"}); err == nil {
+	if _, err := List(t.Context(), client, ListOptions{View: "invalid"}); err == nil {
 		t.Fatal("expected invalid view error")
 	}
 }
@@ -89,7 +89,7 @@ func TestGet(t *testing.T) {
 			"attachment":{"url":"https://api.freeagent.com/v2/attachments/9","file_name":"receipt.png","file_size":124}
 		}}`)
 	})
-	got, err := Get(client, "42")
+	got, err := Get(t.Context(), client, "42")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +108,7 @@ func TestGetRejectsInvalidID(t *testing.T) {
 		return nil
 	})
 	for _, id := range []string{"", "0", "-1", "abc", "42/receipt"} {
-		if _, err := Get(client, id); err == nil {
+		if _, err := Get(t.Context(), client, id); err == nil {
 			t.Errorf("Get(%q) returned no error", id)
 		}
 	}
@@ -118,7 +118,7 @@ func TestGetNotFound(t *testing.T) {
 	client := expenseTestClient(func(*http.Request) *http.Response {
 		return expenseResponse(http.StatusNotFound, "")
 	})
-	if _, err := Get(client, "42"); err == nil || !strings.Contains(err.Error(), "api error 404") {
+	if _, err := Get(t.Context(), client, "42"); err == nil || !strings.Contains(err.Error(), "api error 404") {
 		t.Fatalf("expected API error 404, got %v", err)
 	}
 }
@@ -163,7 +163,7 @@ func TestCreate(t *testing.T) {
 				res.Header.Set("Location", freeagent.DefaultBaseURL+"/expenses/42")
 				return res
 			})
-			got, err := Create(client, opts)
+			got, err := Create(t.Context(), client, opts)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -178,7 +178,7 @@ func TestCreateAPIError(t *testing.T) {
 	client := expenseTestClient(func(*http.Request) *http.Response {
 		return expenseResponse(http.StatusUnprocessableEntity, `{"errors":[{"message":"Invalid category"}]}`)
 	})
-	if _, err := Create(client, CreateOptions{}); err == nil || !strings.Contains(err.Error(), "api error 422") {
+	if _, err := Create(t.Context(), client, CreateOptions{}); err == nil || !strings.Contains(err.Error(), "api error 422") {
 		t.Fatalf("expected API error 422, got %v", err)
 	}
 }
@@ -206,7 +206,7 @@ func TestCreateRejectsInvalidAttachment(t *testing.T) {
 			attachment := valid
 			opts := CreateOptions{Attachment: &attachment}
 			tc.change(&opts)
-			if _, err := Create(client, opts); err == nil || !strings.Contains(err.Error(), tc.want) {
+			if _, err := Create(t.Context(), client, opts); err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("got %v, want error containing %q", err, tc.want)
 			}
 		})
@@ -233,7 +233,7 @@ func TestCreateMalformedResponse(t *testing.T) {
 		req.Body.Close()
 		return expenseResponse(http.StatusCreated, "{")
 	})
-	if _, err := Create(c, CreateOptions{}); err == nil || !strings.Contains(err.Error(), "decode created expense") {
+	if _, err := Create(t.Context(), c, CreateOptions{}); err == nil || !strings.Contains(err.Error(), "decode created expense") {
 		t.Errorf("expected decoding error, got %v", err)
 	}
 }

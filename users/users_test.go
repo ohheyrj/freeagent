@@ -11,7 +11,7 @@ const userFixture = `{"url":"https://api.freeagent.com/v2/users/119","first_name
 
 func TestList(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/users?page=1&per_page=100", `{"users":[`+userFixture+`]}`)
-	got, err := List(client)
+	got, err := List(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23,7 +23,7 @@ func TestList(t *testing.T) {
 
 func TestFetchNames(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/users?page=1&per_page=100", `{"users":[`+userFixture+`,{"url":"/users/120","first_name":"Alex","last_name":"Chen"}]}`)
-	got, err := FetchNames(client)
+	got, err := FetchNames(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func TestFetchNames(t *testing.T) {
 
 func TestGetCurrent(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/users/me", `{"user":`+userFixture+`}`)
-	got, err := GetCurrent(client)
+	got, err := GetCurrent(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func TestGetCurrent(t *testing.T) {
 
 func TestCurrentID(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/users/me", `{"user":`+userFixture+`}`)
-	if id, err := CurrentID(client); err != nil || id != "119" {
+	if id, err := CurrentID(t.Context(), client); err != nil || id != "119" {
 		t.Fatalf("CurrentID = %q, %v", id, err)
 	}
 }
@@ -65,10 +65,10 @@ func TestUserID(t *testing.T) {
 }
 
 func TestMalformedResponses(t *testing.T) {
-	if _, err := CurrentID(testutil.MockSingleGET(t, "/users/me", "{")); err == nil {
+	if _, err := CurrentID(t.Context(), testutil.MockSingleGET(t, "/users/me", "{")); err == nil {
 		t.Error("CurrentID accepted malformed JSON")
 	}
-	if _, err := FetchNames(testutil.MockSingleGET(t, "/users?page=1&per_page=100", "{")); err == nil {
+	if _, err := FetchNames(t.Context(), testutil.MockSingleGET(t, "/users?page=1&per_page=100", "{")); err == nil {
 		t.Error("FetchNames accepted malformed JSON")
 	}
 }

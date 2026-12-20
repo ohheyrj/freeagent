@@ -1,6 +1,7 @@
 package attachments
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -13,7 +14,7 @@ const maxAttachmentSize = 20 << 20 // 20 MiB
 
 // Get fetches metadata and temporary download URLs by internal
 // numeric attachment ID. It does not download the file or check its parent.
-func Get(c *freeagent.Client, attachmentID string) (Attachment, error) {
+func Get(ctx context.Context, c *freeagent.Client, attachmentID string) (Attachment, error) {
 	if err := validate.ID("attachment", attachmentID); err != nil {
 		return Attachment{}, err
 	}
@@ -22,7 +23,7 @@ func Get(c *freeagent.Client, attachmentID string) (Attachment, error) {
 		Attachment Attachment `json:"attachment"`
 	}
 	endpoint := "/attachments/" + attachmentID
-	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result); err != nil {
+	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
 		return Attachment{}, fmt.Errorf("fetch attachment: %w", err)
 	}
 	return result.Attachment, nil
@@ -32,8 +33,8 @@ func Get(c *freeagent.Client, attachmentID string) (Attachment, error) {
 // with the internal numeric attachment ID, then downloads the
 // file from its temporary URL. Files larger than 20 MiB return an error
 // rather than partial content.
-func GetContent(c *freeagent.Client, attachmentID string) ([]byte, error) {
-	attachment, err := Get(c, attachmentID)
+func GetContent(ctx context.Context, c *freeagent.Client, attachmentID string) ([]byte, error) {
+	attachment, err := Get(ctx, c, attachmentID)
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +44,14 @@ func GetContent(c *freeagent.Client, attachmentID string) ([]byte, error) {
 	}
 
 	// Avoid sending the FreeAgent bearer token to the download host.
-	resp, err := c.HTTPClient.Get(attachment.ContentSrc)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, attachment.ContentSrc, nil)
+	if err != nil {
+		return nil, fmt.Errorf("build attachment request: %w", err)
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("download attachment %s: %w", attachmentID, err)
 	}

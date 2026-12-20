@@ -28,7 +28,7 @@ func TestGetInfo(t *testing.T) {
 		CompanyRegistrationNumber: "00012345", SalesTaxRegistrationStatus: "Registered", SalesTaxRegistrationNumber: "123456",
 		CisEnabled: true, CisSubcontractor: true, CisContractor: true,
 	}
-	got, err := GetInfo(client)
+	got, err := GetInfo(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestGetInfo(t *testing.T) {
 
 func TestListBusinessCategories(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/company/business_categories", `{"business_categories":["Accounting & Bookkeeping","Software Development"]}`)
-	got, err := ListBusinessCategories(client)
+	got, err := ListBusinessCategories(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestGetTaxTimeline(t *testing.T) {
 		{"description":"Accounts filing"},
 		{"description":"Tax deadline", "amount_due":null}
 	]}`)
-	got, err := GetTaxTimeline(client)
+	got, err := GetTaxTimeline(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +80,7 @@ func TestGetTaxTimeline(t *testing.T) {
 
 func TestGetInfoNumericID(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/company", `{"company":{"id":9007199254740993,"name":"Example Ltd","company_registration_number":"00012345"}}`)
-	got, err := GetInfo(client)
+	got, err := GetInfo(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,21 +91,21 @@ func TestGetInfoNumericID(t *testing.T) {
 
 func TestGetInfoRejectsInvalidID(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/company", `{"company":{"id":"not-a-number"}}`)
-	if _, err := GetInfo(client); err == nil {
+	if _, err := GetInfo(t.Context(), client); err == nil {
 		t.Fatal("expected an error for a non-numeric company ID")
 	}
 }
 
 func TestListBusinessCategoriesRejectsInvalidResponse(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/company/business_categories", `{"business_categories":false}`)
-	if _, err := ListBusinessCategories(client); err == nil {
+	if _, err := ListBusinessCategories(t.Context(), client); err == nil {
 		t.Fatal("expected an error for a non-array business category list")
 	}
 }
 
 func TestGetTaxTimelineRejectsInvalidAmount(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/company/tax_timeline", `{"timeline_items":[{"amount_due":"unknown"}]}`)
-	if _, err := GetTaxTimeline(client); err == nil {
+	if _, err := GetTaxTimeline(t.Context(), client); err == nil {
 		t.Fatal("expected an error for a non-numeric amount due")
 	}
 }

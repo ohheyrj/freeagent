@@ -1,6 +1,7 @@
 package freeagent
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -20,7 +21,7 @@ func response(status int, body string) *http.Response {
 
 type saveFunc func(Tokens) error
 
-func (f saveFunc) Save(tokens Tokens) error { return f(tokens) }
+func (f saveFunc) Save(_ context.Context, tokens Tokens) error { return f(tokens) }
 
 func refreshClient(t *testing.T, store TokenStore) *Client {
 	t.Helper()
@@ -69,7 +70,7 @@ func TestAPIRequestRefreshAndRetry(t *testing.T) {
 		return response(200, `{"id":42}`), nil
 	})}
 	var out struct{ ID int }
-	if err := c.APIRequest("POST", "/items", map[string]string{"name": "sample"}, &out, map[string]string{"X-Example": "value"}); err != nil {
+	if err := c.APIRequest(t.Context(), "POST", "/items", map[string]string{"name": "sample"}, &out, map[string]string{"X-Example": "value"}); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 3 || out.ID != 42 || c.Tokens().RefreshToken != "rotated" {
@@ -94,7 +95,7 @@ func TestAPIRequestTokenStoreFailure(t *testing.T) {
 		}
 		return response(200, `{"access_token":"new","refresh_token":"rotated"}`), nil
 	})}
-	err := c.APIRequest("GET", "/items", nil, nil)
+	err := c.APIRequest(t.Context(), "GET", "/items", nil, nil)
 	if !errors.Is(err, failure) {
 		t.Fatalf("expected wrapped storage error, got %v", err)
 	}
@@ -127,7 +128,7 @@ func TestAPIRequestStopsAfterSecondUnauthorized(t *testing.T) {
 			return nil, nil
 		}
 	})}
-	err := c.APIRequest(http.MethodGet, "/items", nil, nil)
+	err := c.APIRequest(t.Context(), http.MethodGet, "/items", nil, nil)
 	if c.Tokens().RefreshToken != "refresh" {
 		t.Fatal("lost original refresh token")
 	}
@@ -152,7 +153,7 @@ func TestAPIRequestRefreshFailure(t *testing.T) {
 		return response(400, "invalid_grant"), nil
 	})}
 	var apiErr *APIError
-	if err := c.APIRequest("GET", "/items", nil, nil); !errors.As(err, &apiErr) || apiErr.StatusCode != 400 || apiErr.Body != "invalid_grant" || strings.Contains(err.Error(), apiErr.Body) {
+	if err := c.APIRequest(t.Context(), "GET", "/items", nil, nil); !errors.As(err, &apiErr) || apiErr.StatusCode != 400 || apiErr.Body != "invalid_grant" || strings.Contains(err.Error(), apiErr.Body) {
 		t.Fatalf("expected refresh error, got %v", err)
 	}
 }
@@ -162,10 +163,10 @@ func TestDoRequestInvalidInput(t *testing.T) {
 		t.Fatal("unexpected HTTP request")
 		return nil, nil
 	})}}
-	if _, _, err := c.DoRequest("POST", "/items", make(chan int)); err == nil {
+	if _, _, err := c.DoRequest(t.Context(), "POST", "/items", make(chan int)); err == nil {
 		t.Error("accepted unsupported JSON body")
 	}
-	if _, _, err := c.DoRequest("GET", "/%zz", nil); err == nil {
+	if _, _, err := c.DoRequest(t.Context(), "GET", "/%zz", nil); err == nil {
 		t.Error("accepted invalid URL")
 	}
 }
@@ -202,7 +203,7 @@ func TestRequestFailures(t *testing.T) {
 				}
 				return response(200, `{"access_token":"new"}`), nil
 			})
-			err := c.APIRequest("GET", "/items", nil, nil)
+			err := c.APIRequest(t.Context(), "GET", "/items", nil, nil)
 			if calls != tc.failAt || !errors.Is(err, failure) {
 				t.Errorf("got %v after %d requests, want wrapped failure after %d", err, calls, tc.failAt)
 			}

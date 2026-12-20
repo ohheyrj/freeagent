@@ -30,7 +30,7 @@ func TestNewClient(t *testing.T) {
 		}
 		return response(401, "expired"), nil
 	})
-	if err := c.APIRequest("GET", "/users", nil, nil); err == nil || !strings.Contains(err.Error(), "401") {
+	if err := c.APIRequest(t.Context(), "GET", "/users", nil, nil); err == nil || !strings.Contains(err.Error(), "401") {
 		t.Fatalf("expected 401, got %v", err)
 	}
 }
@@ -82,7 +82,7 @@ func TestClientEnvironments(t *testing.T) {
 		}
 	})}
 	cfg := Config{BaseURL: sandbox + "/", ClientID: "id", ClientSecret: "secret", HTTPClient: h}
-	tokens, err := ExchangeAuthorizationCode(cfg, "code", "https://app.example/callback")
+	tokens, err := ExchangeAuthorizationCode(t.Context(), cfg, "code", "https://app.example/callback")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestClientEnvironments(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := client.APIRequest("GET", "/users", nil, nil); err != nil {
+	if err := client.APIRequest(t.Context(), "GET", "/users", nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 4 || client.HTTPClient != h || prod.ResourceURL("users") != DefaultBaseURL+"/users" || prod.Tokens().AccessToken != "production" {

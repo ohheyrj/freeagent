@@ -1,12 +1,14 @@
 package attachments
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
 	"testing/iotest"
+	"time"
 
 	"github.com/ohheyrj/freeagent"
 	"github.com/ohheyrj/freeagent/internal/testutil"
@@ -52,7 +54,7 @@ func TestGetContent(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			got, err := GetContent(client, "9")
+			got, err := GetContent(t.Context(), client, "9")
 			if calls != 2 {
 				t.Fatalf("sent %d requests, want 2", calls)
 			}
@@ -72,7 +74,7 @@ func TestGetContent(t *testing.T) {
 func TestGetContentRejectsInvalidID(t *testing.T) {
 	client := testutil.NoRequests(t)
 	for _, id := range []string{"", "0", "-1", "abc", "9/content"} {
-		if _, err := GetContent(client, id); err == nil {
+		if _, err := GetContent(t.Context(), client, id); err == nil {
 			t.Errorf("GetContent(%q) returned no error", id)
 		}
 	}
@@ -80,7 +82,7 @@ func TestGetContentRejectsInvalidID(t *testing.T) {
 
 func TestGetContentMissingURL(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/attachments/9", `{"attachment":{}}`)
-	if _, err := GetContent(client, "9"); err == nil || !strings.Contains(err.Error(), "no content URL") {
+	if _, err := GetContent(t.Context(), client, "9"); err == nil || !strings.Contains(err.Error(), "no content URL") {
 		t.Fatalf("expected missing content URL error, got %v", err)
 	}
 }
@@ -98,7 +100,7 @@ func TestGet(t *testing.T) {
 		"expires_at":"2026-12-13T12:00:00Z"
 	}}`
 	client := testutil.MockSingleGET(t, "/attachments/9", fixture)
-	got, err := Get(client, "9")
+	got, err := Get(t.Context(), client, "9")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +122,7 @@ func TestGet(t *testing.T) {
 
 func TestGetRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/attachments/9", "{")
-	if _, err := Get(client, "9"); err == nil {
+	if _, err := Get(t.Context(), client, "9"); err == nil {
 		t.Fatal("expected a decoding error")
 	}
 }
@@ -142,9 +144,30 @@ func TestGetContentDownloadErrors(t *testing.T) {
 				body := io.MultiReader(strings.NewReader("partial"), iotest.ErrReader(failure))
 				return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(body)}, nil
 			})}}
-			if got, err := GetContent(client, "9"); got != nil || !errors.Is(err, failure) {
+			if got, err := GetContent(t.Context(), client, "9"); got != nil || !errors.Is(err, failure) {
 				t.Fatalf("got %d bytes and %v, want nil and download error", len(got), err)
 			}
 		})
+	}
+}
+
+func TestGetContentCancelDownload(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	calls := 0
+	client := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if calls == 1 {
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"attachment":{"content_src":"https://example.test/file"}}`))}, nil
+		}
+		cancel()
+		if !errors.Is(r.Context().Err(), context.Canceled) {
+			t.Fatal("download did not inherit caller cancellation")
+		}
+		return nil, r.Context().Err()
+	})}}
+	got, err := GetContent(ctx, client, "9")
+	if got != nil || !errors.Is(err, context.Canceled) || calls != 2 {
+		t.Fatalf("expected cancellation while downloading, got %v after %d requests", err, calls)
 	}
 }

@@ -1,6 +1,7 @@
 package accounting
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 	"time"
@@ -10,7 +11,7 @@ import (
 
 // GetTrialBalanceSummary returns trial balance rows with automatic pagination.
 // The zero value of [TrialBalanceSummaryOptions] uses FreeAgent's default dates.
-func GetTrialBalanceSummary(c *freeagent.Client, opts TrialBalanceSummaryOptions) ([]TrialBalanceSummaryItem, error) {
+func GetTrialBalanceSummary(ctx context.Context, c *freeagent.Client, opts TrialBalanceSummaryOptions) ([]TrialBalanceSummaryItem, error) {
 	if opts.ToDate != "" {
 		if _, err := time.Parse(time.DateOnly, opts.ToDate); err != nil {
 			return nil, fmt.Errorf("invalid to date %q: %w", opts.ToDate, err)
@@ -49,7 +50,7 @@ func GetTrialBalanceSummary(c *freeagent.Client, opts TrialBalanceSummaryOptions
 		endpoint += "?" + encoded
 	}
 
-	items, err := freeagent.Paginate[TrialBalanceSummaryItem](c, endpoint, "trial_balance_summary")
+	items, err := freeagent.Paginate[TrialBalanceSummaryItem](ctx, c, endpoint, "trial_balance_summary")
 	if err != nil {
 		return nil, fmt.Errorf("fetch trial balance summary: %w", err)
 	}

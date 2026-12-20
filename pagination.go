@@ -1,6 +1,7 @@
 package freeagent
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/url"
@@ -11,7 +12,8 @@ import (
 // requests 100 items per page and uses X-Total-Count to determine how many pages to fetch.
 // A missing, invalid or non-positive count returns only the first page. Pagination
 // stops at the first empty page. Extra headers are sent on every page request.
-func Paginate[T any](c *Client, basePath, jsonKey string, extraHeaders ...map[string]string) ([]T, error) {
+// The context covers all pages. On cancellation, no partial results are returned.
+func Paginate[T any](ctx context.Context, c *Client, basePath, jsonKey string, extraHeaders ...map[string]string) ([]T, error) {
 	const perPage = 100
 
 	u, err := url.Parse(basePath)
@@ -23,7 +25,7 @@ func Paginate[T any](c *Client, basePath, jsonKey string, extraHeaders ...map[st
 	q.Set("page", "1")
 	u.RawQuery = q.Encode()
 
-	res, body, err := c.DoRequest(http.MethodGet, u.String(), nil, extraHeaders...)
+	res, body, err := c.DoRequest(ctx, http.MethodGet, u.String(), nil, extraHeaders...)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +48,7 @@ func Paginate[T any](c *Client, basePath, jsonKey string, extraHeaders ...map[st
 		u.RawQuery = q.Encode()
 
 		var pageN map[string][]T
-		if err := c.APIRequest(http.MethodGet, u.String(), nil, &pageN, extraHeaders...); err != nil {
+		if err := c.APIRequest(ctx, http.MethodGet, u.String(), nil, &pageN, extraHeaders...); err != nil {
 			return nil, err
 		}
 		if len(pageN[jsonKey]) == 0 {

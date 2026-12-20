@@ -28,7 +28,7 @@ func TestTimeslipWrites(t *testing.T) {
 				"task": freeagent.DefaultBaseURL + "/tasks/3", "dated_on": "2026-12-01", "hours": hours,
 			},
 			write: func(c *freeagent.Client) (Timeslip, error) {
-				return Create(c, CreateOptions{
+				return Create(t.Context(), c, CreateOptions{
 					UserID: "1", ProjectID: "2", TaskID: "3", DatedOn: "2026-12-01", Hours: hours,
 				})
 			},
@@ -37,26 +37,26 @@ func TestTimeslipWrites(t *testing.T) {
 			name: "update references and date", method: http.MethodPut, path: "/timeslips/4",
 			fields: map[string]string{"user": freeagent.DefaultBaseURL + "/users/1", "project": freeagent.DefaultBaseURL + "/projects/2", "task": freeagent.DefaultBaseURL + "/tasks/3", "dated_on": date},
 			write: func(c *freeagent.Client) (Timeslip, error) {
-				return Update(c, "4", UpdateOptions{UserID: &user, ProjectID: &project, TaskID: &task, DatedOn: &date})
+				return Update(t.Context(), c, "4", UpdateOptions{UserID: &user, ProjectID: &project, TaskID: &task, DatedOn: &date})
 			},
 		}, {
 			name: "update leaves comment unchanged", method: http.MethodPut, path: "/timeslips/4",
 			fields: map[string]string{"hours": hours},
 			write: func(c *freeagent.Client) (Timeslip, error) {
-				return Update(c, "4", UpdateOptions{Hours: &hours})
+				return Update(t.Context(), c, "4", UpdateOptions{Hours: &hours})
 			},
 		},
 		{
 			name: "update clears comment", method: http.MethodPut, path: "/timeslips/4",
 			fields: map[string]string{"comment": ""},
 			write: func(c *freeagent.Client) (Timeslip, error) {
-				return Update(c, "4", UpdateOptions{Comment: &empty})
+				return Update(t.Context(), c, "4", UpdateOptions{Comment: &empty})
 			},
 		},
 		{
 			name: "delete", method: http.MethodDelete, path: "/timeslips/4",
 			write: func(c *freeagent.Client) (Timeslip, error) {
-				return Timeslip{}, Delete(c, "4")
+				return Timeslip{}, Delete(t.Context(), c, "4")
 			},
 		},
 	} {
@@ -111,7 +111,7 @@ func TestTimeslipWrites(t *testing.T) {
 func TestList(t *testing.T) {
 	q := url.Values{"view": {"unbilled"}, "user": {freeagent.DefaultBaseURL + "/users/1"}, "project": {freeagent.DefaultBaseURL + "/projects/2"}, "task": {freeagent.DefaultBaseURL + "/tasks/3"}, "from_date": {"2026-12-01"}, "to_date": {"2026-12-31"}, "page": {"1"}, "per_page": {"100"}}
 	client := testutil.MockSingleGET(t, "/timeslips?"+q.Encode(), `{"timeslips":[{"hours":"1.5"}]}`)
-	got, err := List(client, ListOptions{View: "unbilled", UserID: "1", ProjectID: "2", TaskID: "3", FromDate: "2026-12-01", ToDate: "2026-12-31"})
+	got, err := List(t.Context(), client, ListOptions{View: "unbilled", UserID: "1", ProjectID: "2", TaskID: "3", FromDate: "2026-12-01", ToDate: "2026-12-31"})
 	if err != nil || len(got) != 1 || got[0].Hours != "1.5" {
 		t.Fatalf("unexpected timeslips: %+v, %v", got, err)
 	}
@@ -119,26 +119,26 @@ func TestList(t *testing.T) {
 
 func TestListDefaultView(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/timeslips?page=1&per_page=100", `{"timeslips":[]}`)
-	if _, err := List(client, ListOptions{}); err != nil {
+	if _, err := List(t.Context(), client, ListOptions{}); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestInvalidTimeslipInputs(t *testing.T) {
 	c := testutil.NoRequests(t)
-	if _, err := List(c, ListOptions{View: "invalid"}); err == nil {
+	if _, err := List(t.Context(), c, ListOptions{View: "invalid"}); err == nil {
 		t.Error("accepted invalid view")
 	}
 	hours := "1"
 	for _, id := range []string{"", "invalid", "0", "-1", "+1"} {
-		if _, err := Update(c, id, UpdateOptions{Hours: &hours}); err == nil {
+		if _, err := Update(t.Context(), c, id, UpdateOptions{Hours: &hours}); err == nil {
 			t.Errorf("Update accepted ID %q", id)
 		}
-		if err := Delete(c, id); err == nil {
+		if err := Delete(t.Context(), c, id); err == nil {
 			t.Errorf("Delete accepted ID %q", id)
 		}
 	}
-	if _, err := Update(c, "4", UpdateOptions{}); err == nil {
+	if _, err := Update(t.Context(), c, "4", UpdateOptions{}); err == nil {
 		t.Error("accepted empty update")
 	}
 }
@@ -155,7 +155,7 @@ func TestCreateFailure(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusUnprocessableEntity, Body: http.NoBody}, nil
 	})}}
-	if _, err := Create(c, CreateOptions{Comment: "Review"}); err == nil || !strings.Contains(err.Error(), "422") {
+	if _, err := Create(t.Context(), c, CreateOptions{Comment: "Review"}); err == nil || !strings.Contains(err.Error(), "422") {
 		t.Errorf("expected API error 422, got %v", err)
 	}
 }

@@ -48,7 +48,7 @@ func TestExchangeAuthorizationCode(t *testing.T) {
 				return response(tc.status, tc.body), nil
 			})}
 			cfg := Config{HTTPClient: httpClient, ClientID: "id", ClientSecret: "secret", TokenStore: saveFunc(func(Tokens) error { t.Fatal("exchange must not persist tokens"); return nil })}
-			got, err := ExchangeAuthorizationCode(cfg, "a+b&c", redirect)
+			got, err := ExchangeAuthorizationCode(t.Context(), cfg, "a+b&c", redirect)
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("exchange error = %v", err)
 			}
@@ -66,7 +66,7 @@ func TestExchangeAuthorizationCode(t *testing.T) {
 func TestExchangeRejectsInvalidConfiguration(t *testing.T) {
 	for _, cfg := range []Config{{}, {ClientID: "id", ClientSecret: "secret", BaseURL: "/relative"}} {
 		cfg.HTTPClient = &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) { t.Fatal("unexpected token request"); return nil, nil })}
-		if tokens, err := ExchangeAuthorizationCode(cfg, "code", "https://app.example/callback"); err == nil || tokens != (Tokens{}) {
+		if tokens, err := ExchangeAuthorizationCode(t.Context(), cfg, "code", "https://app.example/callback"); err == nil || tokens != (Tokens{}) {
 			t.Error("expected no tokens and a configuration error")
 		}
 	}

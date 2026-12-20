@@ -16,7 +16,7 @@ func TestGetProfitAndLossSummary(t *testing.T) {
 			"less":[{"title":"Dividends", "total":"50.00"}]
 		}
 	}`)
-	got, err := GetProfitAndLossSummary(client)
+	got, err := GetProfitAndLossSummary(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,7 +32,7 @@ func TestGetProfitAndLossSummary(t *testing.T) {
 
 func TestGetProfitAndLossSummaryRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/accounting/profit_and_loss/summary", "{")
-	if _, err := GetProfitAndLossSummary(client); err == nil {
+	if _, err := GetProfitAndLossSummary(t.Context(), client); err == nil {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }

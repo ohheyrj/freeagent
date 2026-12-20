@@ -34,10 +34,10 @@ func TestSelfAssessmentReturns(t *testing.T) {
 			var got []SelfAssessmentReturn
 			var err error
 			if tt.list {
-				got, err = ListSelfAssessmentReturns(client, "119")
+				got, err = ListSelfAssessmentReturns(t.Context(), client, "119")
 			} else {
 				var ret SelfAssessmentReturn
-				ret, err = GetSelfAssessmentReturn(client, "119", period)
+				ret, err = GetSelfAssessmentReturn(t.Context(), client, "119", period)
 				got = []SelfAssessmentReturn{ret}
 			}
 			if err != nil {
@@ -52,7 +52,7 @@ func TestSelfAssessmentReturns(t *testing.T) {
 
 func TestGetSelfAssessmentReturnRejectsInvalidDate(t *testing.T) {
 	client := testutil.NoRequests(t)
-	if _, err := GetSelfAssessmentReturn(client, "119", "2026-02-30"); err == nil {
+	if _, err := GetSelfAssessmentReturn(t.Context(), client, "119", "2026-02-30"); err == nil {
 		t.Error("expected an error for an invalid period-end date")
 	}
 }
@@ -60,10 +60,10 @@ func TestGetSelfAssessmentReturnRejectsInvalidDate(t *testing.T) {
 func TestSelfAssessmentReturnsRejectInvalidUserID(t *testing.T) {
 	client := testutil.NoRequests(t)
 	for _, id := range []string{"", "0", "-1", "me", "119/returns", "18446744073709551616"} {
-		if _, err := ListSelfAssessmentReturns(client, id); err == nil {
+		if _, err := ListSelfAssessmentReturns(t.Context(), client, id); err == nil {
 			t.Errorf("ListSelfAssessmentReturns accepted user ID %q", id)
 		}
-		if _, err := GetSelfAssessmentReturn(client, id, "2024-04-05"); err == nil {
+		if _, err := GetSelfAssessmentReturn(t.Context(), client, id, "2024-04-05"); err == nil {
 			t.Errorf("GetSelfAssessmentReturn accepted user ID %q", id)
 		}
 	}
@@ -71,7 +71,7 @@ func TestSelfAssessmentReturnsRejectInvalidUserID(t *testing.T) {
 
 func TestGetSelfAssessmentReturnRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/users/119/self_assessment_returns/2024-04-05", "{")
-	if _, err := GetSelfAssessmentReturn(client, "119", "2024-04-05"); err == nil {
+	if _, err := GetSelfAssessmentReturn(t.Context(), client, "119", "2024-04-05"); err == nil {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }

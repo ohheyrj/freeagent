@@ -35,7 +35,7 @@ func TestCorpTaxReturns(t *testing.T) {
 
 	t.Run("list", func(t *testing.T) {
 		client := testutil.MockSingleGET(t, "/corporation_tax_returns?page=1&per_page=100", `{"corporation_tax_returns":[`+fixture+`]}`)
-		got, err := ListCorpTaxReturns(client)
+		got, err := ListCorpTaxReturns(t.Context(), client)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -46,7 +46,7 @@ func TestCorpTaxReturns(t *testing.T) {
 
 	t.Run("get", func(t *testing.T) {
 		client := testutil.MockSingleGET(t, "/corporation_tax_returns/2023-12-31", `{"corporation_tax_return":`+fixture+`}`)
-		got, err := GetCorpTaxReturn(client, "2023-12-31")
+		got, err := GetCorpTaxReturn(t.Context(), client, "2023-12-31")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -59,7 +59,7 @@ func TestCorpTaxReturns(t *testing.T) {
 func TestGetCorpTaxReturnRejectsInvalidDate(t *testing.T) {
 	client := testutil.NoRequests(t)
 	for _, date := range []string{"", "2026-02-30", "31-12-2023"} {
-		if _, err := GetCorpTaxReturn(client, date); err == nil {
+		if _, err := GetCorpTaxReturn(t.Context(), client, date); err == nil {
 			t.Errorf("GetCorpTaxReturn(%q) returned no error", date)
 		}
 	}
@@ -67,7 +67,7 @@ func TestGetCorpTaxReturnRejectsInvalidDate(t *testing.T) {
 
 func TestGetCorpTaxReturnRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/corporation_tax_returns/2024-04-05", "{")
-	if _, err := GetCorpTaxReturn(client, "2024-04-05"); err == nil {
+	if _, err := GetCorpTaxReturn(t.Context(), client, "2024-04-05"); err == nil {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }

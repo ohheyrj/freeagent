@@ -49,7 +49,7 @@ Tax Returns above.
 
 ## Supported operations
 
-Paths are relative to `/v2`. Resource functions take a `*freeagent.Client` as their first argument.
+Paths are relative to `/v2`. Resource operations take a `context.Context` followed by a `*freeagent.Client`.
 
 | Endpoint | Go SDK | Scope |
 | --- | --- | --- |

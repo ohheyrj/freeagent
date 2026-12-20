@@ -23,7 +23,7 @@ func TestListVATReturns(t *testing.T) {
 		"payments":[{"label":"Refund Due","amount_due":"-62.89","due_on":"2023-12-07"}]
 	}]}`
 	client := testutil.MockSingleGET(t, "/vat_returns?page=1&per_page=100", fixture)
-	got, err := ListVATReturns(client)
+	got, err := ListVATReturns(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestGetVATReturn(t *testing.T) {
 		}
 	}}`
 	client := testutil.MockSingleGET(t, "/vat_returns/2023-07-31", fixture)
-	got, err := GetVATReturn(client, "2023-07-31")
+	got, err := GetVATReturn(t.Context(), client, "2023-07-31")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestGetVATReturnRejectsInvalidDate(t *testing.T) {
 	client := testutil.NoRequests(t)
 
 	for _, date := range []string{"", "2026-02-30", "30-02-2026"} {
-		if _, err := GetVATReturn(client, date); err == nil {
+		if _, err := GetVATReturn(t.Context(), client, date); err == nil {
 			t.Errorf("GetVATReturn(%q) returned no error", date)
 		}
 	}
@@ -91,7 +91,7 @@ func TestGetVATReturnRejectsInvalidDate(t *testing.T) {
 
 func TestGetVATReturnRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/vat_returns/2024-04-05", "{")
-	if _, err := GetVATReturn(client, "2024-04-05"); err == nil {
+	if _, err := GetVATReturn(t.Context(), client, "2024-04-05"); err == nil {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }

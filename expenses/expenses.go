@@ -1,6 +1,7 @@
 package expenses
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -13,7 +14,7 @@ import (
 // List returns expenses matching opts with automatic pagination.
 // Pass ListOptions{} to use FreeAgent's default view with no
 // additional filters.
-func List(c *freeagent.Client, opts ListOptions) ([]ExpenseItem, error) {
+func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]ExpenseItem, error) {
 	query := url.Values{}
 	switch opts.View {
 	case "":
@@ -41,12 +42,12 @@ func List(c *freeagent.Client, opts ListOptions) ([]ExpenseItem, error) {
 	if len(query) > 0 {
 		endpoint += "?" + query.Encode()
 	}
-	return freeagent.Paginate[ExpenseItem](c, endpoint, "expenses")
+	return freeagent.Paginate[ExpenseItem](ctx, c, endpoint, "expenses")
 }
 
 // Get fetches a single expense by its internal numeric ID,
 // not its resource URL.
-func Get(c *freeagent.Client, expenseID string) (ExpenseItem, error) {
+func Get(ctx context.Context, c *freeagent.Client, expenseID string) (ExpenseItem, error) {
 	if err := validate.ID("expense", expenseID); err != nil {
 		return ExpenseItem{}, err
 	}
@@ -56,7 +57,7 @@ func Get(c *freeagent.Client, expenseID string) (ExpenseItem, error) {
 		Expense ExpenseItem `json:"expense"`
 	}
 
-	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result); err != nil {
+	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
 		return ExpenseItem{}, fmt.Errorf(
 			"get expense: %w", err,
 		)
@@ -94,7 +95,7 @@ func validateExpenseAttachment(attachment *ExpenseAttachment, fileURL string) er
 // It validates any attachment before sending the request.
 // If the response body omits the expense URL, it uses the Location
 // header when present.
-func Create(c *freeagent.Client, opts CreateOptions) (ExpenseItem, error) {
+func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (ExpenseItem, error) {
 	if err := validateExpenseAttachment(opts.Attachment, opts.FileURL); err != nil {
 		return ExpenseItem{}, err
 	}
@@ -107,7 +108,7 @@ func Create(c *freeagent.Client, opts CreateOptions) (ExpenseItem, error) {
 	var result struct {
 		Expense ExpenseItem `json:"expense"`
 	}
-	resp, body, err := c.DoRequest(http.MethodPost, endpoint, payload)
+	resp, body, err := c.DoRequest(ctx, http.MethodPost, endpoint, payload)
 	if err != nil {
 		return ExpenseItem{}, err
 	}

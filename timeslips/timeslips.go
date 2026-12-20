@@ -1,6 +1,7 @@
 package timeslips
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -11,7 +12,7 @@ import (
 
 // List returns time entries matching opts. Pass ListOptions{} to use the
 // default view with no additional filters.
-func List(c *freeagent.Client, opts ListOptions) ([]Timeslip, error) {
+func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Timeslip, error) {
 	query := url.Values{}
 	switch opts.View {
 	case "":
@@ -42,11 +43,11 @@ func List(c *freeagent.Client, opts ListOptions) ([]Timeslip, error) {
 	if len(query) > 0 {
 		endpoint += "?" + query.Encode()
 	}
-	return freeagent.Paginate[Timeslip](c, endpoint, "timeslips")
+	return freeagent.Paginate[Timeslip](ctx, c, endpoint, "timeslips")
 }
 
 // Create creates a time entry and returns the saved timeslip.
-func Create(c *freeagent.Client, opts CreateOptions) (Timeslip, error) {
+func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Timeslip, error) {
 	fields := map[string]string{
 		"user":     c.ResourceURL("/users/" + opts.UserID),
 		"project":  c.ResourceURL("/projects/" + opts.ProjectID),
@@ -57,11 +58,11 @@ func Create(c *freeagent.Client, opts CreateOptions) (Timeslip, error) {
 	if opts.Comment != "" {
 		fields["comment"] = opts.Comment
 	}
-	return writeTimeslip(c, http.MethodPost, "/timeslips", fields)
+	return writeTimeslip(ctx, c, http.MethodPost, "/timeslips", fields)
 }
 
 // Update updates a time entry by positive numeric ID and returns the saved timeslip.
-func Update(c *freeagent.Client, id string, opts UpdateOptions) (Timeslip, error) {
+func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOptions) (Timeslip, error) {
 	endpoint, err := timeslipEndpoint(id)
 	if err != nil {
 		return Timeslip{}, err
@@ -89,16 +90,16 @@ func Update(c *freeagent.Client, id string, opts UpdateOptions) (Timeslip, error
 	if len(fields) == 0 {
 		return Timeslip{}, fmt.Errorf("at least one timeslip field must be provided")
 	}
-	return writeTimeslip(c, http.MethodPut, endpoint, fields)
+	return writeTimeslip(ctx, c, http.MethodPut, endpoint, fields)
 }
 
 // Delete deletes a time entry by positive numeric ID without prompting for confirmation.
-func Delete(c *freeagent.Client, id string) error {
+func Delete(ctx context.Context, c *freeagent.Client, id string) error {
 	endpoint, err := timeslipEndpoint(id)
 	if err != nil {
 		return err
 	}
-	return c.APIRequest(http.MethodDelete, endpoint, nil, nil)
+	return c.APIRequest(ctx, http.MethodDelete, endpoint, nil, nil)
 }
 
 func timeslipEndpoint(id string) (string, error) {
@@ -108,12 +109,12 @@ func timeslipEndpoint(id string) (string, error) {
 	return "/timeslips/" + id, nil
 }
 
-func writeTimeslip(c *freeagent.Client, method, endpoint string, fields map[string]string) (Timeslip, error) {
+func writeTimeslip(ctx context.Context, c *freeagent.Client, method, endpoint string, fields map[string]string) (Timeslip, error) {
 	payload := map[string]map[string]string{"timeslip": fields}
 	var result struct {
 		Timeslip Timeslip `json:"timeslip"`
 	}
-	if err := c.APIRequest(method, endpoint, payload, &result); err != nil {
+	if err := c.APIRequest(ctx, method, endpoint, payload, &result); err != nil {
 		return Timeslip{}, err
 	}
 	return result.Timeslip, nil

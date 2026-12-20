@@ -25,7 +25,7 @@ func TestListAccounts(t *testing.T) {
 					}, nil
 				}),
 			}}
-			got, err := ListAccounts(client, view)
+			got, err := ListAccounts(t.Context(), client, view)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -37,7 +37,7 @@ func TestListAccounts(t *testing.T) {
 }
 
 func TestListAccountsRejectsInvalidView(t *testing.T) {
-	if _, err := ListAccounts(&freeagent.Client{}, "invalid"); err == nil {
+	if _, err := ListAccounts(t.Context(), &freeagent.Client{}, "invalid"); err == nil {
 		t.Fatal("expected an error for invalid view")
 	}
 }

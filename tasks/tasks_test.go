@@ -15,7 +15,7 @@ import (
 func TestListByProject(t *testing.T) {
 	endpoint := "/tasks?page=1&per_page=100&project=" + url.QueryEscape(freeagent.DefaultBaseURL+"/projects/17")
 	client := testutil.MockSingleGET(t, endpoint, `{"tasks":[{"url":"/tasks/9","name":"Planning","status":"Active","project":"/projects/17"}]}`)
-	got, err := List(client, "17")
+	got, err := List(t.Context(), client, "17")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func TestListUsesConfiguredProjectURL(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := List(client, "17"); err != nil {
+	if _, err := List(t.Context(), client, "17"); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -45,7 +45,7 @@ func TestListUsesConfiguredProjectURL(t *testing.T) {
 func TestListRejectsInvalidProjectID(t *testing.T) {
 	client := testutil.NoRequests(t)
 	for _, id := range []string{"abc", "/projects/17", "1.5", "0", "-1", "+1"} {
-		if _, err := List(client, id); err == nil {
+		if _, err := List(t.Context(), client, id); err == nil {
 			t.Errorf("accepted project ID %q", id)
 		}
 	}
@@ -53,7 +53,7 @@ func TestListRejectsInvalidProjectID(t *testing.T) {
 
 func TestFetchNames(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/tasks?page=1&per_page=100", `{"tasks":[{"url":"/tasks/9","name":"Planning"},{"url":"/tasks/10","name":"Review"}]}`)
-	got, err := FetchNames(client)
+	got, err := FetchNames(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func TestFetchNames(t *testing.T) {
 
 func TestFetchNamesRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/tasks?page=1&per_page=100", "{")
-	if _, err := FetchNames(client); err == nil {
+	if _, err := FetchNames(t.Context(), client); err == nil {
 		t.Fatal("expected a decoding error")
 	}
 }

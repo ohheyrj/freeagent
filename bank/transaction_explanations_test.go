@@ -36,7 +36,7 @@ func TestListTransactionExplanations(t *testing.T) {
 		}),
 	}}
 
-	got, err := ListTransactionExplanations(client, "17")
+	got, err := ListTransactionExplanations(t.Context(), client, "17")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestGetTransactionExplanation(t *testing.T) {
 		}),
 	}}
 
-	got, err := GetTransactionExplanation(client, "42")
+	got, err := GetTransactionExplanation(t.Context(), client, "42")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +103,7 @@ func TestGetTransactionExplanationRejectsInvalidID(t *testing.T) {
 	}}
 
 	for _, id := range []string{"", "0", "-1", "abc", "17/attachments"} {
-		if _, err := GetTransactionExplanation(client, id); err == nil {
+		if _, err := GetTransactionExplanation(t.Context(), client, id); err == nil {
 			t.Errorf("GetTransactionExplanation(%q) returned no error", id)
 		}
 	}
@@ -116,7 +116,7 @@ func TestGetTransactionExplanationNotFound(t *testing.T) {
 		}),
 	}}
 
-	_, err := GetTransactionExplanation(client, "17")
+	_, err := GetTransactionExplanation(t.Context(), client, "17")
 	if err == nil || !strings.Contains(err.Error(), "api error 404") {
 		t.Fatalf("GetTransactionExplanation error = %v, want API error 404", err)
 	}
@@ -145,7 +145,7 @@ func TestListTransactionExplanationAttachments(t *testing.T) {
 		}),
 	}}
 
-	got, err := ListTransactionExplanationAttachments(client, "31")
+	got, err := ListTransactionExplanationAttachments(t.Context(), client, "31")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +193,7 @@ func TestFetchAttachmentMap(t *testing.T) {
 		}),
 	}}
 
-	got, err := FetchAttachmentMap(client, "17")
+	got, err := FetchAttachmentMap(t.Context(), client, "17")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -252,7 +252,7 @@ func TestCreateTransactionExplanation(t *testing.T) {
 		}),
 	}}
 
-	got, err := CreateTransactionExplanation(client, opts)
+	got, err := CreateTransactionExplanation(t.Context(), client, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -294,7 +294,7 @@ func TestApproveTransactionExplanation(t *testing.T) {
 		}),
 	}}
 
-	if err := ApproveTransactionExplanation(client, "31"); err != nil {
+	if err := ApproveTransactionExplanation(t.Context(), client, "31"); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {
@@ -340,7 +340,7 @@ func TestCreateTransactionExplanationAttachment(t *testing.T) {
 		}),
 	}}
 
-	got, err := CreateTransactionExplanationAttachment(client, "31",
+	got, err := CreateTransactionExplanationAttachment(t.Context(), client, "31",
 		CreateTransactionExplanationAttachmentOptions{
 			Data:        []byte("hello"),
 			FileName:    "receipt.txt",
@@ -389,7 +389,7 @@ func TestDeleteTransactionExplanationAttachment(t *testing.T) {
 		}),
 	}}
 
-	if err := DeleteTransactionExplanationAttachment(client, "31", "9"); err != nil {
+	if err := DeleteTransactionExplanationAttachment(t.Context(), client, "31", "9"); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {
@@ -429,7 +429,7 @@ func TestUpdateTransactionExplanation(t *testing.T) {
 				}),
 			}}
 
-			err := UpdateTransactionExplanation(client, "31", UpdateTransactionExplanationOptions{
+			err := UpdateTransactionExplanation(t.Context(), client, "31", UpdateTransactionExplanationOptions{
 				Description: &description,
 			})
 			if err != nil {
@@ -459,7 +459,7 @@ func TestDeleteTransactionExplanation(t *testing.T) {
 		}),
 	}}
 
-	if err := DeleteTransactionExplanation(client, "31"); err != nil {
+	if err := DeleteTransactionExplanation(t.Context(), client, "31"); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {
@@ -469,25 +469,25 @@ func TestDeleteTransactionExplanation(t *testing.T) {
 
 func TestInvalidExplanationInputs(t *testing.T) {
 	c := testutil.NoRequests(t)
-	if err := ApproveTransactionExplanation(c, "0"); err == nil {
+	if err := ApproveTransactionExplanation(t.Context(), c, "0"); err == nil {
 		t.Error("approved invalid ID")
 	}
-	if _, err := CreateTransactionExplanationAttachment(c, "0", CreateTransactionExplanationAttachmentOptions{}); err == nil {
+	if _, err := CreateTransactionExplanationAttachment(t.Context(), c, "0", CreateTransactionExplanationAttachmentOptions{}); err == nil {
 		t.Error("uploaded to invalid ID")
 	}
-	if err := DeleteTransactionExplanationAttachment(c, "0", "9"); err == nil {
+	if err := DeleteTransactionExplanationAttachment(t.Context(), c, "0", "9"); err == nil {
 		t.Error("accepted invalid explanation ID")
 	}
-	if err := DeleteTransactionExplanationAttachment(c, "31", "0"); err == nil {
+	if err := DeleteTransactionExplanationAttachment(t.Context(), c, "31", "0"); err == nil {
 		t.Error("accepted invalid attachment ID")
 	}
-	if err := UpdateTransactionExplanation(c, "0", UpdateTransactionExplanationOptions{Description: new(string)}); err == nil {
+	if err := UpdateTransactionExplanation(t.Context(), c, "0", UpdateTransactionExplanationOptions{Description: new(string)}); err == nil {
 		t.Error("updated invalid ID")
 	}
-	if err := UpdateTransactionExplanation(c, "31", UpdateTransactionExplanationOptions{}); err == nil {
+	if err := UpdateTransactionExplanation(t.Context(), c, "31", UpdateTransactionExplanationOptions{}); err == nil {
 		t.Error("accepted empty update")
 	}
-	if err := DeleteTransactionExplanation(c, "0"); err == nil {
+	if err := DeleteTransactionExplanation(t.Context(), c, "0"); err == nil {
 		t.Error("deleted invalid ID")
 	}
 }
@@ -505,16 +505,16 @@ func TestExplanationAPIErrors(t *testing.T) {
 			t.Errorf("%s: expected 403, got %v", operation, err)
 		}
 	}
-	_, err := ListTransactionExplanationAttachments(c, "31")
+	_, err := ListTransactionExplanationAttachments(t.Context(), c, "31")
 	check("list attachments", err)
-	_, err = CreateTransactionExplanation(c, CreateTransactionExplanationOptions{})
+	_, err = CreateTransactionExplanation(t.Context(), c, CreateTransactionExplanationOptions{})
 	check("create", err)
-	check("approve", ApproveTransactionExplanation(c, "31"))
-	_, err = CreateTransactionExplanationAttachment(c, "31", CreateTransactionExplanationAttachmentOptions{})
+	check("approve", ApproveTransactionExplanation(t.Context(), c, "31"))
+	_, err = CreateTransactionExplanationAttachment(t.Context(), c, "31", CreateTransactionExplanationAttachmentOptions{})
 	check("upload", err)
-	check("remove attachment", DeleteTransactionExplanationAttachment(c, "31", "9"))
-	check("update", UpdateTransactionExplanation(c, "31", UpdateTransactionExplanationOptions{Description: new(string)}))
-	check("delete", DeleteTransactionExplanation(c, "31"))
+	check("remove attachment", DeleteTransactionExplanationAttachment(t.Context(), c, "31", "9"))
+	check("update", UpdateTransactionExplanation(t.Context(), c, "31", UpdateTransactionExplanationOptions{Description: new(string)}))
+	check("delete", DeleteTransactionExplanation(t.Context(), c, "31"))
 }
 
 func TestCreateTransactionExplanationMalformedResponse(t *testing.T) {
@@ -522,7 +522,7 @@ func TestCreateTransactionExplanationMalformedResponse(t *testing.T) {
 		r.Body.Close()
 		return &http.Response{StatusCode: http.StatusCreated, Body: io.NopCloser(strings.NewReader("{"))}, nil
 	})}}
-	if _, err := CreateTransactionExplanation(c, CreateTransactionExplanationOptions{}); err == nil || !strings.Contains(err.Error(), "decode created explanation") {
+	if _, err := CreateTransactionExplanation(t.Context(), c, CreateTransactionExplanationOptions{}); err == nil || !strings.Contains(err.Error(), "decode created explanation") {
 		t.Errorf("expected decoding error, got %v", err)
 	}
 }

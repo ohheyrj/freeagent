@@ -39,7 +39,7 @@ func TestPaginate(t *testing.T) {
 				}
 				return res, nil
 			})}}
-			got, err := Paginate[int](c, "/items?view=active&page=9&per_page=2", "items", map[string]string{"X-Api-Version": "test"})
+			got, err := Paginate[int](t.Context(), c, "/items?view=active&page=9&per_page=2", "items", map[string]string{"X-Api-Version": "test"})
 			if err != nil || !slices.Equal(got, tc.want) {
 				t.Errorf("got %v, %v; want %v", got, err, tc.want)
 			}
@@ -63,7 +63,7 @@ func TestPaginateStopsAtEmptyPage(t *testing.T) {
 			res.Header.Set("X-Total-Count", strconv.Itoa(math.MaxInt))
 			return res, nil
 		})}}
-		got, err := Paginate[int](c, "/items", "items")
+		got, err := Paginate[int](t.Context(), c, "/items", "items")
 		if err != nil || calls != emptyPage || len(got) != emptyPage-1 {
 			t.Errorf("empty page %d: got %v, %v after %d requests", emptyPage, got, err, calls)
 		}
@@ -88,7 +88,7 @@ func TestPaginateErrors(t *testing.T) {
 				res.Header.Set("X-Total-Count", "101")
 				return res, nil
 			})}}
-			got, err := Paginate[int](c, tc.path, "items")
+			got, err := Paginate[int](t.Context(), c, tc.path, "items")
 			if err == nil || got != nil || calls != tc.failPage {
 				t.Errorf("got %v, %v after %d calls; expected no partial results and an error", got, err, calls)
 			}

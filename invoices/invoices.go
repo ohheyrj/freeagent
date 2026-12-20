@@ -1,6 +1,7 @@
 package invoices
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"github.com/ohheyrj/freeagent"
@@ -13,7 +14,7 @@ import (
 )
 
 // Get looks up an invoice by its internal numeric ID, not its reference.
-func Get(c *freeagent.Client, id string) (Invoice, error) {
+func Get(ctx context.Context, c *freeagent.Client, id string) (Invoice, error) {
 	if err := validate.ID("invoice", id); err != nil {
 		return Invoice{}, err
 	}
@@ -21,7 +22,7 @@ func Get(c *freeagent.Client, id string) (Invoice, error) {
 	var result struct {
 		Invoice Invoice `json:"invoice"`
 	}
-	if err := c.APIRequest(http.MethodGet, "/invoices/"+id, nil, &result); err != nil {
+	if err := c.APIRequest(ctx, http.MethodGet, "/invoices/"+id, nil, &result); err != nil {
 		return Invoice{}, err
 	}
 	return result.Invoice, nil
@@ -29,7 +30,7 @@ func Get(c *freeagent.Client, id string) (Invoice, error) {
 
 // GetPDF returns the raw PDF bytes for an invoice identified by its
 // internal numeric ID, not its reference or resource URL.
-func GetPDF(c *freeagent.Client, invoiceID string) ([]byte, error) {
+func GetPDF(ctx context.Context, c *freeagent.Client, invoiceID string) ([]byte, error) {
 	if err := validate.ID("invoice", invoiceID); err != nil {
 		return nil, err
 	}
@@ -40,7 +41,7 @@ func GetPDF(c *freeagent.Client, invoiceID string) ([]byte, error) {
 		} `json:"pdf"`
 	}
 	endpoint := "/invoices/" + invoiceID + "/pdf"
-	if err := c.APIRequest(http.MethodGet, endpoint, nil, &result); err != nil {
+	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
 		return nil, fmt.Errorf("get invoice PDF: %w", err)
 	}
 	if len(result.PDF.Content) == 0 {
@@ -50,7 +51,7 @@ func GetPDF(c *freeagent.Client, invoiceID string) ([]byte, error) {
 }
 
 // List gets the complete list of invoices based on the view given.
-func List(c *freeagent.Client, opts ListOptions) ([]Invoice, error) {
+func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Invoice, error) {
 	if !validInvoiceView(opts.View) {
 		return nil, fmt.Errorf("invalid invoice view %q", opts.View)
 	}
@@ -61,7 +62,7 @@ func List(c *freeagent.Client, opts ListOptions) ([]Invoice, error) {
 		endpoint += "?" + query.Encode()
 	}
 
-	return freeagent.Paginate[Invoice](c, endpoint, "invoices")
+	return freeagent.Paginate[Invoice](ctx, c, endpoint, "invoices")
 }
 
 func validateCreate(opts CreateOptions) error {
@@ -101,7 +102,7 @@ func validateCreate(opts CreateOptions) error {
 // Create posts a draft invoice to FreeAgent and returns the fields of
 // the created invoice as a map, without the outer "invoice" wrapper.
 // If the invoice omits its URL, the Location header supplies it when present.
-func Create(c *freeagent.Client, opts CreateOptions) (map[string]any, error) {
+func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (map[string]any, error) {
 	if err := validateCreate(opts); err != nil {
 		return nil, err
 	}
@@ -112,7 +113,7 @@ func Create(c *freeagent.Client, opts CreateOptions) (map[string]any, error) {
 	var result struct {
 		Invoice map[string]any `json:"invoice"`
 	}
-	resp, body, err := c.DoRequest(http.MethodPost, "/invoices", payload)
+	resp, body, err := c.DoRequest(ctx, http.MethodPost, "/invoices", payload)
 	if err != nil {
 		return nil, fmt.Errorf("create invoice: %w", err)
 	}

@@ -2,6 +2,7 @@ package freeagent
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -9,6 +10,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 )
 
 const userAgent = "freeagent-sdk-go"
@@ -25,7 +27,7 @@ type Client struct {
 
 	mu      sync.Mutex
 	tokens  Tokens
-	refresh func() error
+	refresh *tokenRefresh
 }
 
 // Tokens returns a snapshot of the current access and refresh tokens.
@@ -36,15 +38,39 @@ func (c *Client) Tokens() Tokens {
 	return c.tokens
 }
 
-// All requests sent with the same credentials share one refresh result, even
-// if a delayed 401 arrives after another request has already rotated the tokens.
-func (c *Client) credentials() (string, func() error) {
+// Requests sent with the same credentials share the result, even when a
+// delayed 401 arrives after the credentials have already rotated.
+type tokenRefresh struct {
+	once sync.Once
+	done chan struct{}
+	err  error
+}
+
+func (c *Client) credentials() (string, *tokenRefresh) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.refresh == nil && c.tokens.RefreshToken != "" {
-		refreshToken := c.tokens.RefreshToken
-		c.refresh = sync.OnceValue(func() error {
-			tokens, err := c.refreshAccessToken(refreshToken)
+		c.refresh = &tokenRefresh{done: make(chan struct{})}
+	}
+	return c.tokens.AccessToken, c.refresh
+}
+
+func (c *Client) waitForRefresh(ctx context.Context, refresh *tokenRefresh) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	refresh.once.Do(func() {
+		// A caller may stop waiting, but must not cancel a token rotation shared
+		// with other requests. Bound the exchange and persistence independently of it.
+		timeout := c.HTTPClient.Timeout
+		if timeout <= 0 {
+			timeout = 30 * time.Second
+		}
+		refreshCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), timeout)
+		go func() {
+			defer cancel()
+			defer close(refresh.done)
+			tokens, err := c.refreshAccessToken(refreshCtx, c.Tokens().RefreshToken)
 			c.mu.Lock()
 			// Keep rotated credentials even if persistence failed.
 			if tokens.AccessToken != "" {
@@ -52,21 +78,30 @@ func (c *Client) credentials() (string, func() error) {
 			}
 			c.refresh = nil
 			c.mu.Unlock()
-			return err
-		})
+			refresh.err = err
+		}()
+	})
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-refresh.done:
+		return refresh.err
 	}
-	return c.tokens.AccessToken, c.refresh
 }
 
 // DoRequest sends an authenticated request and returns the response metadata and buffered
 // body on success. Use an API path beginning with a slash or an absolute URL on the
 // configured API origin. Redirects must stay on that origin. A non-nil body is
 // encoded as JSON. The response body has already been read and closed.
+// Canceling ctx stops the request or its wait for a shared token refresh.
 // With refresh credentials, a 401 triggers one refresh and retry. Non-success
 // HTTP responses are returned as an [APIError].
 // If saving refreshed tokens fails, the client keeps them in memory
 // and returns the storage error without retrying the request.
-func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[string]string) (*http.Response, []byte, error) {
+func (c *Client) DoRequest(ctx context.Context, method, path string, body any, extraHeaders ...map[string]string) (*http.Response, []byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, nil, err
+	}
 	var payload []byte
 	if body != nil {
 		var err error
@@ -89,11 +124,14 @@ func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[st
 	}
 
 	send := func(accessToken string) (*http.Response, error) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		var reqBody io.Reader
 		if payload != nil {
 			reqBody = bytes.NewReader(payload)
 		}
-		req, err := http.NewRequest(method, endpoint, reqBody)
+		req, err := http.NewRequestWithContext(ctx, method, endpoint, reqBody)
 		if err != nil {
 			return nil, err
 		}
@@ -115,7 +153,7 @@ func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[st
 	}
 	if res.StatusCode == http.StatusUnauthorized && refresh != nil {
 		res.Body.Close()
-		if err := refresh(); err != nil {
+		if err := c.waitForRefresh(ctx, refresh); err != nil {
 			return nil, nil, err
 		}
 		res, err = send(c.Tokens().AccessToken)
@@ -139,8 +177,8 @@ func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[st
 
 // APIRequest sends a request using [Client.DoRequest] and decodes the JSON response into
 // out. Pass a pointer for out, or nil to discard the response.
-func (c *Client) APIRequest(method, path string, body any, out any, extraHeaders ...map[string]string) error {
-	_, resBody, err := c.DoRequest(method, path, body, extraHeaders...)
+func (c *Client) APIRequest(ctx context.Context, method, path string, body any, out any, extraHeaders ...map[string]string) error {
+	_, resBody, err := c.DoRequest(ctx, method, path, body, extraHeaders...)
 	if err != nil {
 		return err
 	}

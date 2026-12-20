@@ -15,7 +15,7 @@ func TestGet(t *testing.T) {
 		"contact": "https://api.freeagent.com/v2/contacts/23",
 		"currency": "GBP"
 	}}`)
-	got, err := Get(client, "17")
+	got, err := Get(t.Context(), client, "17")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func TestList(t *testing.T) {
 	for _, view := range []string{"active", "completed", "cancelled", "hidden"} {
 		t.Run(view, func(t *testing.T) {
 			client := testutil.MockSingleGET(t, "/projects?page=1&per_page=100&view="+view, `{"projects":[{"name":"Consulting"}]}`)
-			got, err := List(client, view)
+			got, err := List(t.Context(), client, view)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -47,14 +47,14 @@ func TestList(t *testing.T) {
 }
 
 func TestListRejectsInvalidView(t *testing.T) {
-	if _, err := List(testutil.NoRequests(t), "unknown"); err == nil {
+	if _, err := List(t.Context(), testutil.NoRequests(t), "unknown"); err == nil {
 		t.Fatal("expected invalid view error")
 	}
 }
 
 func TestFetchNames(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/projects?page=1&per_page=100", `{"projects":[{"url":"/projects/17","name":"Consulting"},{"url":"/projects/18","name":"Design"}]}`)
-	got, err := FetchNames(client)
+	got, err := FetchNames(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,10 +65,10 @@ func TestFetchNames(t *testing.T) {
 }
 
 func TestMalformedResponses(t *testing.T) {
-	if _, err := Get(testutil.MockSingleGET(t, "/projects/17", "{"), "17"); err == nil {
+	if _, err := Get(t.Context(), testutil.MockSingleGET(t, "/projects/17", "{"), "17"); err == nil {
 		t.Error("Get accepted malformed JSON")
 	}
-	if _, err := FetchNames(testutil.MockSingleGET(t, "/projects?page=1&per_page=100", "{")); err == nil {
+	if _, err := FetchNames(t.Context(), testutil.MockSingleGET(t, "/projects?page=1&per_page=100", "{")); err == nil {
 		t.Error("FetchNames accepted malformed JSON")
 	}
 }
@@ -89,7 +89,7 @@ func TestProjectID(t *testing.T) {
 func TestGetRejectsInvalidID(t *testing.T) {
 	client := testutil.NoRequests(t)
 	for _, id := range []string{"", "0", "-1", "abc", "/projects/17", "18446744073709551616"} {
-		if _, err := Get(client, id); err == nil {
+		if _, err := Get(t.Context(), client, id); err == nil {
 			t.Errorf("Get accepted project ID %q", id)
 		}
 	}

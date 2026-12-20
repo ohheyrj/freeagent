@@ -34,7 +34,7 @@ func TestGetTrialBalanceSummary(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			client := testutil.MockSingleGET(t, "/accounting/trial_balance/summary"+tc.query, response)
-			got, err := GetTrialBalanceSummary(client, tc.opts)
+			got, err := GetTrialBalanceSummary(t.Context(), client, tc.opts)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -69,7 +69,7 @@ func TestGetTrialBalanceSummaryPaginates(t *testing.T) {
 			}, nil
 		}),
 	}}
-	got, err := GetTrialBalanceSummary(client, TrialBalanceSummaryOptions{FromDate: "2025-04-01", ToDate: "2025-09-30"})
+	got, err := GetTrialBalanceSummary(t.Context(), client, TrialBalanceSummaryOptions{FromDate: "2025-04-01", ToDate: "2025-09-30"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +100,7 @@ func TestGetTrialBalanceSummaryRejectsInvalidDates(t *testing.T) {
 		{name: "reversed range", opts: TrialBalanceSummaryOptions{FromDate: "2025-09-30", ToDate: "2025-04-01"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got, err := GetTrialBalanceSummary(testutil.NoRequests(t), tc.opts); err == nil || got != nil {
+			if got, err := GetTrialBalanceSummary(t.Context(), testutil.NoRequests(t), tc.opts); err == nil || got != nil {
 				t.Errorf("got (%+v, %v), want nil rows and an error", got, err)
 			}
 		})
@@ -109,7 +109,7 @@ func TestGetTrialBalanceSummaryRejectsInvalidDates(t *testing.T) {
 
 func TestGetTrialBalanceSummaryRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/accounting/trial_balance/summary?page=1&per_page=100", "{")
-	if _, err := GetTrialBalanceSummary(client, TrialBalanceSummaryOptions{}); err == nil {
+	if _, err := GetTrialBalanceSummary(t.Context(), client, TrialBalanceSummaryOptions{}); err == nil {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }

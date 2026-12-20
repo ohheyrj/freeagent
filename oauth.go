@@ -1,6 +1,7 @@
 package freeagent
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,7 +13,7 @@ import (
 // ExchangeAuthorizationCode exchanges a code for tokens without saving them.
 // Set cfg.ClientID and cfg.ClientSecret and use the same redirect URI and API
 // environment as the authorization request. No access token is required.
-func ExchangeAuthorizationCode(cfg Config, code, redirectURI string) (Tokens, error) {
+func ExchangeAuthorizationCode(ctx context.Context, cfg Config, code, redirectURI string) (Tokens, error) {
 	if cfg.ClientID == "" || cfg.ClientSecret == "" || code == "" || redirectURI == "" {
 		return Tokens{}, fmt.Errorf("authorization code exchange requires client ID, client secret, code and redirect URI")
 	}
@@ -20,11 +21,11 @@ func ExchangeAuthorizationCode(cfg Config, code, redirectURI string) (Tokens, er
 	if err != nil {
 		return Tokens{}, err
 	}
-	return c.requestTokens("exchange", url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {redirectURI}})
+	return c.requestTokens(ctx, "exchange", url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {redirectURI}})
 }
 
-func (c *Client) refreshAccessToken(refreshToken string) (Tokens, error) {
-	tokens, err := c.requestTokens("refresh", url.Values{"grant_type": {"refresh_token"}, "refresh_token": {refreshToken}})
+func (c *Client) refreshAccessToken(ctx context.Context, refreshToken string) (Tokens, error) {
+	tokens, err := c.requestTokens(ctx, "refresh", url.Values{"grant_type": {"refresh_token"}, "refresh_token": {refreshToken}})
 	if err != nil {
 		return Tokens{}, err
 	}
@@ -33,15 +34,18 @@ func (c *Client) refreshAccessToken(refreshToken string) (Tokens, error) {
 	}
 
 	if c.tokenStore != nil {
-		if err := c.tokenStore.Save(tokens); err != nil {
+		if err := c.tokenStore.Save(ctx, tokens); err != nil {
 			return tokens, fmt.Errorf("save refreshed tokens: %w", err)
 		}
 	}
 	return tokens, nil
 }
 
-func (c *Client) requestTokens(operation string, form url.Values) (Tokens, error) {
-	req, err := http.NewRequest(http.MethodPost, c.ResourceURL("/token_endpoint"), strings.NewReader(form.Encode()))
+func (c *Client) requestTokens(ctx context.Context, operation string, form url.Values) (Tokens, error) {
+	if err := ctx.Err(); err != nil {
+		return Tokens{}, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.ResourceURL("/token_endpoint"), strings.NewReader(form.Encode()))
 	if err != nil {
 		return Tokens{}, err
 	}

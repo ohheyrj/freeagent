@@ -23,12 +23,12 @@ func TestAuthenticatedOrigin(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, path := range []string{"/items", base + "/items", "https://SANDBOX.example.test:443/v2/items"} {
-		if err := c.APIRequest("GET", path, nil, nil); err != nil {
+		if err := c.APIRequest(t.Context(), "GET", path, nil, nil); err != nil {
 			t.Errorf("%s: %v", path, err)
 		}
 	}
 	for _, path := range []string{DefaultBaseURL + "/items", "//other.example.test/items", "http://sandbox.example.test/items", "https://sandbox.example.test:8443/items", "https://user@sandbox.example.test/items", "https://sandbox.example.test.other.test/items"} {
-		if err := c.APIRequest("POST", path, struct{}{}, nil); err == nil {
+		if err := c.APIRequest(t.Context(), "POST", path, struct{}{}, nil); err == nil {
 			t.Errorf("accepted %s", path)
 		}
 	}
@@ -70,9 +70,9 @@ func TestAuthenticatedRedirects(t *testing.T) {
 				t.Fatal(err)
 			}
 			if tc.oauth {
-				_, err = ExchangeAuthorizationCode(cfg, "code", "https://app.example.test/callback")
+				_, err = ExchangeAuthorizationCode(t.Context(), cfg, "code", "https://app.example.test/callback")
 			} else {
-				err = c.APIRequest("GET", "/items", nil, nil)
+				err = c.APIRequest(t.Context(), "GET", "/items", nil, nil)
 			}
 			if tc.allowed && (err != nil || calls != 2) || !tc.allowed && (err == nil || calls != 1) {
 				t.Errorf("got %d calls and error %v", calls, err)
@@ -84,7 +84,7 @@ func TestAuthenticatedRedirects(t *testing.T) {
 func TestAPIErrorDetails(t *testing.T) {
 	const body = `{"message":"private details"}`
 	c := &Client{HTTPClient: &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) { return response(422, body), nil })}}
-	err := c.APIRequest("GET", "/items?account=private", nil, nil)
+	err := c.APIRequest(t.Context(), "GET", "/items?account=private", nil, nil)
 	if err == nil {
 		t.Fatal("expected API error")
 	}

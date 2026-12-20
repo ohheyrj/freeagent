@@ -21,7 +21,7 @@ func TestGet(t *testing.T) {
 	}`
 
 	client := testutil.MockSingleGET(t, "/contacts/23", fixture)
-	got, err := Get(client, "23")
+	got, err := Get(t.Context(), client, "23")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestGet(t *testing.T) {
 func TestGetRejectsInvalidID(t *testing.T) {
 	client := testutil.NoRequests(t)
 	for _, id := range []string{"", "0", "-1", freeagent.DefaultBaseURL + "/contacts/23"} {
-		if _, err := Get(client, id); err == nil {
+		if _, err := Get(t.Context(), client, id); err == nil {
 			t.Errorf("Get(%q) returned no error", id)
 		}
 	}
@@ -79,7 +79,7 @@ func TestListPaginates(t *testing.T) {
 		}),
 	}}
 
-	got, err := List(client, ListOptions{View: "all"})
+	got, err := List(t.Context(), client, ListOptions{View: "all"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,21 +92,21 @@ func TestListPaginates(t *testing.T) {
 
 func TestListDefaultView(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/contacts?page=1&per_page=100", `{"contacts":[]}`)
-	got, err := List(client, ListOptions{})
+	got, err := List(t.Context(), client, ListOptions{})
 	if err != nil || len(got) != 0 {
 		t.Fatalf("got %v, %v; want no contacts and no error", got, err)
 	}
 }
 
 func TestListRejectsInvalidView(t *testing.T) {
-	if _, err := List(testutil.NoRequests(t), ListOptions{View: "unknown"}); err == nil {
+	if _, err := List(t.Context(), testutil.NoRequests(t), ListOptions{View: "unknown"}); err == nil {
 		t.Fatal("expected an error for invalid view")
 	}
 }
 
 func TestGetRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/contacts/23", "{")
-	if _, err := Get(client, "23"); err == nil {
+	if _, err := Get(t.Context(), client, "23"); err == nil {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }

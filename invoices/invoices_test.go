@@ -47,7 +47,7 @@ func TestCreateCustomItems(t *testing.T) {
 			Body:   io.NopCloser(strings.NewReader(`{"invoice":{"status":"Draft","reference":"042"}}`)),
 		}, nil
 	})}}
-	got, err := Create(client, opts)
+	got, err := Create(t.Context(), client, opts)
 	if err != nil || got["url"] != freeagent.DefaultBaseURL+"/invoices/42" || got["status"] != "Draft" || got["reference"] != "042" {
 		t.Fatalf("Create = %v, %v", got, err)
 	}
@@ -73,7 +73,7 @@ func TestCreateRejectsInvalidInput(t *testing.T) {
 		opts := CreateOptions{Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17",
 			InvoiceItems: []InvoiceItem{{Description: "Setup", ItemType: "Services", Price: "10"}}}
 		tc.change(&opts)
-		if _, err := Create(client, opts); err == nil || !strings.Contains(err.Error(), tc.field) {
+		if _, err := Create(t.Context(), client, opts); err == nil || !strings.Contains(err.Error(), tc.field) {
 			t.Errorf("expected error mentioning %s, got %v", tc.field, err)
 		}
 	}
@@ -91,7 +91,7 @@ func TestGetPDF(t *testing.T) {
 			Body:       io.NopCloser(strings.NewReader(`{"pdf":{"content":"JVBERi0x\r\nLjQKAP8="}}`)),
 		}, nil
 	})}}
-	got, err := GetPDF(client, "42")
+	got, err := GetPDF(t.Context(), client, "42")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +106,7 @@ func TestGetPDFRejectsInvalidID(t *testing.T) {
 		return nil, nil
 	})}}
 	for _, id := range []string{"", "0", "-1", "INV-003", "42/pdf", freeagent.DefaultBaseURL + "/invoices/42"} {
-		if _, err := GetPDF(client, id); err == nil {
+		if _, err := GetPDF(t.Context(), client, id); err == nil {
 			t.Errorf("GetPDF(%q) returned no error", id)
 		}
 	}
@@ -128,7 +128,7 @@ func TestGetPDFErrors(t *testing.T) {
 			client := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(*http.Request) (*http.Response, error) {
 				return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
 			})}}
-			got, err := GetPDF(client, "42")
+			got, err := GetPDF(t.Context(), client, "42")
 			if got != nil || err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("got %q, %v; want nil and error containing %q", got, err, tc.want)
 			}
@@ -153,7 +153,7 @@ func TestGet(t *testing.T) {
 		}),
 	}}
 
-	got, err := Get(client, "42")
+	got, err := Get(t.Context(), client, "42")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -184,7 +184,7 @@ func TestGetRejectsInvalidID(t *testing.T) {
 	}}
 
 	for _, id := range []string{"", "0", "-1", "INV-003", "17/pdf"} {
-		if _, err := Get(client, id); err == nil {
+		if _, err := Get(t.Context(), client, id); err == nil {
 			t.Errorf("Get(%q) returned no error", id)
 		}
 	}
@@ -200,7 +200,7 @@ func TestGetNotFound(t *testing.T) {
 		}),
 	}}
 
-	_, err := Get(client, "17")
+	_, err := Get(t.Context(), client, "17")
 	if err == nil || !strings.Contains(err.Error(), "api error 404") {
 		t.Fatalf("Get error = %v, want API error 404", err)
 	}
@@ -236,7 +236,7 @@ func TestListPaginates(t *testing.T) {
 		}),
 	}}
 
-	got, err := List(client, ListOptions{View: "overdue"})
+	got, err := List(t.Context(), client, ListOptions{View: "overdue"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -247,11 +247,11 @@ func TestListPaginates(t *testing.T) {
 
 func TestListMonthsView(t *testing.T) {
 	c := testutil.MockSingleGET(t, "/invoices?page=1&per_page=100&view=last_12_months", `{"invoices":[]}`)
-	if _, err := List(c, ListOptions{View: "last_12_months"}); err != nil {
+	if _, err := List(t.Context(), c, ListOptions{View: "last_12_months"}); err != nil {
 		t.Fatal(err)
 	}
 	for _, view := range []string{"last_0_months", "last_-1_months", "invalid"} {
-		if _, err := List(testutil.NoRequests(t), ListOptions{View: view}); err == nil {
+		if _, err := List(t.Context(), testutil.NoRequests(t), ListOptions{View: view}); err == nil {
 			t.Errorf("accepted view %q", view)
 		}
 	}
@@ -274,7 +274,7 @@ func TestCreateResponseErrors(t *testing.T) {
 				req.Body.Close()
 				return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
 			})}}
-			got, err := Create(c, CreateOptions{Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17"})
+			got, err := Create(t.Context(), c, CreateOptions{Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17"})
 			if calls != 1 || got != nil || err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("got %v, %v after %d requests; want one request and error containing %q", got, err, calls, tc.want)
 			}

@@ -44,7 +44,7 @@ func TestGetTransaction(t *testing.T) {
 		}),
 	}}
 
-	got, err := GetTransaction(client, "42")
+	got, err := GetTransaction(t.Context(), client, "42")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestListTransactions(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			got, err := ListTransactions(c, opts)
+			got, err := ListTransactions(t.Context(), c, opts)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -107,22 +107,22 @@ func TestListTransactions(t *testing.T) {
 func TestInvalidTransactionInputs(t *testing.T) {
 	c := testutil.NoRequests(t)
 	for _, opts := range []ListTransactionsOptions{{}, {AccountID: "17", View: "invalid"}} {
-		if _, err := ListTransactions(c, opts); err == nil {
+		if _, err := ListTransactions(t.Context(), c, opts); err == nil {
 			t.Errorf("accepted invalid options: %+v", opts)
 		}
 	}
-	if _, err := GetTransaction(c, "0"); err == nil {
+	if _, err := GetTransaction(t.Context(), c, "0"); err == nil {
 		t.Error("accepted zero transaction ID")
 	}
 }
 
 func TestTransactionReadErrors(t *testing.T) {
 	c := testutil.MockSingleGET(t, "/bank_transactions/17", "{")
-	if _, err := GetTransaction(c, "17"); err == nil {
+	if _, err := GetTransaction(t.Context(), c, "17"); err == nil {
 		t.Error("accepted malformed transaction")
 	}
 	endpoint := "/bank_transaction_explanations?bank_account=" + url.QueryEscape(freeagent.DefaultBaseURL+"/bank_accounts/17") + "&page=1&per_page=100"
-	if got, err := FetchAttachmentMap(testutil.MockSingleGET(t, endpoint, "{"), "17"); err == nil || got != nil {
+	if got, err := FetchAttachmentMap(t.Context(), testutil.MockSingleGET(t, endpoint, "{"), "17"); err == nil || got != nil {
 		t.Errorf("expected failed lookup, got %v, %v", got, err)
 	}
 }

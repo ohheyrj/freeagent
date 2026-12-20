@@ -32,9 +32,11 @@ Use a production token for the default API or set `Config.BaseURL` to match your
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"os"
+	"time"
 
 	"github.com/ohheyrj/freeagent"
 	"github.com/ohheyrj/freeagent/projects"
@@ -47,7 +49,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	active, err := projects.List(client, "active")
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	active, err := projects.List(ctx, client, "active")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -71,12 +75,12 @@ redirect URI and API environment for the exchange. The following helper assumes
 `cfg` contains the client ID, secret and a non-nil token store.
 
 ```go
-func connect(cfg freeagent.Config, code, redirectURI string) (*freeagent.Client, error) {
-	tokens, err := freeagent.ExchangeAuthorizationCode(cfg, code, redirectURI)
+func connect(ctx context.Context, cfg freeagent.Config, code, redirectURI string) (*freeagent.Client, error) {
+	tokens, err := freeagent.ExchangeAuthorizationCode(ctx, cfg, code, redirectURI)
 	if err != nil {
 		return nil, err
 	}
-	if err := cfg.TokenStore.Save(tokens); err != nil {
+	if err := cfg.TokenStore.Save(ctx, tokens); err != nil {
 		return nil, err
 	}
 	cfg.AccessToken = tokens.AccessToken
@@ -90,7 +94,7 @@ func connect(cfg freeagent.Config, code, redirectURI string) (*freeagent.Client,
 `ExchangeAuthorizationCode` returns tokens without saving them. After initial
 login, load them from your application’s storage when building a client.
 To persist subsequent refreshes, implement `TokenStore` with a
-`Save(freeagent.Tokens) error` method. Store both credentials securely, scoped
+`Save(context.Context, freeagent.Tokens) error` method. Store both credentials securely, scoped
 to the account and API environment. Never log tokens or the client secret.
 
 On a `401`, a refresh-enabled client attempts one refresh and retries the
@@ -98,6 +102,18 @@ request once. If FreeAgent omits a new refresh token, the client keeps the old
 one. With no store, updated tokens live only in memory. If `Save` fails, the
 client retains the updated credentials and returns the storage error without
 retrying the original request.
+
+## Cancellation and deadlines
+
+Pass a non-nil `context.Context` first to resource operations, `Paginate`,
+`DoRequest`, `APIRequest` and `ExchangeAuthorizationCode`. In an HTTP handler,
+pass `r.Context()` to stop work when the caller disconnects. A deadline applies
+across all pages, retries and attachment downloads, not just the first request.
+
+Canceling a request stops its wait for a shared token refresh. Rotation and
+`TokenStore.Save` can finish for other callers, using a separate deadline based
+on the HTTP client timeout (30 seconds if unset). A store should honour its
+context. Do not retry a canceled write without checking whether it succeeded.
 
 ## Client settings
 
@@ -132,12 +148,12 @@ pass it directly to avoid the `/users/me` lookup. Otherwise, import `users` and
 `tax` alongside the root package:
 
 ```go
-func myReturns(client *freeagent.Client) ([]tax.SelfAssessmentReturn, error) {
-	id, err := users.CurrentID(client)
+func myReturns(ctx context.Context, client *freeagent.Client) ([]tax.SelfAssessmentReturn, error) {
+	id, err := users.CurrentID(ctx, client)
 	if err != nil {
 		return nil, err
 	}
-	return tax.ListSelfAssessmentReturns(client, id)
+	return tax.ListSelfAssessmentReturns(ctx, client, id)
 }
 ```
 
@@ -175,7 +191,7 @@ fetch subsequent pages. A missing or invalid count returns only the first page.
 - Replace `NewClient()` with `NewClient(cfg)` and `ExchangeAndSaveAuthorizationCode` with `ExchangeAuthorizationCode` plus application-managed storage.
 - Supply credentials through `freeagent.Config` rather than setting fields on `Client`. Read rotated tokens with `client.Tokens()`. To switch accounts, create a new client.
 - Replace the global `BaseURL` with `Config.BaseURL` and `client.ResourceURL`.
-- Replace resource methods such as `client.ListProjects(view)` with package functions such as `projects.List(client, view)`.
+- Replace resource methods such as `client.ListProjects(view)` with package functions such as `projects.List(ctx, client, view)`.
 
 ## Development
 

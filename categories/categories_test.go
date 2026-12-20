@@ -13,7 +13,7 @@ func TestList(t *testing.T) {
 		"cost_of_sales_categories": [{"description":"Materials","allowable_for_tax":true}],
 		"general_categories": [{"description":"Bank Account"}]
 	}`)
-	got, err := List(client, ListOptions{})
+	got, err := List(t.Context(), client, ListOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func TestList(t *testing.T) {
 
 func TestListWithSubAccounts(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/categories?sub_accounts=true", `{"general_categories":[{"nominal_code":"750-1"}]}`)
-	got, err := List(client, ListOptions{IncludeSubAccounts: true})
+	got, err := List(t.Context(), client, ListOptions{IncludeSubAccounts: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func TestListWithSubAccounts(t *testing.T) {
 
 func TestListRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/categories", "{")
-	if _, err := List(client, ListOptions{}); err == nil {
+	if _, err := List(t.Context(), client, ListOptions{}); err == nil {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }
