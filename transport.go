@@ -1,6 +1,7 @@
 package freeagent
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -33,7 +34,7 @@ func (t originTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 				return nil, fmt.Errorf("%s; close rejected request: %w", reason, err)
 			}
 		}
-		return nil, fmt.Errorf(reason)
+		return nil, errors.New(reason)
 	}
 	return t.next.RoundTrip(req)
 }
