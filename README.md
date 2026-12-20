@@ -104,7 +104,7 @@ retrying the original request.
 - **API environment:** `Config.BaseURL` defaults to `https://api.freeagent.com/v2`.
   Use `https://api.sandbox.freeagent.com/v2` for the sandbox. Each client has its own prefix.
 - **HTTP:** `Config.HTTPClient` accepts a custom `*http.Client`. The default timeout is 30 seconds per request.
-- **Concurrency:** refresh updates client credentials in place. Serialize calls that share a client.
+- **Concurrency:** share a client across goroutines. Requests using the same credentials share a single refresh attempt and its result. Use `client.Tokens()` to read a consistent snapshot. Don’t copy a client after first use or modify its fields while it’s in use.
 - **IDs and URLs:** use `project.ID()` to extract an ID without a request. If a field expects a full URL, use `client.ResourceURL("/projects/17")`.
 
 ## Resource packages
@@ -145,7 +145,26 @@ func myReturns(client *freeagent.Client) ([]tax.SelfAssessmentReturn, error) {
 
 Use `client.APIRequest` to decode JSON, or `client.DoRequest` for response
 headers and buffered bytes. Prefer paths relative to the API prefix, such as
-`/company`. Only supply trusted FreeAgent URLs: requests include a bearer token.
+`/company`. Authenticated requests and redirects must use the configured API
+origin (scheme, host and port). Temporary attachment downloads are separate and
+do not carry the SDK’s bearer token.
+
+### Handle HTTP errors
+
+Use `errors.As` to inspect a failed API or OAuth response, even when a resource
+function wraps the error. For example, with `errors` and `net/http` imported:
+
+```go
+func isNotFound(err error) bool {
+	var apiErr *freeagent.APIError
+	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound
+}
+```
+
+The error message omits the URL and response body. Treat `apiErr.URL` and
+`apiErr.Body` as sensitive; inspect them only when needed.
+
+### Pagination
 
 `freeagent.Paginate` requests 100 items per page and uses `X-Total-Count` to
 fetch subsequent pages. A missing or invalid count returns only the first page.
@@ -154,6 +173,7 @@ fetch subsequent pages. A missing or invalid count returns only the first page.
 
 - Import `github.com/ohheyrj/freeagent` instead of the old `/freeagent` subpackage.
 - Replace `NewClient()` with `NewClient(cfg)` and `ExchangeAndSaveAuthorizationCode` with `ExchangeAuthorizationCode` plus application-managed storage.
+- Supply credentials through `freeagent.Config` rather than setting fields on `Client`. Read rotated tokens with `client.Tokens()`. To switch accounts, create a new client.
 - Replace the global `BaseURL` with `Config.BaseURL` and `client.ResourceURL`.
 - Replace resource methods such as `client.ListProjects(view)` with package functions such as `projects.List(client, view)`.
 

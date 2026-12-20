@@ -72,7 +72,7 @@ func TestAPIRequestRefreshAndRetry(t *testing.T) {
 	if err := c.APIRequest("POST", "/items", map[string]string{"name": "sample"}, &out, map[string]string{"X-Example": "value"}); err != nil {
 		t.Fatal(err)
 	}
-	if calls != 3 || out.ID != 42 || c.RefreshToken != "rotated" {
+	if calls != 3 || out.ID != 42 || c.Tokens().RefreshToken != "rotated" {
 		t.Fatal("unexpected retry result")
 	}
 	if len(saved) != 1 || saved[0] != (Tokens{AccessToken: "new", RefreshToken: "rotated"}) {
@@ -98,7 +98,7 @@ func TestAPIRequestTokenStoreFailure(t *testing.T) {
 	if !errors.Is(err, failure) {
 		t.Fatalf("expected wrapped storage error, got %v", err)
 	}
-	if c.AccessToken != "new" || c.RefreshToken != "rotated" {
+	if c.Tokens() != (Tokens{AccessToken: "new", RefreshToken: "rotated"}) {
 		t.Error("client did not retain refreshed tokens")
 	}
 }
@@ -128,10 +128,11 @@ func TestAPIRequestStopsAfterSecondUnauthorized(t *testing.T) {
 		}
 	})}
 	err := c.APIRequest(http.MethodGet, "/items", nil, nil)
-	if c.RefreshToken != "refresh" {
+	if c.Tokens().RefreshToken != "refresh" {
 		t.Fatal("lost original refresh token")
 	}
-	if calls != 3 || err == nil || !strings.Contains(err.Error(), "401") || !strings.Contains(err.Error(), "still unauthorized") {
+	var apiErr *APIError
+	if calls != 3 || !errors.As(err, &apiErr) || apiErr.StatusCode != 401 || apiErr.Body != "still unauthorized" || strings.Contains(err.Error(), apiErr.Body) {
 		t.Fatalf("expected second 401 after three requests, got %v after %d", err, calls)
 	}
 }
@@ -150,7 +151,8 @@ func TestAPIRequestRefreshFailure(t *testing.T) {
 		}
 		return response(400, "invalid_grant"), nil
 	})}
-	if err := c.APIRequest("GET", "/items", nil, nil); err == nil || !strings.Contains(err.Error(), "token refresh failed 400") {
+	var apiErr *APIError
+	if err := c.APIRequest("GET", "/items", nil, nil); !errors.As(err, &apiErr) || apiErr.StatusCode != 400 || apiErr.Body != "invalid_grant" || strings.Contains(err.Error(), apiErr.Body) {
 		t.Fatalf("expected refresh error, got %v", err)
 	}
 }

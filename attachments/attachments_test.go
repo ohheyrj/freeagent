@@ -28,7 +28,7 @@ func TestGetContent(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			calls := 0
-			client := &freeagent.Client{AccessToken: "test-token", HTTPClient: &http.Client{
+			client, err := freeagent.NewClient(freeagent.Config{AccessToken: "test-token", HTTPClient: &http.Client{
 				Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
 					calls++
 					if req.Method != http.MethodGet {
@@ -48,7 +48,10 @@ func TestGetContent(t *testing.T) {
 					}
 					return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
 				}),
-			}}
+			}})
+			if err != nil {
+				t.Fatal(err)
+			}
 			got, err := GetContent(client, "9")
 			if calls != 2 {
 				t.Fatalf("sent %d requests, want 2", calls)

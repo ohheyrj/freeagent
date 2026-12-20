@@ -35,6 +35,16 @@ func TestNewClient(t *testing.T) {
 	}
 }
 
+func TestTokensReturnsSnapshot(t *testing.T) {
+	c := refreshClient(t, nil)
+	snapshot := c.Tokens()
+	snapshot.AccessToken = "changed"
+	snapshot.RefreshToken = "changed"
+	if got := c.Tokens(); got == snapshot || got != (Tokens{AccessToken: "old", RefreshToken: "refresh"}) {
+		t.Fatal("changing a token snapshot affected the client")
+	}
+}
+
 func TestInvalidBaseURL(t *testing.T) {
 	for _, base := range []string{"/v2", "ftp://example.test/v2", "https://", "https://name@example.test/v2", "https://example.test/v2?key=value", "https://example.test/v2#fragment", "%zz"} {
 		if _, err := NewClient(Config{AccessToken: "access", BaseURL: base}); err == nil {
@@ -84,7 +94,7 @@ func TestClientEnvironments(t *testing.T) {
 	if err := client.APIRequest("GET", "/users", nil, nil); err != nil {
 		t.Fatal(err)
 	}
-	if calls != 4 || client.HTTPClient != h || prod.ResourceURL("users") != DefaultBaseURL+"/users" || prod.AccessToken != "production" {
+	if calls != 4 || client.HTTPClient != h || prod.ResourceURL("users") != DefaultBaseURL+"/users" || prod.Tokens().AccessToken != "production" {
 		t.Fatal("unexpected client state")
 	}
 }

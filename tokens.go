@@ -8,6 +8,7 @@ type Tokens struct {
 
 // TokenStore persists refreshed credentials for one account and API environment.
 // Save receives both tokens, even if the server only replaces the access token.
+// It runs before refresh completes and must not issue requests on the same client.
 type TokenStore interface {
 	Save(tokens Tokens) error
 }

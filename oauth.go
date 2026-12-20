@@ -23,21 +23,21 @@ func ExchangeAuthorizationCode(cfg Config, code, redirectURI string) (Tokens, er
 	return c.requestTokens("exchange", url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {redirectURI}})
 }
 
-func (c *Client) refreshAccessToken() error {
-	tokens, err := c.requestTokens("refresh", url.Values{"grant_type": {"refresh_token"}, "refresh_token": {c.RefreshToken}})
+func (c *Client) refreshAccessToken(refreshToken string) (Tokens, error) {
+	tokens, err := c.requestTokens("refresh", url.Values{"grant_type": {"refresh_token"}, "refresh_token": {refreshToken}})
 	if err != nil {
-		return err
+		return Tokens{}, err
 	}
 	if tokens.RefreshToken == "" {
-		tokens.RefreshToken = c.RefreshToken
+		tokens.RefreshToken = refreshToken
 	}
-	c.AccessToken, c.RefreshToken = tokens.AccessToken, tokens.RefreshToken
+
 	if c.tokenStore != nil {
 		if err := c.tokenStore.Save(tokens); err != nil {
-			return fmt.Errorf("save refreshed tokens: %w", err)
+			return tokens, fmt.Errorf("save refreshed tokens: %w", err)
 		}
 	}
-	return nil
+	return tokens, nil
 }
 
 func (c *Client) requestTokens(operation string, form url.Values) (Tokens, error) {
@@ -45,10 +45,10 @@ func (c *Client) requestTokens(operation string, form url.Values) (Tokens, error
 	if err != nil {
 		return Tokens{}, err
 	}
-	req.SetBasicAuth(c.ClientID, c.ClientSecret)
+	req.SetBasicAuth(c.clientID, c.clientSecret)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("User-Agent", userAgent)
-	res, err := c.HTTPClient.Do(req)
+	res, err := c.doAuthenticated(req)
 	if err != nil {
 		return Tokens{}, err
 	}
@@ -58,7 +58,7 @@ func (c *Client) requestTokens(operation string, form url.Values) (Tokens, error
 		return Tokens{}, fmt.Errorf("read token response: %w", err)
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
-		return Tokens{}, fmt.Errorf("token %s failed %d: %s", operation, res.StatusCode, body)
+		return Tokens{}, fmt.Errorf("token %s failed: %w", operation, newAPIError(res, body))
 	}
 	var tokens Tokens
 	if err := json.Unmarshal(body, &tokens); err != nil {

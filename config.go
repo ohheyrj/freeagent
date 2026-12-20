@@ -41,7 +41,14 @@ func (cfg Config) client() (*Client, error) {
 	if httpClient == nil {
 		httpClient = &http.Client{Timeout: 30 * time.Second}
 	}
-	return &Client{HTTPClient: httpClient, baseURL: strings.TrimRight(base, "/"), ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret, AccessToken: cfg.AccessToken, RefreshToken: cfg.RefreshToken, tokenStore: cfg.TokenStore}, nil
+	return &Client{
+		HTTPClient:   httpClient,
+		baseURL:      strings.TrimRight(base, "/"),
+		clientID:     cfg.ClientID,
+		clientSecret: cfg.ClientSecret,
+		tokens:       Tokens{AccessToken: cfg.AccessToken, RefreshToken: cfg.RefreshToken},
+		tokenStore:   cfg.TokenStore,
+	}, nil
 }
 
 // NewClient creates a client with an access token. Supply a refresh token,
