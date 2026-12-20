@@ -120,6 +120,35 @@ func TestAPIRequestTokenCacheWriteFailure(t *testing.T) {
 	}
 }
 
+func TestAPIRequestStopsAfterSecondUnauthorized(t *testing.T) {
+	isolateCache(t)
+	calls := 0
+	c := &Client{HTTPClient: &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		calls++
+		switch calls {
+		case 1:
+			return response(http.StatusUnauthorized, "expired"), nil
+		case 2:
+			if r.URL.String() != BaseURL+"/token_endpoint" {
+				t.Fatalf("expected token refresh, got %s", r.URL)
+			}
+			return response(http.StatusOK, `{"access_token":"new"}`), nil
+		case 3:
+			if r.URL.String() != BaseURL+"/items" || r.Header.Get("Authorization") != "Bearer new" {
+				t.Fatal("expected retry with refreshed token")
+			}
+			return response(http.StatusUnauthorized, "still unauthorized"), nil
+		default:
+			t.Fatalf("unexpected request after second 401: %s", r.URL)
+			return nil, nil
+		}
+	})}}
+	err := c.APIRequest(http.MethodGet, "/items", nil, nil)
+	if calls != 3 || err == nil || !strings.Contains(err.Error(), "401") || !strings.Contains(err.Error(), "still unauthorized") {
+		t.Fatalf("expected second 401 after three requests, got %v after %d", err, calls)
+	}
+}
+
 func TestAPIRequestRefreshFailure(t *testing.T) {
 	isolateCache(t)
 	calls := 0

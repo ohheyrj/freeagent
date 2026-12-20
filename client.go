@@ -139,17 +139,17 @@ func (c *Client) refreshAccessToken() error {
 // DoRequest sends an authenticated request and returns the response metadata and buffered
 // body on success. Use an API path beginning with a slash or a trusted absolute FreeAgent
 // URL. A non-nil body is encoded as JSON. The response body has already been read and
-// closed. If saving refreshed tokens fails, the client keeps them in memory
+// closed. On a 401 response, the client refreshes its tokens and retries once.
+// If saving refreshed tokens fails, the client keeps them in memory
 // and returns the cache error without retrying the request.
 func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[string]string) (*http.Response, []byte, error) {
-	var reqBody io.Reader
-
+	var payload []byte
 	if body != nil {
-		b, err := json.Marshal(body)
+		var err error
+		payload, err = json.Marshal(body)
 		if err != nil {
 			return nil, nil, err
 		}
-		reqBody = bytes.NewReader(b)
 	}
 
 	url := path
@@ -157,36 +157,41 @@ func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[st
 		url = BaseURL + path
 	}
 
-	req, err := http.NewRequest(method, url, reqBody)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	// Set Headers
-	req.Header.Set("Authorization", "Bearer "+c.AccessToken)
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", userAgent)
-	for _, headers := range extraHeaders {
-		for k, v := range headers {
-			req.Header.Set(k, v)
+	send := func() (*http.Response, error) {
+		var reqBody io.Reader
+		if payload != nil {
+			reqBody = bytes.NewReader(payload)
 		}
+		req, err := http.NewRequest(method, url, reqBody)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+c.AccessToken)
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("User-Agent", userAgent)
+		for _, headers := range extraHeaders {
+			for k, v := range headers {
+				req.Header.Set(k, v)
+			}
+		}
+		return c.HTTPClient.Do(req)
 	}
 
-	// Do the http request
-	res, err := c.HTTPClient.Do(req)
+	res, err := send()
 	if err != nil {
 		return nil, nil, err
 	}
-	defer res.Body.Close()
-
-	// Handle Auth code expiration
 	if res.StatusCode == http.StatusUnauthorized {
+		res.Body.Close()
 		if err := c.refreshAccessToken(); err != nil {
 			return nil, nil, err
 		}
-
-		return c.DoRequest(method, path, body, extraHeaders...)
+		res, err = send()
+		if err != nil {
+			return nil, nil, err
+		}
 	}
+	defer res.Body.Close()
 
 	resBody, err := io.ReadAll(res.Body)
 	if err != nil {
