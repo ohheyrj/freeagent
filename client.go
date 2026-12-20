@@ -40,10 +40,6 @@ type Client struct {
 // uses access and refresh tokens from the local CLI cache when available, falling back to
 // FREEAGENT_ACCESS_TOKEN and FREEAGENT_REFRESH_TOKEN for missing tokens.
 func NewClient() (*Client, error) {
-	if BaseURL != productionURL {
-		fmt.Fprintf(os.Stderr, "Using FreeAgent API: %s\n", BaseURL)
-	}
-
 	c := &Client{
 		HTTPClient:   http.DefaultClient,
 		AccessToken:  os.Getenv("FREEAGENT_ACCESS_TOKEN"),
@@ -134,7 +130,7 @@ func (c *Client) refreshAccessToken() error {
 		AccessToken:  c.AccessToken,
 		RefreshToken: c.RefreshToken,
 	}); err != nil {
-		fmt.Fprintln(os.Stderr, "warning: could not write token cache:", err)
+		return fmt.Errorf("save token cache: %w", err)
 	}
 
 	return nil
@@ -143,7 +139,8 @@ func (c *Client) refreshAccessToken() error {
 // DoRequest sends an authenticated request and returns the response metadata and buffered
 // body on success. Use an API path beginning with a slash or a trusted absolute FreeAgent
 // URL. A non-nil body is encoded as JSON. The response body has already been read and
-// closed.
+// closed. If saving refreshed tokens fails, the client keeps them in memory
+// and returns the cache error without retrying the request.
 func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[string]string) (*http.Response, []byte, error) {
 	var reqBody io.Reader
 
@@ -184,8 +181,6 @@ func (c *Client) DoRequest(method, path string, body any, extraHeaders ...map[st
 
 	// Handle Auth code expiration
 	if res.StatusCode == http.StatusUnauthorized {
-		fmt.Fprintln(os.Stderr, "Access token expired, refreshing...")
-
 		if err := c.refreshAccessToken(); err != nil {
 			return nil, nil, err
 		}

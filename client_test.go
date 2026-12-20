@@ -1,8 +1,10 @@
 package freeagent
 
 import (
+	"errors"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 )
@@ -84,6 +86,37 @@ func TestAPIRequestRefreshAndRetry(t *testing.T) {
 	cached, err := loadTokenCache()
 	if err != nil || cached != (tokenCache{AccessToken: "new", RefreshToken: "rotated"}) {
 		t.Fatalf("refreshed tokens not cached: %v", err)
+	}
+}
+
+func TestAPIRequestTokenCacheWriteFailure(t *testing.T) {
+	isolateCache(t)
+	path, err := tokenCachePath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A directory at the file path blocks writes even when running as root.
+	if err := os.MkdirAll(path, 0700); err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	c := &Client{HTTPClient: &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if calls == 1 {
+			return response(401, ""), nil
+		}
+		if calls != 2 || r.URL.String() != BaseURL+"/token_endpoint" {
+			t.Fatal("unexpected retry after cache failure")
+		}
+		return response(200, `{"access_token":"new","refresh_token":"rotated"}`), nil
+	})}}
+	err = c.APIRequest("GET", "/items", nil, nil)
+	var pathErr *os.PathError
+	if !errors.As(err, &pathErr) || pathErr.Path != path || !strings.Contains(err.Error(), "save token cache") {
+		t.Fatalf("expected wrapped cache write error, got %v", err)
+	}
+	if c.AccessToken != "new" || c.RefreshToken != "rotated" {
+		t.Error("client did not retain refreshed tokens")
 	}
 }
 
