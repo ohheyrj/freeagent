@@ -15,7 +15,7 @@ import (
 
 func TestGetTransaction(t *testing.T) {
 	const fixture = `{
-	  	"bank_transaction": {
+	  "bank_transaction": {
 	    "url": "https://api.freeagent.com/v2/bank_transactions/42",
 	    "dated_on": "2026-12-10",
 	    "amount": "-10.80",

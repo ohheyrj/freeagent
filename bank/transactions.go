@@ -75,5 +75,4 @@ func GetTransaction(ctx context.Context, c *freeagent.Client, id string) (Transa
 		return Transaction{}, err
 	}
 	return result.BankTransaction, nil
-
 }

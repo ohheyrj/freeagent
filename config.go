@@ -34,7 +34,8 @@ func (cfg Config) client() (*Client, error) {
 		base = DefaultBaseURL
 	}
 	u, err := url.Parse(base)
-	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || strings.Contains(base, "#") {
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") ||
+		u.Hostname() == "" || u.User != nil || strings.ContainsAny(base, "?#") {
 		return nil, fmt.Errorf("invalid BaseURL: expected an absolute HTTP(S) URL without credentials, query or fragment")
 	}
 	httpClient := cfg.HTTPClient
