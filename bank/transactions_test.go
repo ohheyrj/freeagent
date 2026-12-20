@@ -34,7 +34,7 @@ func TestGetTransaction(t *testing.T) {
 	client := &freeagent.Client{HTTPClient: &http.Client{
 		Transport: transactionTransport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			if want := freeagent.BaseURL + "/bank_transactions/42"; req.Method != http.MethodGet || req.URL.String() != want {
+			if want := freeagent.DefaultBaseURL + "/bank_transactions/42"; req.Method != http.MethodGet || req.URL.String() != want {
 				t.Errorf("request = %s %s, want GET %s", req.Method, req.URL, want)
 			}
 			if got := req.Header.Get("X-Api-Version"); got != "2026-09-01" {

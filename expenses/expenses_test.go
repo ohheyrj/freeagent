@@ -37,7 +37,7 @@ func TestList(t *testing.T) {
 		{"filtered", ListOptions{
 			View: "recent", ProjectID: "7", FromDate: "2026-01-01", ToDate: "2026-01-31", UpdatedSince: "2026-01-02T12:30:00+01:00",
 		}, url.Values{
-			"view": {"recent"}, "project": {freeagent.BaseURL + "/projects/7"},
+			"view": {"recent"}, "project": {freeagent.DefaultBaseURL + "/projects/7"},
 			"from_date": {"2026-01-01"}, "to_date": {"2026-01-31"}, "updated_since": {"2026-01-02T12:30:00+01:00"},
 		}},
 	} {
@@ -47,7 +47,7 @@ func TestList(t *testing.T) {
 				calls++
 				tc.filters.Set("page", strconv.Itoa(calls))
 				tc.filters.Set("per_page", "100")
-				want := freeagent.BaseURL + "/expenses?" + tc.filters.Encode()
+				want := freeagent.DefaultBaseURL + "/expenses?" + tc.filters.Encode()
 				if req.Method != http.MethodGet || req.URL.String() != want {
 					t.Fatalf("got %s %s, want GET %s", req.Method, req.URL, want)
 				}
@@ -81,7 +81,7 @@ func TestListRejectsInvalidView(t *testing.T) {
 
 func TestGet(t *testing.T) {
 	client := expenseTestClient(func(req *http.Request) *http.Response {
-		if req.Method != http.MethodGet || req.URL.String() != freeagent.BaseURL+"/expenses/42" {
+		if req.Method != http.MethodGet || req.URL.String() != freeagent.DefaultBaseURL+"/expenses/42" {
 			t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
 		}
 		return expenseResponse(http.StatusOK, `{"expense":{
@@ -93,10 +93,10 @@ func TestGet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.ExpenseURL != freeagent.BaseURL+"/expenses/42" || got.Description != "Train ticket" || got.GrossValue != "-25.00" {
+	if got.ExpenseURL != freeagent.DefaultBaseURL+"/expenses/42" || got.Description != "Train ticket" || got.GrossValue != "-25.00" {
 		t.Errorf("unexpected expense: %+v", got)
 	}
-	want := Attachment{URL: freeagent.BaseURL + "/attachments/9", FileName: "receipt.png", FileSize: 124}
+	want := Attachment{URL: freeagent.DefaultBaseURL + "/attachments/9", FileName: "receipt.png", FileSize: 124}
 	if got.Attachment == nil || *got.Attachment != want {
 		t.Errorf("attachment = %+v, want %+v", got.Attachment, want)
 	}
@@ -131,15 +131,15 @@ func TestCreate(t *testing.T) {
 	}{
 		{"no receipt", nil, ""},
 		{"upload", &ExpenseAttachment{Data: []byte{0, 255}, FileName: "receipt.png", ContentType: "image/png"}, ""},
-		{"existing file", nil, freeagent.BaseURL + "/attachments/9"},
+		{"existing file", nil, freeagent.DefaultBaseURL + "/attachments/9"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			opts := CreateOptions{
-				ExpenseFields: ExpenseFields{UserURL: freeagent.BaseURL + "/users/1", Category: freeagent.BaseURL + "/categories/285", DatedOn: "2026-12-01", Description: "Train ticket", GrossValue: "-25.00"},
+				ExpenseFields: ExpenseFields{UserURL: freeagent.DefaultBaseURL + "/users/1", Category: freeagent.DefaultBaseURL + "/categories/285", DatedOn: "2026-12-01", Description: "Train ticket", GrossValue: "-25.00"},
 				Attachment:    tc.attachment, FileURL: tc.fileURL,
 			}
 			client := expenseTestClient(func(req *http.Request) *http.Response {
-				if req.Method != http.MethodPost || req.URL.String() != freeagent.BaseURL+"/expenses" || req.Body == nil {
+				if req.Method != http.MethodPost || req.URL.String() != freeagent.DefaultBaseURL+"/expenses" || req.Body == nil {
 					t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
 				}
 				var got map[string]any
@@ -160,14 +160,14 @@ func TestCreate(t *testing.T) {
 					t.Errorf("payload = %#v, want %#v", got, want)
 				}
 				res := expenseResponse(http.StatusCreated, `{"expense":{"description":"Train ticket"}}`)
-				res.Header.Set("Location", freeagent.BaseURL+"/expenses/42")
+				res.Header.Set("Location", freeagent.DefaultBaseURL+"/expenses/42")
 				return res
 			})
 			got, err := Create(client, opts)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got.ExpenseURL != freeagent.BaseURL+"/expenses/42" || got.Description != opts.Description {
+			if got.ExpenseURL != freeagent.DefaultBaseURL+"/expenses/42" || got.Description != opts.Description {
 				t.Errorf("unexpected created expense: %+v", got)
 			}
 		})
@@ -196,7 +196,7 @@ func TestCreateRejectsInvalidAttachment(t *testing.T) {
 		change func(*CreateOptions)
 		want   string
 	}{
-		{"both sources", func(o *CreateOptions) { o.FileURL = freeagent.BaseURL + "/attachments/1" }, "cannot both"},
+		{"both sources", func(o *CreateOptions) { o.FileURL = freeagent.DefaultBaseURL + "/attachments/1" }, "cannot both"},
 		{"empty data", func(o *CreateOptions) { o.Attachment.Data = nil }, "data is required"},
 		{"too large", func(o *CreateOptions) { o.Attachment.Data = make([]byte, 5_000_001) }, "5 MB"},
 		{"missing filename", func(o *CreateOptions) { o.Attachment.FileName = "" }, "filename"},
@@ -214,7 +214,7 @@ func TestCreateRejectsInvalidAttachment(t *testing.T) {
 }
 
 func TestValidateExpenseAttachment(t *testing.T) {
-	for _, url := range []string{"", freeagent.BaseURL + "/attachments/1"} {
+	for _, url := range []string{"", freeagent.DefaultBaseURL + "/attachments/1"} {
 		if err := validateExpenseAttachment(nil, url); err != nil {
 			t.Errorf("file %q: %v", url, err)
 		}

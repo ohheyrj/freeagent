@@ -63,17 +63,17 @@ go install
 From your Go module, install the latest tagged SDK release with:
 
 ```sh
-go get github.com/ohheyrj/freeagent/freeagent@latest
+go get github.com/ohheyrj/freeagent@latest
 ```
 
 The SDK methods below describe the current source tree. A tagged release may
 not include methods added since that release. See the
-[published Go package docs](https://pkg.go.dev/github.com/ohheyrj/freeagent/freeagent)
+[published Go package docs](https://pkg.go.dev/github.com/ohheyrj/freeagent)
 for the API available in your version.
 
-Complete the [one-time setup](#one-time-setup) and run your program with the
-same client ID, client secret, and API environment. The SDK shares the CLI’s
-token cache. To list users:
+The SDK does not read environment variables or the CLI cache. Pass a
+`freeagent.Config` to `NewClient` instead of calling `NewClient()` without arguments.
+This example reads an access token in the application and lists users:
 
 ```go
 package main
@@ -81,24 +81,44 @@ package main
 import (
 	"fmt"
 	"log"
+	"os"
 
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/users"
 )
 
 func main() {
-	client, err := freeagent.NewClient()
+	client, err := freeagent.NewClient(freeagent.Config{
+		AccessToken: os.Getenv("FREEAGENT_ACCESS_TOKEN"),
+	})
 	if err != nil {
 		log.Fatal(err)
 	}
-	users, err := client.ListUsers()
+	people, err := users.List(client)
 	if err != nil {
 		log.Fatal(err)
 	}
-	for _, user := range users {
+	for _, user := range people {
 		fmt.Println(user.FirstName, user.LastName)
 	}
 }
 ```
+
+For OAuth, set `ClientID` and `ClientSecret` on the config and call
+`tokens, err := freeagent.ExchangeAuthorizationCode(cfg, code, redirectURI)`.
+This replaces `ExchangeAndSaveAuthorizationCode`. Save the returned tokens in
+your application, then set `cfg.AccessToken` and `cfg.RefreshToken` before
+calling `freeagent.NewClient(cfg)`.
+
+With refresh credentials the client retries once after a 401. Set `cfg.TokenStore`
+to an implementation of `Save(freeagent.Tokens) error` to persist rotated tokens.
+Otherwise updates stay in memory. A save failure returns an error without retrying;
+the updated tokens remain on the client. Serialize requests sharing a client.
+
+Set `cfg.BaseURL` to `https://api.sandbox.freeagent.com/v2` for sandbox use.
+Build links with `client.ResourceURL("/users/123")` instead of the old global
+`freeagent.BaseURL`. An optional `cfg.HTTPClient` controls transport and timeout;
+the default timeout is 30 seconds.
 
 Use `ListProjects(view)` to filter by project status, `ListTasks(projectID)`
 to list tasks for a project, and `timeslips.List(client, opts)` to filter time entries
@@ -520,7 +540,7 @@ freeagent completion zsh > ~/.zsh/completions/_freeagent
 freeagent completion bash > /etc/bash_completion.d/freeagent
 ```
 
-## Environment variables
+## CLI environment variables
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
@@ -533,7 +553,7 @@ freeagent completion bash > /etc/bash_completion.d/freeagent
 `FREEAGENT_ACCESS_TOKEN` and `FREEAGENT_REFRESH_TOKEN` are only used as a seed
 on first run — after `auth login`, the cache supersedes them.
 
-## Notes
+## CLI notes
 
 - **Pagination** is automatic. List commands fetch every page transparently using
   `X-Total-Count` from the API; you don't need to ask.

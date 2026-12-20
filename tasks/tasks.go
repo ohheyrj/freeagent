@@ -16,7 +16,7 @@ func List(c *freeagent.Client, projectID string) ([]Task, error) {
 			return nil, err
 		}
 		query := url.Values{}
-		query.Set("project", freeagent.BaseURL+"/projects/"+projectID)
+		query.Set("project", c.ResourceURL("/projects/"+projectID))
 		endpoint += "?" + query.Encode()
 	}
 	return freeagent.Paginate[Task](c, endpoint, "tasks")

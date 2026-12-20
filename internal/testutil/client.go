@@ -28,7 +28,7 @@ func MockSingleGET(t *testing.T, endpoint, response string) *freeagent.Client {
 	return &freeagent.Client{HTTPClient: &http.Client{
 		Transport: Transport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			if req.Method != http.MethodGet || req.URL.String() != freeagent.BaseURL+endpoint || req.Body != nil {
+			if req.Method != http.MethodGet || req.URL.String() != freeagent.DefaultBaseURL+endpoint || req.Body != nil {
 				t.Fatalf("request = %s %s, body present = %t; want GET %s with no body", req.Method, req.URL, req.Body != nil, endpoint)
 			}
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(response))}, nil

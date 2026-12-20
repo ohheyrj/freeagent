@@ -38,7 +38,7 @@ func ListTransactions(c *freeagent.Client, opts ListTransactionsOptions) ([]Tran
 	}
 
 	q := url.Values{}
-	q.Set("bank_account", freeagent.BaseURL+"/bank_accounts/"+opts.AccountID)
+	q.Set("bank_account", c.ResourceURL("/bank_accounts/"+opts.AccountID))
 
 	switch opts.View {
 	case "":

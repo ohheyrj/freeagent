@@ -35,7 +35,7 @@ func TestGetContent(t *testing.T) {
 						t.Fatalf("method = %s, want GET", req.Method)
 					}
 					if calls == 1 {
-						if req.URL.String() != freeagent.BaseURL+"/attachments/9" || req.Header.Get("Authorization") != "Bearer test-token" {
+						if req.URL.String() != freeagent.DefaultBaseURL+"/attachments/9" || req.Header.Get("Authorization") != "Bearer test-token" {
 							t.Fatalf("expected authenticated metadata request, got %s", req.URL)
 						}
 						return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(metadata))}, nil
@@ -127,7 +127,7 @@ func TestGetContentDownloadErrors(t *testing.T) {
 		t.Run(stage, func(t *testing.T) {
 			failure := errors.New("download interrupted")
 			client := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
-				if req.URL.String() == freeagent.BaseURL+"/attachments/9" {
+				if req.URL.String() == freeagent.DefaultBaseURL+"/attachments/9" {
 					return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"attachment":{"content_src":"https://example.com/file"}}`))}, nil
 				}
 				if req.URL.String() != "https://example.com/file" {

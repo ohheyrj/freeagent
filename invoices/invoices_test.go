@@ -15,7 +15,7 @@ import (
 func TestCreateCustomItems(t *testing.T) {
 	disabled := false
 	opts := CreateOptions{
-		Contact: freeagent.BaseURL + "/contacts/7", DatedOn: "2026-12-17",
+		Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17",
 		PaymentMethods: &InvoicePaymentMethods{Stripe: &disabled},
 		InvoiceItems: []InvoiceItem{
 			{Description: "Consulting", ItemType: "Services", Quantity: "1", Price: "20.00", SalesTaxRate: "0"},
@@ -23,7 +23,7 @@ func TestCreateCustomItems(t *testing.T) {
 		},
 	}
 	client := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
-		if req.Method != http.MethodPost || req.URL.String() != freeagent.BaseURL+"/invoices" {
+		if req.Method != http.MethodPost || req.URL.String() != freeagent.DefaultBaseURL+"/invoices" {
 			t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
 		}
 		var got map[string]any
@@ -43,12 +43,12 @@ func TestCreateCustomItems(t *testing.T) {
 			t.Errorf("payload = %#v, want %#v", got, want)
 		}
 		return &http.Response{StatusCode: http.StatusCreated,
-			Header: http.Header{"Location": {freeagent.BaseURL + "/invoices/42"}},
+			Header: http.Header{"Location": {freeagent.DefaultBaseURL + "/invoices/42"}},
 			Body:   io.NopCloser(strings.NewReader(`{"invoice":{"status":"Draft","reference":"042"}}`)),
 		}, nil
 	})}}
 	got, err := Create(client, opts)
-	if err != nil || got["url"] != freeagent.BaseURL+"/invoices/42" || got["status"] != "Draft" || got["reference"] != "042" {
+	if err != nil || got["url"] != freeagent.DefaultBaseURL+"/invoices/42" || got["status"] != "Draft" || got["reference"] != "042" {
 		t.Fatalf("Create = %v, %v", got, err)
 	}
 }
@@ -70,7 +70,7 @@ func TestCreateRejectsInvalidInput(t *testing.T) {
 		{"price", func(o *CreateOptions) { o.InvoiceItems[0].Price = "" }},
 		{"stock_item", func(o *CreateOptions) { o.InvoiceItems[0].ItemType = "Stock" }},
 	} {
-		opts := CreateOptions{Contact: freeagent.BaseURL + "/contacts/7", DatedOn: "2026-12-17",
+		opts := CreateOptions{Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17",
 			InvoiceItems: []InvoiceItem{{Description: "Setup", ItemType: "Services", Price: "10"}}}
 		tc.change(&opts)
 		if _, err := Create(client, opts); err == nil || !strings.Contains(err.Error(), tc.field) {
@@ -83,7 +83,7 @@ func TestGetPDF(t *testing.T) {
 	calls := 0
 	client := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
 		calls++
-		if req.Method != http.MethodGet || req.URL.String() != freeagent.BaseURL+"/invoices/42/pdf" {
+		if req.Method != http.MethodGet || req.URL.String() != freeagent.DefaultBaseURL+"/invoices/42/pdf" {
 			t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
 		}
 		return &http.Response{
@@ -105,7 +105,7 @@ func TestGetPDFRejectsInvalidID(t *testing.T) {
 		t.Fatalf("invalid ID triggered a request to %s", req.URL)
 		return nil, nil
 	})}}
-	for _, id := range []string{"", "0", "-1", "INV-003", "42/pdf", freeagent.BaseURL + "/invoices/42"} {
+	for _, id := range []string{"", "0", "-1", "INV-003", "42/pdf", freeagent.DefaultBaseURL + "/invoices/42"} {
 		if _, err := GetPDF(client, id); err == nil {
 			t.Errorf("GetPDF(%q) returned no error", id)
 		}
@@ -141,7 +141,7 @@ func TestGet(t *testing.T) {
 	client := &freeagent.Client{HTTPClient: &http.Client{
 		Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			if want := freeagent.BaseURL + "/invoices/42"; req.Method != http.MethodGet || req.URL.String() != want {
+			if want := freeagent.DefaultBaseURL + "/invoices/42"; req.Method != http.MethodGet || req.URL.String() != want {
 				t.Errorf("request = %s %s, want GET %s", req.Method, req.URL, want)
 			}
 			return &http.Response{

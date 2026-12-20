@@ -30,7 +30,7 @@ func TestPaginate(t *testing.T) {
 					t.Fatal("unexpected extra page request")
 				}
 				page := strconv.Itoa(calls)
-				if r.Method != "GET" || r.URL.String() != BaseURL+"/items?page="+page+"&per_page=100&view=active" || r.Header.Get("X-Api-Version") != "test" {
+				if r.Method != "GET" || r.URL.String() != DefaultBaseURL+"/items?page="+page+"&per_page=100&view=active" || r.Header.Get("X-Api-Version") != "test" {
 					t.Fatalf("unexpected page request: %s %s", r.Method, r.URL)
 				}
 				res := response(200, `{"items":[`+page+`]}`)

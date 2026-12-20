@@ -58,7 +58,7 @@ func TestGetTrialBalanceSummaryPaginates(t *testing.T) {
 	client := &freeagent.Client{HTTPClient: &http.Client{
 		Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
 			calls++
-			want := fmt.Sprintf("%s/accounting/trial_balance/summary?from_date=2025-04-01&page=%d&per_page=100&to_date=2025-09-30", freeagent.BaseURL, calls)
+			want := fmt.Sprintf("%s/accounting/trial_balance/summary?from_date=2025-04-01&page=%d&per_page=100&to_date=2025-09-30", freeagent.DefaultBaseURL, calls)
 			if calls > len(pages) || req.Method != http.MethodGet || req.URL.String() != want {
 				t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
 			}

@@ -23,13 +23,13 @@ func List(c *freeagent.Client, opts ListOptions) ([]Timeslip, error) {
 	}
 
 	if opts.UserID != "" {
-		query.Set("user", freeagent.BaseURL+"/users/"+opts.UserID)
+		query.Set("user", c.ResourceURL("/users/"+opts.UserID))
 	}
 	if opts.ProjectID != "" {
-		query.Set("project", freeagent.BaseURL+"/projects/"+opts.ProjectID)
+		query.Set("project", c.ResourceURL("/projects/"+opts.ProjectID))
 	}
 	if opts.TaskID != "" {
-		query.Set("task", freeagent.BaseURL+"/tasks/"+opts.TaskID)
+		query.Set("task", c.ResourceURL("/tasks/"+opts.TaskID))
 	}
 	if opts.FromDate != "" {
 		query.Set("from_date", opts.FromDate)
@@ -48,9 +48,9 @@ func List(c *freeagent.Client, opts ListOptions) ([]Timeslip, error) {
 // Create creates a time entry and returns the saved timeslip.
 func Create(c *freeagent.Client, opts CreateOptions) (Timeslip, error) {
 	fields := map[string]string{
-		"user":     freeagent.BaseURL + "/users/" + opts.UserID,
-		"project":  freeagent.BaseURL + "/projects/" + opts.ProjectID,
-		"task":     freeagent.BaseURL + "/tasks/" + opts.TaskID,
+		"user":     c.ResourceURL("/users/" + opts.UserID),
+		"project":  c.ResourceURL("/projects/" + opts.ProjectID),
+		"task":     c.ResourceURL("/tasks/" + opts.TaskID),
 		"dated_on": opts.DatedOn,
 		"hours":    opts.Hours,
 	}
@@ -69,13 +69,13 @@ func Update(c *freeagent.Client, id string, opts UpdateOptions) (Timeslip, error
 
 	fields := map[string]string{}
 	if opts.UserID != nil {
-		fields["user"] = freeagent.BaseURL + "/users/" + *opts.UserID
+		fields["user"] = c.ResourceURL("/users/" + *opts.UserID)
 	}
 	if opts.ProjectID != nil {
-		fields["project"] = freeagent.BaseURL + "/projects/" + *opts.ProjectID
+		fields["project"] = c.ResourceURL("/projects/" + *opts.ProjectID)
 	}
 	if opts.TaskID != nil {
-		fields["task"] = freeagent.BaseURL + "/tasks/" + *opts.TaskID
+		fields["task"] = c.ResourceURL("/tasks/" + *opts.TaskID)
 	}
 	if opts.DatedOn != nil {
 		fields["dated_on"] = *opts.DatedOn

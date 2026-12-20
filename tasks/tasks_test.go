@@ -1,8 +1,11 @@
 package tasks
 
 import (
+	"io"
 	"maps"
+	"net/http"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/ohheyrj/freeagent"
@@ -10,7 +13,7 @@ import (
 )
 
 func TestListByProject(t *testing.T) {
-	endpoint := "/tasks?page=1&per_page=100&project=" + url.QueryEscape(freeagent.BaseURL+"/projects/17")
+	endpoint := "/tasks?page=1&per_page=100&project=" + url.QueryEscape(freeagent.DefaultBaseURL+"/projects/17")
 	client := testutil.MockSingleGET(t, endpoint, `{"tasks":[{"url":"/tasks/9","name":"Planning","status":"Active","project":"/projects/17"}]}`)
 	got, err := List(client, "17")
 	if err != nil {
@@ -19,6 +22,23 @@ func TestListByProject(t *testing.T) {
 	want := Task{URL: "/tasks/9", Name: "Planning", Status: "Active", ProjectURL: "/projects/17"}
 	if len(got) != 1 || got[0] != want {
 		t.Errorf("tasks = %+v, want [%+v]", got, want)
+	}
+}
+
+func TestListUsesConfiguredProjectURL(t *testing.T) {
+	const base = "https://sandbox.example.test/v2"
+	h := &http.Client{Transport: testutil.Transport(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Query().Get("project") != base+"/projects/17" {
+			t.Errorf("unexpected project filter: %s", r.URL)
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"tasks":[]}`))}, nil
+	})}
+	client, err := freeagent.NewClient(freeagent.Config{AccessToken: "access", BaseURL: base, HTTPClient: h})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := List(client, "17"); err != nil {
+		t.Fatal(err)
 	}
 }
 

@@ -24,8 +24,8 @@ func TestTimeslipWrites(t *testing.T) {
 		{
 			name: "create", method: http.MethodPost, path: "/timeslips",
 			fields: map[string]string{
-				"user": freeagent.BaseURL + "/users/1", "project": freeagent.BaseURL + "/projects/2",
-				"task": freeagent.BaseURL + "/tasks/3", "dated_on": "2026-12-01", "hours": hours,
+				"user": freeagent.DefaultBaseURL + "/users/1", "project": freeagent.DefaultBaseURL + "/projects/2",
+				"task": freeagent.DefaultBaseURL + "/tasks/3", "dated_on": "2026-12-01", "hours": hours,
 			},
 			write: func(c *freeagent.Client) (Timeslip, error) {
 				return Create(c, CreateOptions{
@@ -35,7 +35,7 @@ func TestTimeslipWrites(t *testing.T) {
 		},
 		{
 			name: "update references and date", method: http.MethodPut, path: "/timeslips/4",
-			fields: map[string]string{"user": freeagent.BaseURL + "/users/1", "project": freeagent.BaseURL + "/projects/2", "task": freeagent.BaseURL + "/tasks/3", "dated_on": date},
+			fields: map[string]string{"user": freeagent.DefaultBaseURL + "/users/1", "project": freeagent.DefaultBaseURL + "/projects/2", "task": freeagent.DefaultBaseURL + "/tasks/3", "dated_on": date},
 			write: func(c *freeagent.Client) (Timeslip, error) {
 				return Update(c, "4", UpdateOptions{UserID: &user, ProjectID: &project, TaskID: &task, DatedOn: &date})
 			},
@@ -64,8 +64,8 @@ func TestTimeslipWrites(t *testing.T) {
 			calls := 0
 			c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
 				calls++
-				if req.Method != tt.method || req.URL.String() != freeagent.BaseURL+tt.path {
-					t.Errorf("request = %s %s, want %s %s", req.Method, req.URL, tt.method, freeagent.BaseURL+tt.path)
+				if req.Method != tt.method || req.URL.String() != freeagent.DefaultBaseURL+tt.path {
+					t.Errorf("request = %s %s, want %s %s", req.Method, req.URL, tt.method, freeagent.DefaultBaseURL+tt.path)
 				}
 				if tt.fields == nil {
 					if req.Body != nil {
@@ -109,7 +109,7 @@ func TestTimeslipWrites(t *testing.T) {
 }
 
 func TestList(t *testing.T) {
-	q := url.Values{"view": {"unbilled"}, "user": {freeagent.BaseURL + "/users/1"}, "project": {freeagent.BaseURL + "/projects/2"}, "task": {freeagent.BaseURL + "/tasks/3"}, "from_date": {"2026-12-01"}, "to_date": {"2026-12-31"}, "page": {"1"}, "per_page": {"100"}}
+	q := url.Values{"view": {"unbilled"}, "user": {freeagent.DefaultBaseURL + "/users/1"}, "project": {freeagent.DefaultBaseURL + "/projects/2"}, "task": {freeagent.DefaultBaseURL + "/tasks/3"}, "from_date": {"2026-12-01"}, "to_date": {"2026-12-31"}, "page": {"1"}, "per_page": {"100"}}
 	client := testutil.MockSingleGET(t, "/timeslips?"+q.Encode(), `{"timeslips":[{"hours":"1.5"}]}`)
 	got, err := List(client, ListOptions{View: "unbilled", UserID: "1", ProjectID: "2", TaskID: "3", FromDate: "2026-12-01", ToDate: "2026-12-31"})
 	if err != nil || len(got) != 1 || got[0].Hours != "1.5" {

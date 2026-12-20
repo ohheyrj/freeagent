@@ -38,7 +38,7 @@ func TestGet(t *testing.T) {
 
 func TestGetRejectsInvalidID(t *testing.T) {
 	client := testutil.NoRequests(t)
-	for _, id := range []string{"", "0", "-1", freeagent.BaseURL + "/contacts/23"} {
+	for _, id := range []string{"", "0", "-1", freeagent.DefaultBaseURL + "/contacts/23"} {
 		if _, err := Get(client, id); err == nil {
 			t.Errorf("Get(%q) returned no error", id)
 		}
@@ -65,7 +65,7 @@ func TestListPaginates(t *testing.T) {
 
 			query := req.URL.Query()
 			endpoint, _, _ := strings.Cut(req.URL.String(), "?")
-			if req.Method != http.MethodGet || endpoint != freeagent.BaseURL+"/contacts" ||
+			if req.Method != http.MethodGet || endpoint != freeagent.DefaultBaseURL+"/contacts" ||
 				query.Get("view") != "all" || query.Get("page") != page.number {
 				t.Errorf("request = %s %s, want GET /contacts with view=all and page=%s",
 					req.Method, req.URL, page.number)

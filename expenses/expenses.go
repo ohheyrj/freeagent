@@ -25,7 +25,7 @@ func List(c *freeagent.Client, opts ListOptions) ([]ExpenseItem, error) {
 	}
 
 	if opts.ProjectID != "" {
-		query.Set("project", freeagent.BaseURL+"/projects/"+opts.ProjectID)
+		query.Set("project", c.ResourceURL("/projects/"+opts.ProjectID))
 	}
 	if opts.FromDate != "" {
 		query.Set("from_date", opts.FromDate)

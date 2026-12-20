@@ -14,7 +14,7 @@ import (
 // pagination. Pass the internal bank account ID, not its URL or account number.
 func ListTransactionExplanations(c *freeagent.Client, accountID string) ([]TransactionExplanation, error) {
 	q := url.Values{}
-	q.Set("bank_account", freeagent.BaseURL+"/bank_accounts/"+accountID)
+	q.Set("bank_account", c.ResourceURL("/bank_accounts/"+accountID))
 	return freeagent.Paginate[TransactionExplanation](c, "/bank_transaction_explanations?"+q.Encode(), "bank_transaction_explanations")
 }
 
@@ -113,7 +113,7 @@ func DeleteTransactionExplanationAttachment(c *freeagent.Client, explanationID, 
 	payload := map[string][]map[string]string{
 		"attachments": {
 			{
-				"url":      freeagent.BaseURL + "/attachments/" + attachmentID,
+				"url":      c.ResourceURL("/attachments/" + attachmentID),
 				"_destroy": "true",
 			},
 		},
