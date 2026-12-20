@@ -48,7 +48,7 @@ func TestCreateCustomItems(t *testing.T) {
 		}, nil
 	})}}
 	got, err := Create(t.Context(), client, opts)
-	if err != nil || got["url"] != freeagent.DefaultBaseURL+"/invoices/42" || got["status"] != "Draft" || got["reference"] != "042" {
+	if err != nil || got.URL != freeagent.DefaultBaseURL+"/invoices/42" || got.Status != "Draft" || got.Reference != "042" {
 		t.Fatalf("Create = %v, %v", got, err)
 	}
 }
@@ -275,7 +275,7 @@ func TestCreateResponseErrors(t *testing.T) {
 				return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
 			})}}
 			got, err := Create(t.Context(), c, CreateOptions{Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17"})
-			if calls != 1 || got != nil || err == nil || !strings.Contains(err.Error(), tc.want) {
+			if calls != 1 || got.URL != "" || err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("got %v, %v after %d requests; want one request and error containing %q", got, err, calls, tc.want)
 			}
 		})

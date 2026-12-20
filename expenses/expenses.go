@@ -14,7 +14,7 @@ import (
 // List returns expenses matching opts with automatic pagination.
 // Pass ListOptions{} to use FreeAgent's default view with no
 // additional filters.
-func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]ExpenseItem, error) {
+func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Expense, error) {
 	query := url.Values{}
 	switch opts.View {
 	case "":
@@ -45,21 +45,21 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Expense
 	if len(query) > 0 {
 		endpoint += "?" + query.Encode()
 	}
-	return freeagent.Paginate[ExpenseItem](ctx, c, endpoint, "expenses")
+	return freeagent.Paginate[Expense](ctx, c, endpoint, "expenses")
 }
 
 // Get fetches a single expense by its internal numeric ID,
 // not its resource URL.
-func Get(ctx context.Context, c *freeagent.Client, expenseID string) (ExpenseItem, error) {
+func Get(ctx context.Context, c *freeagent.Client, expenseID string) (Expense, error) {
 	if err := validate.ID("expense", expenseID); err != nil {
-		return ExpenseItem{}, err
+		return Expense{}, err
 	}
 
 	endpoint := "/expenses/" + expenseID
 
-	result, err := response.Get[ExpenseItem](ctx, c, endpoint, "expense")
+	result, err := response.Get[Expense](ctx, c, endpoint, "expense")
 	if err != nil {
-		return ExpenseItem{}, fmt.Errorf(
+		return Expense{}, fmt.Errorf(
 			"get expense: %w", err,
 		)
 	}
@@ -97,13 +97,13 @@ func validateExpenseAttachment(attachment *ExpenseAttachment, fileURL string) er
 // If the response body omits the expense URL, it uses the Location
 // header when present.
 // An empty response with a Location header returns only the resource URL.
-func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (ExpenseItem, error) {
+func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Expense, error) {
 	if err := validateExpenseAttachment(opts.Attachment, opts.FileURL); err != nil {
-		return ExpenseItem{}, err
+		return Expense{}, err
 	}
 
 	payload := struct {
 		Expense CreateOptions `json:"expense"`
 	}{Expense: opts}
-	return create.Post[ExpenseItem](ctx, c, "/expenses", "expense", payload)
+	return create.Post[Expense](ctx, c, "/expenses", "expense", payload)
 }

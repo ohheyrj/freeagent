@@ -82,8 +82,8 @@ type Attachment struct {
 	Description      string `json:"description"`
 }
 
-// ExpenseItem describes an expense returned by FreeAgent.
-type ExpenseItem struct {
+// Expense describes an expense returned by FreeAgent.
+type Expense struct {
 	ExpenseFields
 
 	ExpenseURL           string            `json:"url"`

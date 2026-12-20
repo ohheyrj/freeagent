@@ -24,7 +24,7 @@ func TestGetBalanceSheet(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			client := testutil.MockSingleGET(t, "/accounting/balance_sheet"+tc.query, response)
-			got, err := GetBalanceSheet(t.Context(), client, GetBalanceSheetOptions{AsAtDate: tc.date})
+			got, err := GetBalanceSheet(t.Context(), client, BalanceSheetOptions{AsAtDate: tc.date})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -53,14 +53,14 @@ func TestGetBalanceSheet(t *testing.T) {
 }
 
 func TestGetBalanceSheetRejectsInvalidDate(t *testing.T) {
-	if _, err := GetBalanceSheet(t.Context(), testutil.NoRequests(t), GetBalanceSheetOptions{AsAtDate: "2025-02-30"}); err == nil {
+	if _, err := GetBalanceSheet(t.Context(), testutil.NoRequests(t), BalanceSheetOptions{AsAtDate: "2025-02-30"}); err == nil {
 		t.Fatal("expected an error for an invalid as-at date")
 	}
 }
 
 func TestGetBalanceSheetRejectsMalformedJSON(t *testing.T) {
 	client := testutil.MockSingleGET(t, "/accounting/balance_sheet", "{")
-	if _, err := GetBalanceSheet(t.Context(), client, GetBalanceSheetOptions{}); err == nil {
+	if _, err := GetBalanceSheet(t.Context(), client, BalanceSheetOptions{}); err == nil {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }

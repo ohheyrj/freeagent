@@ -95,18 +95,17 @@ func validateCreate(opts CreateOptions) error {
 	return nil
 }
 
-// Create posts a draft invoice to FreeAgent and returns the fields of
-// the created invoice as a map, without the outer "invoice" wrapper.
+// Create posts a draft invoice to FreeAgent and returns the saved invoice.
 // If the invoice omits its URL, the Location header supplies it when present.
 // An empty response with a Location header returns only the resource URL.
-func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (map[string]any, error) {
+func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Invoice, error) {
 	if err := validateCreate(opts); err != nil {
-		return nil, err
+		return Invoice{}, err
 	}
 	payload := struct {
 		Invoice CreateOptions `json:"invoice"`
 	}{Invoice: opts}
-	return create.Post[map[string]any](ctx, c, "/invoices", "invoice", payload)
+	return create.Post[Invoice](ctx, c, "/invoices", "invoice", payload)
 }
 
 var invoiceMonthsView = regexp.MustCompile(`^last_[1-9][0-9]*_months$`)

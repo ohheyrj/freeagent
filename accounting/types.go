@@ -38,9 +38,9 @@ type BalanceSheet struct {
 	TotalOwnersEquity json.Number `json:"total_owners_equity"`
 }
 
-// GetBalanceSheetOptions specifies an optional as-at date in YYYY-MM-DD format.
+// BalanceSheetOptions specifies an optional as-at date in YYYY-MM-DD format.
 // Leave AsAtDate empty to use FreeAgent's default.
-type GetBalanceSheetOptions struct {
+type BalanceSheetOptions struct {
 	AsAtDate string
 }
 

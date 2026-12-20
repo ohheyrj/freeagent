@@ -12,7 +12,7 @@ import (
 
 // GetBalanceSheet returns account balances and totals as of opts.AsAtDate.
 // An empty date uses FreeAgent's default.
-func GetBalanceSheet(ctx context.Context, c *freeagent.Client, opts GetBalanceSheetOptions) (BalanceSheet, error) {
+func GetBalanceSheet(ctx context.Context, c *freeagent.Client, opts BalanceSheetOptions) (BalanceSheet, error) {
 	if opts.AsAtDate != "" {
 		if _, err := time.Parse(time.DateOnly, opts.AsAtDate); err != nil {
 			return BalanceSheet{}, fmt.Errorf("invalid as-at date %q: %w", opts.AsAtDate, err)

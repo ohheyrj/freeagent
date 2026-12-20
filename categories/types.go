@@ -12,8 +12,8 @@ type Category struct {
 	AutoSalesTaxRate string `json:"auto_sales_tax_rate"`
 }
 
-// CategoryList holds the four groups of categories returned by FreeAgent.
-type CategoryList struct {
+// ListResult holds the four groups of categories returned by FreeAgent.
+type ListResult struct {
 	AdminExpenses []Category `json:"admin_expenses_categories"`
 	CostOfSales   []Category `json:"cost_of_sales_categories"`
 	Income        []Category `json:"income_categories"`

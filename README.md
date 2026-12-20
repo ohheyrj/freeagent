@@ -191,6 +191,8 @@ The error message omits the URL and response body. Treat `apiErr.URL` and
 
 `freeagent.Paginate` requests 100 items per page and uses `X-Total-Count` to
 fetch subsequent pages. A missing or invalid count returns only the first page.
+An empty array ends pagination. A missing, null or malformed collection on any
+page returns an error and no partial results.
 
 ## Migrating from the combined CLI and SDK
 
@@ -198,7 +200,26 @@ fetch subsequent pages. A missing or invalid count returns only the first page.
 - Replace `NewClient()` with `NewClient(cfg)` and `ExchangeAndSaveAuthorizationCode` with `ExchangeAuthorizationCode` plus application-managed storage.
 - Supply credentials through `freeagent.Config` rather than setting fields on `Client`. Read rotated tokens with `client.Tokens()`. To switch accounts, create a new client.
 - Replace the global `BaseURL` with `Config.BaseURL` and `client.ResourceURL`.
-- Replace resource methods such as `client.ListProjects(view)` with package functions such as `projects.List(ctx, client, view)`.
+- Replace resource methods such as `client.ListProjects(view)` with package functions such as `projects.List(ctx, client, view)`. Pass the caller's context first, including to `client.APIRequest`, `client.DoRequest` and `freeagent.Paginate`.
+- Implement `TokenStore.Save(ctx, tokens)` to persist rotated tokens. Save the initial token pair yourself, as shown in [Exchange an authorization code](#exchange-an-authorization-code).
+- Pass a positive numeric user ID to `tax.ListSelfAssessmentReturns` and `tax.GetSelfAssessmentReturn`. For the authenticated user, see [Combine resource packages](#combine-resource-packages).
+- Use `errors.As` with `*freeagent.APIError` rather than matching HTTP error strings. See [Handle HTTP errors](#handle-http-errors).
+
+### Changes for early adopters of the split packages
+
+| Previous API | Replacement |
+| --- | --- |
+| `expenses.ExpenseItem` | `expenses.Expense` |
+| `categories.CategoryList` | `categories.ListResult` |
+| `accounting.GetBalanceSheetOptions` | `accounting.BalanceSheetOptions` |
+| `invoice["url"]` after `invoices.Create` | `invoice.URL` on the returned `invoices.Invoice` |
+
+Invoice creation now returns the same model as `invoices.Get`. Use `invoice.Reference`
+and `invoice.Status` directly. Fields not represented by the model are not retained.
+For bank, expense and timeslip ID parameters, pass positive decimal IDs rather
+than URLs. Omit unused optional filters; a non-nil timeslip update ID must be valid.
+Resource reads now report missing or null response envelopes as errors rather
+than returning zero values.
 
 ## Development
 
