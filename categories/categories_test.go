@@ -48,3 +48,15 @@ func TestListRejectsMalformedJSON(t *testing.T) {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }
+
+func TestListRequiresCategoryGroup(t *testing.T) {
+	for _, body := range []string{"", `{}`, `{"income_categories":null}`} {
+		if _, err := List(t.Context(), testutil.MockSingleGET(t, "/categories", body), ListOptions{}); err == nil {
+			t.Errorf("accepted %q", body)
+		}
+	}
+	got, err := List(t.Context(), testutil.MockSingleGET(t, "/categories", `{"income_categories":[]}`), ListOptions{})
+	if err != nil || got.Income == nil {
+		t.Errorf("empty group: got %v, %v", got, err)
+	}
+}

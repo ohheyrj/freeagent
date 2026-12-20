@@ -3,11 +3,11 @@ package accounting
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"net/url"
 	"time"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/response"
 )
 
 // GetBalanceSheet returns account balances and totals as of opts.AsAtDate.
@@ -29,11 +29,9 @@ func GetBalanceSheet(ctx context.Context, c *freeagent.Client, opts GetBalanceSh
 		endpoint += "?" + encoded
 	}
 
-	var result struct {
-		BalanceSheet BalanceSheet `json:"balance_sheet"`
-	}
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[BalanceSheet](ctx, c, endpoint, "balance_sheet")
+	if err != nil {
 		return BalanceSheet{}, fmt.Errorf("fetch balance sheet summary: %w", err)
 	}
-	return result.BalanceSheet, nil
+	return result, nil
 }

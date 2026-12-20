@@ -8,12 +8,16 @@ import (
 
 	"github.com/ohheyrj/freeagent"
 	"github.com/ohheyrj/freeagent/internal/create"
+	"github.com/ohheyrj/freeagent/internal/response"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
 // ListTransactionExplanations fetches explanations with automatic
 // pagination. Pass the internal bank account ID, not its URL or account number.
 func ListTransactionExplanations(ctx context.Context, c *freeagent.Client, accountID string) ([]TransactionExplanation, error) {
+	if err := validate.ID("bank account", accountID); err != nil {
+		return nil, err
+	}
 	q := url.Values{}
 	q.Set("bank_account", c.ResourceURL("/bank_accounts/"+accountID))
 	return freeagent.Paginate[TransactionExplanation](ctx, c, "/bank_transaction_explanations?"+q.Encode(), "bank_transaction_explanations")
@@ -22,14 +26,11 @@ func ListTransactionExplanations(ctx context.Context, c *freeagent.Client, accou
 // ListTransactionExplanationAttachments returns attachment metadata, not
 // file contents. Pass the internal explanation ID, not the bank transaction ID.
 func ListTransactionExplanationAttachments(ctx context.Context, c *freeagent.Client, explanationID string) ([]TransactionExplanationAttachment, error) {
-	endpoint := "/bank_transaction_explanations/" + explanationID + "/attachments"
-	var result struct {
-		Attachments []TransactionExplanationAttachment `json:"attachments"`
-	}
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	if err := validate.ID("explanation", explanationID); err != nil {
 		return nil, err
 	}
-	return result.Attachments, nil
+	endpoint := "/bank_transaction_explanations/" + explanationID + "/attachments"
+	return response.Get[[]TransactionExplanationAttachment](ctx, c, endpoint, "attachments")
 }
 
 // CreateTransactionExplanation creates an explanation for an existing bank
@@ -160,14 +161,12 @@ func GetTransactionExplanation(ctx context.Context, c *freeagent.Client, explana
 	}
 
 	endpoint := "/bank_transaction_explanations/" + explanationID
-	var result struct {
-		Explanation TransactionExplanation `json:"bank_transaction_explanation"`
-	}
 
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[TransactionExplanation](ctx, c, endpoint, "bank_transaction_explanation")
+	if err != nil {
 		return TransactionExplanation{}, fmt.Errorf(
 			"get bank transaction explanation: %w", err,
 		)
 	}
-	return result.Explanation, nil
+	return result, nil
 }

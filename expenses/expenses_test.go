@@ -237,3 +237,9 @@ func TestCreateMalformedResponse(t *testing.T) {
 		t.Errorf("expected decoding error, got %v", err)
 	}
 }
+
+func TestListRejectsInvalidProjectID(t *testing.T) {
+	if _, err := List(t.Context(), testutil.NoRequests(t), ListOptions{ProjectID: "0"}); err == nil {
+		t.Fatal("accepted zero project ID")
+	}
+}

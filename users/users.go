@@ -3,9 +3,9 @@ package users
 import (
 	"context"
 	"fmt"
-	"net/http"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/response"
 )
 
 // List returns users visible to the authenticated account.
@@ -28,14 +28,12 @@ func FetchNames(ctx context.Context, c *freeagent.Client) (map[string]string, er
 
 // GetCurrent fetches the authenticated user's resource URL and name.
 func GetCurrent(ctx context.Context, c *freeagent.Client) (User, error) {
-	var result struct {
-		User User `json:"user"`
-	}
 	endpoint := "/users/me"
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[User](ctx, c, endpoint, "user")
+	if err != nil {
 		return User{}, fmt.Errorf("fetch user: %w", err)
 	}
-	return result.User, nil
+	return result, nil
 }
 
 // CurrentID fetches the authenticated user's internal numeric ID.

@@ -3,10 +3,10 @@ package bank
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"net/url"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/response"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
@@ -34,8 +34,8 @@ var transactionHeaders = map[string]string{
 // ListTransactions fetches transactions for the specified bank account
 // with automatic pagination.
 func ListTransactions(ctx context.Context, c *freeagent.Client, opts ListTransactionsOptions) ([]Transaction, error) {
-	if opts.AccountID == "" {
-		return nil, fmt.Errorf("bank account ID is required")
+	if err := validate.ID("bank account", opts.AccountID); err != nil {
+		return nil, err
 	}
 
 	q := url.Values{}
@@ -67,12 +67,5 @@ func GetTransaction(ctx context.Context, c *freeagent.Client, id string) (Transa
 	}
 	endpoint := "/bank_transactions/" + id
 
-	var result struct {
-		BankTransaction Transaction `json:"bank_transaction"`
-	}
-
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result, transactionHeaders); err != nil {
-		return Transaction{}, err
-	}
-	return result.BankTransaction, nil
+	return response.Get[Transaction](ctx, c, endpoint, "bank_transaction", transactionHeaders)
 }

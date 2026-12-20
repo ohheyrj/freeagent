@@ -3,20 +3,18 @@ package accounting
 import (
 	"context"
 	"fmt"
-	"net/http"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/response"
 )
 
 // GetProfitAndLossSummary fetches the summary for FreeAgent's default period,
 // the current accounting year to date.
 func GetProfitAndLossSummary(ctx context.Context, c *freeagent.Client) (ProfitAndLossSummary, error) {
-	var result struct {
-		ProfitAndLossSummary ProfitAndLossSummary `json:"profit_and_loss_summary"`
-	}
 	endpoint := "/accounting/profit_and_loss/summary"
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[ProfitAndLossSummary](ctx, c, endpoint, "profit_and_loss_summary")
+	if err != nil {
 		return ProfitAndLossSummary{}, fmt.Errorf("fetch profit and loss: %w", err)
 	}
-	return result.ProfitAndLossSummary, nil
+	return result, nil
 }

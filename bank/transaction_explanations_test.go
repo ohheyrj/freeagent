@@ -522,7 +522,7 @@ func TestCreateTransactionExplanationMalformedResponse(t *testing.T) {
 		r.Body.Close()
 		return &http.Response{StatusCode: http.StatusCreated, Body: io.NopCloser(strings.NewReader("{"))}, nil
 	})}}
-	if _, err := CreateTransactionExplanation(t.Context(), c, CreateTransactionExplanationOptions{}); err == nil || !strings.Contains(err.Error(), "decode created explanation") {
+	if _, err := CreateTransactionExplanation(t.Context(), c, CreateTransactionExplanationOptions{}); err == nil || !strings.Contains(err.Error(), "decode created bank_transaction_explanation") {
 		t.Errorf("expected decoding error, got %v", err)
 	}
 }
@@ -548,5 +548,20 @@ func TestCreateAttachmentRequiresList(t *testing.T) {
 				t.Fatalf("expected missing list error, got %v", err)
 			}
 		})
+	}
+}
+
+func TestBankListRejectsInvalidIDs(t *testing.T) {
+	c := testutil.NoRequests(t)
+	for _, id := range []string{"", "0", "-1", "1/2"} {
+		if _, err := ListTransactions(t.Context(), c, ListTransactionsOptions{AccountID: id}); err == nil {
+			t.Errorf("ListTransactions accepted %q", id)
+		}
+		if _, err := ListTransactionExplanations(t.Context(), c, id); err == nil {
+			t.Errorf("ListTransactionExplanations accepted %q", id)
+		}
+		if _, err := ListTransactionExplanationAttachments(t.Context(), c, id); err == nil {
+			t.Errorf("ListTransactionExplanationAttachments accepted %q", id)
+		}
 	}
 }

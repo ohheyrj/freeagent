@@ -3,9 +3,9 @@ package contacts
 import (
 	"context"
 	"fmt"
-	"net/http"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/response"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
@@ -15,14 +15,12 @@ func Get(ctx context.Context, c *freeagent.Client, contactID string) (Contact, e
 		return Contact{}, err
 	}
 
-	var result struct {
-		Contact Contact `json:"contact"`
-	}
 	endpoint := "/contacts/" + contactID
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[Contact](ctx, c, endpoint, "contact")
+	if err != nil {
 		return Contact{}, fmt.Errorf("fetch contact: %w", err)
 	}
-	return result.Contact, nil
+	return result, nil
 }
 
 // List returns contacts matching opts, fetching all pages automatically.

@@ -3,14 +3,16 @@ package invoices
 import (
 	"context"
 	"fmt"
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/internal/create"
-	"github.com/ohheyrj/freeagent/internal/validate"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/create"
+	"github.com/ohheyrj/freeagent/internal/response"
+	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
 // Get looks up an invoice by its internal numeric ID, not its reference.
@@ -19,13 +21,7 @@ func Get(ctx context.Context, c *freeagent.Client, id string) (Invoice, error) {
 		return Invoice{}, err
 	}
 
-	var result struct {
-		Invoice Invoice `json:"invoice"`
-	}
-	if err := c.APIRequest(ctx, http.MethodGet, "/invoices/"+id, nil, &result); err != nil {
-		return Invoice{}, err
-	}
-	return result.Invoice, nil
+	return response.Get[Invoice](ctx, c, "/invoices/"+id, "invoice")
 }
 
 // GetPDF returns the raw PDF bytes for an invoice identified by its

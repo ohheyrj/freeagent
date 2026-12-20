@@ -3,10 +3,10 @@ package tax
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"time"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/response"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
@@ -32,11 +32,9 @@ func GetSelfAssessmentReturn(ctx context.Context, c *freeagent.Client, userID, p
 	}
 
 	endpoint := "/users/" + userID + "/self_assessment_returns/" + periodEndsOn
-	var result struct {
-		SelfAssessmentReturn SelfAssessmentReturn `json:"self_assessment_return"`
-	}
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[SelfAssessmentReturn](ctx, c, endpoint, "self_assessment_return")
+	if err != nil {
 		return SelfAssessmentReturn{}, fmt.Errorf("fetch self assessment tax return: %w", err)
 	}
-	return result.SelfAssessmentReturn, nil
+	return result, nil
 }

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/ohheyrj/freeagent"
-	"net/http"
+	"github.com/ohheyrj/freeagent/internal/response"
 	"time"
 )
 
@@ -22,11 +22,9 @@ func GetVATReturn(ctx context.Context, c *freeagent.Client, periodEndsOn string)
 		return VATReturn{}, fmt.Errorf("period ends on not a valid date: %w", err)
 	}
 	endpoint := "/vat_returns/" + periodEndsOn
-	var result struct {
-		VATReturn VATReturn `json:"vat_return"`
-	}
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[VATReturn](ctx, c, endpoint, "vat_return")
+	if err != nil {
 		return VATReturn{}, fmt.Errorf("fetch VAT return: %w", err)
 	}
-	return result.VATReturn, nil
+	return result, nil
 }

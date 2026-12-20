@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/response"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
@@ -19,14 +20,12 @@ func Get(ctx context.Context, c *freeagent.Client, attachmentID string) (Attachm
 		return Attachment{}, err
 	}
 
-	var result struct {
-		Attachment Attachment `json:"attachment"`
-	}
 	endpoint := "/attachments/" + attachmentID
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[Attachment](ctx, c, endpoint, "attachment")
+	if err != nil {
 		return Attachment{}, fmt.Errorf("fetch attachment: %w", err)
 	}
-	return result.Attachment, nil
+	return result, nil
 }
 
 // GetContent returns the original file as raw bytes. It calls [Get]

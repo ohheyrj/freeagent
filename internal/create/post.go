@@ -21,8 +21,7 @@ func Post[T any](ctx context.Context, c *freeagent.Client, endpoint, key string,
 	}
 	result, err := decode[T](body, key, strings.TrimSpace(resp.Header.Get("Location")))
 	if err != nil {
-		name := strings.TrimPrefix(key, "bank_transaction_")
-		return zero, fmt.Errorf("decode created %s: %w; check FreeAgent before retrying", name, err)
+		return zero, fmt.Errorf("decode created %s: %w; check FreeAgent before retrying", key, err)
 	}
 	return result, nil
 }

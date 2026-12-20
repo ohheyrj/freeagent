@@ -14,7 +14,7 @@ type Timeslip struct {
 }
 
 // ListOptions filters time entries by view, resource IDs, and dates. Empty fields
-// are omitted from the request.
+// are omitted from the request. Supplied IDs must be positive integers.
 type ListOptions struct {
 	// View selects "all", "unbilled", or "running".
 	View string
@@ -30,7 +30,8 @@ type ListOptions struct {
 	ToDate string
 }
 
-// CreateOptions describes a new time entry. DatedOn uses YYYY-MM-DD,
+// CreateOptions describes a new time entry. UserID, ProjectID, and TaskID
+// are required and must be positive integers. DatedOn uses YYYY-MM-DD,
 // and Hours is a decimal string such as "1.5".
 type CreateOptions struct {
 	UserID    string
@@ -42,7 +43,8 @@ type CreateOptions struct {
 }
 
 // UpdateOptions specifies which fields to change. A nil field leaves it
-// unchanged. To clear a comment, set Comment to a pointer to an empty string.
+// unchanged. Supplied IDs must be positive integers, not empty strings.
+// To clear a comment, set Comment to a pointer to an empty string.
 type UpdateOptions struct {
 	UserID    *string
 	ProjectID *string

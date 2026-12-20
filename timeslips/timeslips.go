@@ -12,7 +12,8 @@ import (
 )
 
 // List returns time entries matching opts. Pass ListOptions{} to use the
-// default view with no additional filters.
+// default view with no additional filters. Non-empty user, project, and task
+// filters must be positive numeric IDs.
 func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Timeslip, error) {
 	query := url.Values{}
 	switch opts.View {
@@ -25,12 +26,21 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Timesli
 	}
 
 	if opts.UserID != "" {
+		if err := validate.ID("user", opts.UserID); err != nil {
+			return nil, err
+		}
 		query.Set("user", c.ResourceURL("/users/"+opts.UserID))
 	}
 	if opts.ProjectID != "" {
+		if err := validate.ID("project", opts.ProjectID); err != nil {
+			return nil, err
+		}
 		query.Set("project", c.ResourceURL("/projects/"+opts.ProjectID))
 	}
 	if opts.TaskID != "" {
+		if err := validate.ID("task", opts.TaskID); err != nil {
+			return nil, err
+		}
 		query.Set("task", c.ResourceURL("/tasks/"+opts.TaskID))
 	}
 	if opts.FromDate != "" {
@@ -48,8 +58,19 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Timesli
 }
 
 // Create creates a time entry and returns the saved timeslip.
+// User, project, and task IDs are required and must be positive integers.
 // An empty response with a Location header returns only the resource URL.
 func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Timeslip, error) {
+	if err := validate.ID("user", opts.UserID); err != nil {
+		return Timeslip{}, err
+	}
+	if err := validate.ID("project", opts.ProjectID); err != nil {
+		return Timeslip{}, err
+	}
+	if err := validate.ID("task", opts.TaskID); err != nil {
+		return Timeslip{}, err
+	}
+
 	fields := map[string]string{
 		"user":     c.ResourceURL("/users/" + opts.UserID),
 		"project":  c.ResourceURL("/projects/" + opts.ProjectID),
@@ -65,6 +86,8 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Times
 }
 
 // Update updates a time entry by positive numeric ID and returns the saved timeslip.
+// At least one field is required. Non-nil user, project, and task IDs must
+// point to positive numeric IDs.
 func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOptions) (Timeslip, error) {
 	endpoint, err := timeslipEndpoint(id)
 	if err != nil {
@@ -73,12 +96,21 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 
 	fields := map[string]string{}
 	if opts.UserID != nil {
+		if err := validate.ID("user", *opts.UserID); err != nil {
+			return Timeslip{}, err
+		}
 		fields["user"] = c.ResourceURL("/users/" + *opts.UserID)
 	}
 	if opts.ProjectID != nil {
+		if err := validate.ID("project", *opts.ProjectID); err != nil {
+			return Timeslip{}, err
+		}
 		fields["project"] = c.ResourceURL("/projects/" + *opts.ProjectID)
 	}
 	if opts.TaskID != nil {
+		if err := validate.ID("task", *opts.TaskID); err != nil {
+			return Timeslip{}, err
+		}
 		fields["task"] = c.ResourceURL("/tasks/" + *opts.TaskID)
 	}
 	if opts.DatedOn != nil {

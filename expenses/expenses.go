@@ -3,11 +3,11 @@ package expenses
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"net/url"
 
 	"github.com/ohheyrj/freeagent"
 	"github.com/ohheyrj/freeagent/internal/create"
+	"github.com/ohheyrj/freeagent/internal/response"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
@@ -26,6 +26,9 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Expense
 	}
 
 	if opts.ProjectID != "" {
+		if err := validate.ID("project", opts.ProjectID); err != nil {
+			return nil, err
+		}
 		query.Set("project", c.ResourceURL("/projects/"+opts.ProjectID))
 	}
 	if opts.FromDate != "" {
@@ -53,16 +56,14 @@ func Get(ctx context.Context, c *freeagent.Client, expenseID string) (ExpenseIte
 	}
 
 	endpoint := "/expenses/" + expenseID
-	var result struct {
-		Expense ExpenseItem `json:"expense"`
-	}
 
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[ExpenseItem](ctx, c, endpoint, "expense")
+	if err != nil {
 		return ExpenseItem{}, fmt.Errorf(
 			"get expense: %w", err,
 		)
 	}
-	return result.Expense, nil
+	return result, nil
 }
 
 const maxExpenseAttachmentSize = 5_000_000 // 5 MB before base64 encoding

@@ -33,7 +33,7 @@ func TestPaginate(t *testing.T) {
 				if r.Method != "GET" || r.URL.String() != DefaultBaseURL+"/items?page="+page+"&per_page=100&view=active" || r.Header.Get("X-Api-Version") != "test" {
 					t.Fatalf("unexpected page request: %s %s", r.Method, r.URL)
 				}
-				res := response(200, `{"items":[`+page+`]}`)
+				res := response(200, `{"items":[`+page+`],"metadata":{"page":`+page+`}}`)
 				if tc.total != "" {
 					res.Header.Set("X-Total-Count", tc.total)
 				}
@@ -93,5 +93,26 @@ func TestPaginateErrors(t *testing.T) {
 				t.Errorf("got %v, %v after %d calls; expected no partial results and an error", got, err, calls)
 			}
 		})
+	}
+}
+
+func TestPaginateRequiresCollectionOnEveryPage(t *testing.T) {
+	for _, badPage := range []int{1, 2} {
+		for _, body := range []string{"", `{}`, `{"items":null}`, `{"items":{}}`, `{"items":[1,"bad"]}`} {
+			calls := 0
+			c := &Client{HTTPClient: &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				calls++
+				if calls == badPage {
+					return response(200, body), nil
+				}
+				res := response(200, `{"items":[1]}`)
+				res.Header.Set("X-Total-Count", "101")
+				return res, nil
+			})}}
+			got, err := Paginate[int](t.Context(), c, "/items", "items")
+			if err == nil || got != nil || calls != badPage {
+				t.Errorf("page %d body %q: got %v, %v after %d requests", badPage, body, got, err, calls)
+			}
+		}
 	}
 }

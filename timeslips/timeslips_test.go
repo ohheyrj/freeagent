@@ -143,6 +143,54 @@ func TestInvalidTimeslipInputs(t *testing.T) {
 	}
 }
 
+func TestInvalidReferenceIDs(t *testing.T) {
+	c := testutil.NoRequests(t)
+	for _, id := range []string{"", "0", "-1", "+1", "1/2", "18446744073709551616"} {
+		for _, tt := range []struct {
+			resource string
+			create   CreateOptions
+			list     ListOptions
+			update   UpdateOptions
+		}{
+			{"user", CreateOptions{UserID: id, ProjectID: "2", TaskID: "3"}, ListOptions{UserID: id}, UpdateOptions{UserID: &id}},
+			{"project", CreateOptions{UserID: "1", ProjectID: id, TaskID: "3"}, ListOptions{ProjectID: id}, UpdateOptions{ProjectID: &id}},
+			{"task", CreateOptions{UserID: "1", ProjectID: "2", TaskID: id}, ListOptions{TaskID: id}, UpdateOptions{TaskID: &id}},
+		} {
+			want := "invalid " + tt.resource + " ID"
+			if _, err := Create(t.Context(), c, tt.create); err == nil || !strings.Contains(err.Error(), want) {
+				t.Errorf("Create %s %q: got %v, want %s", tt.resource, id, err, want)
+			}
+			if id != "" {
+				if _, err := List(t.Context(), c, tt.list); err == nil || !strings.Contains(err.Error(), want) {
+					t.Errorf("List %s %q: got %v, want %s", tt.resource, id, err, want)
+				}
+			}
+			if _, err := Update(t.Context(), c, "4", tt.update); err == nil || !strings.Contains(err.Error(), want) {
+				t.Errorf("Update %s %q: got %v, want %s", tt.resource, id, err, want)
+			}
+		}
+	}
+}
+
+func TestTimeslipAPIErrors(t *testing.T) {
+	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
+		if req.Body != nil {
+			req.Body.Close()
+		}
+		return &http.Response{StatusCode: http.StatusNotFound, Body: http.NoBody}, nil
+	})}}
+	hours := "2"
+	if _, err := List(t.Context(), c, ListOptions{}); err == nil || !strings.Contains(err.Error(), "404") {
+		t.Errorf("List: expected API error 404, got %v", err)
+	}
+	if got, err := Update(t.Context(), c, "4", UpdateOptions{Hours: &hours}); got != (Timeslip{}) || err == nil || !strings.Contains(err.Error(), "404") {
+		t.Errorf("Update: expected zero timeslip and API error 404, got %+v, %v", got, err)
+	}
+	if err := Delete(t.Context(), c, "4"); err == nil || !strings.Contains(err.Error(), "404") {
+		t.Errorf("Delete: expected API error 404, got %v", err)
+	}
+}
+
 func TestCreateFailure(t *testing.T) {
 	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
 		defer req.Body.Close()
@@ -155,7 +203,7 @@ func TestCreateFailure(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusUnprocessableEntity, Body: http.NoBody}, nil
 	})}}
-	if _, err := Create(t.Context(), c, CreateOptions{Comment: "Review"}); err == nil || !strings.Contains(err.Error(), "422") {
+	if _, err := Create(t.Context(), c, CreateOptions{UserID: "1", ProjectID: "2", TaskID: "3", Comment: "Review"}); err == nil || !strings.Contains(err.Error(), "422") {
 		t.Errorf("expected API error 422, got %v", err)
 	}
 }

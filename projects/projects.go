@@ -3,9 +3,9 @@ package projects
 import (
 	"context"
 	"fmt"
-	"net/http"
 
 	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/response"
 	"github.com/ohheyrj/freeagent/internal/validate"
 )
 
@@ -43,12 +43,10 @@ func Get(ctx context.Context, c *freeagent.Client, projectID string) (Project, e
 	if err := validate.ID("project", projectID); err != nil {
 		return Project{}, err
 	}
-	var result struct {
-		Project Project `json:"project"`
-	}
 	endpoint := "/projects/" + projectID
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[Project](ctx, c, endpoint, "project")
+	if err != nil {
 		return Project{}, fmt.Errorf("fetch project: %w", err)
 	}
-	return result.Project, nil
+	return result, nil
 }

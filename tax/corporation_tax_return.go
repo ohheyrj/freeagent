@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/ohheyrj/freeagent"
-	"net/http"
+	"github.com/ohheyrj/freeagent/internal/response"
 	"time"
 )
 
@@ -22,11 +22,9 @@ func GetCorpTaxReturn(ctx context.Context, c *freeagent.Client, periodEndsOn str
 		return CorpTaxReturn{}, fmt.Errorf("invalid period-end date %q: %w", periodEndsOn, err)
 	}
 	endpoint := "/corporation_tax_returns/" + periodEndsOn
-	var result struct {
-		CorpTaxReturn CorpTaxReturn `json:"corporation_tax_return"`
-	}
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	result, err := response.Get[CorpTaxReturn](ctx, c, endpoint, "corporation_tax_return")
+	if err != nil {
 		return CorpTaxReturn{}, fmt.Errorf("fetch corporation tax return: %w", err)
 	}
-	return result.CorpTaxReturn, nil
+	return result, nil
 }
