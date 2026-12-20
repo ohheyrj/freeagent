@@ -1,0 +1,20 @@
+package accounting
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/freeagent/internal/response"
+)
+
+// GetProfitAndLossSummary fetches the summary for FreeAgent's default period,
+// the current accounting year to date.
+func GetProfitAndLossSummary(ctx context.Context, c *freeagent.Client) (ProfitAndLossSummary, error) {
+	endpoint := "/accounting/profit_and_loss/summary"
+	result, err := response.Get[ProfitAndLossSummary](ctx, c, endpoint, "profit_and_loss_summary")
+	if err != nil {
+		return ProfitAndLossSummary{}, fmt.Errorf("fetch profit and loss: %w", err)
+	}
+	return result, nil
+}
