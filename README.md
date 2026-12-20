@@ -12,7 +12,7 @@ for the supported endpoints and their Go functions.
 
 ## Install
 
-Requires Go 1.26.1 or later. From a Go module, run:
+Requires Go 1.27.5 or later. From a Go module, run:
 
 ```sh
 go get github.com/ohheyrj/freeagent@latest

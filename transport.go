@@ -1,6 +1,7 @@
 package freeagent
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -27,10 +28,13 @@ type originTransport struct {
 func (t originTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	u := req.URL
 	if u.User != nil || u.Scheme != t.base.Scheme || !strings.EqualFold(u.Hostname(), t.base.Hostname()) || originPort(u) != originPort(t.base) {
+		const reason = "authenticated request must use the configured API origin without user information"
 		if req.Body != nil {
-			req.Body.Close()
+			if err := req.Body.Close(); err != nil {
+				return nil, fmt.Errorf("%s; close rejected request: %w", reason, err)
+			}
 		}
-		return nil, fmt.Errorf("authenticated request must use the configured API origin without user information")
+		return nil, errors.New(reason)
 	}
 	return t.next.RoundTrip(req)
 }
