@@ -10,6 +10,43 @@ import (
 	"testing"
 )
 
+type failingCloseBody struct {
+	io.Reader
+	err error
+}
+
+func (b failingCloseBody) Close() error { return b.err }
+
+func TestCloseFailureBeforeRefresh(t *testing.T) {
+	failure := errors.New("close failed")
+	c := refreshClient(t, nil)
+	calls := 0
+	c.HTTPClient.Transport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		calls++
+		return &http.Response{
+			StatusCode: http.StatusUnauthorized,
+			Body:       failingCloseBody{strings.NewReader("expired"), failure},
+		}, nil
+	})
+	_, _, err := c.DoRequest(t.Context(), http.MethodGet, "/items", nil)
+	if !errors.Is(err, failure) || calls != 1 {
+		t.Fatalf("got %v after %d requests, want close error with no refresh", err, calls)
+	}
+}
+
+func TestRejectedOriginCloseFailure(t *testing.T) {
+	failure := errors.New("close failed")
+	transport := originTransport{base: &url.URL{Scheme: "https", Host: "api.example.test"}}
+	req := &http.Request{
+		URL:  &url.URL{Scheme: "https", Host: "other.example.test"},
+		Body: failingCloseBody{strings.NewReader("{}"), failure},
+	}
+	res, err := transport.RoundTrip(req)
+	if res != nil || !errors.Is(err, failure) || !strings.Contains(err.Error(), "configured API origin") {
+		t.Fatalf("got (%v, %v), want origin rejection with close error", res, err)
+	}
+}
+
 type cancelOnMarshal struct{ cancel context.CancelFunc }
 
 func (b cancelOnMarshal) MarshalJSON() ([]byte, error) {

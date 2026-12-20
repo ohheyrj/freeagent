@@ -152,7 +152,9 @@ func (c *Client) DoRequest(ctx context.Context, method, path string, body any, e
 		return nil, nil, err
 	}
 	if res.StatusCode == http.StatusUnauthorized && refresh != nil {
-		res.Body.Close()
+		if err := res.Body.Close(); err != nil {
+			return nil, nil, fmt.Errorf("close unauthorized response before token refresh: %w", err)
+		}
 		if err := c.waitForRefresh(ctx, refresh); err != nil {
 			return nil, nil, err
 		}
