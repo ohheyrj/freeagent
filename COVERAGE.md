@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 42.3% (22 of 52 API areas)**
+**Go SDK: 46.2% (24 of 52 API areas)**
 
 The percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -33,7 +33,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | Partial | [Invoices](https://dev.freeagent.com/docs/invoices) | Partial |
 | [Journal Sets](https://dev.freeagent.com/docs/journal_sets) | — | [MTD Income Tax Returns](https://dev.freeagent.com/docs/mtd_income_tax_returns) | — |
 | [Notes](https://dev.freeagent.com/docs/notes) | — | [OAuth](https://dev.freeagent.com/docs/oauth) | Code exchange and automatic refresh |
-| [Payroll](https://dev.freeagent.com/docs/payroll) | — | [Payroll Profiles](https://dev.freeagent.com/docs/payroll_profiles) | — |
+| [Payroll](https://dev.freeagent.com/docs/payroll) | Partial | [Payroll Profiles](https://dev.freeagent.com/docs/payroll_profiles) | — |
 | [Price List Items](https://dev.freeagent.com/docs/price_list_items) | — | [Profit & Loss](https://dev.freeagent.com/docs/profit_and_loss) | Partial |
 | [Projects](https://dev.freeagent.com/docs/projects) | Partial | [Properties](https://dev.freeagent.com/docs/properties) | — |
 | [Recurring Invoices](https://dev.freeagent.com/docs/recurring_invoices) | Partial | [Sales Tax](https://dev.freeagent.com/docs/sales_tax) | — |
@@ -88,6 +88,10 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `GET /invoices/:id` | `invoices.Get` | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `GET /invoices/:id/pdf` | `invoices.GetPDF` | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |
 | `POST /invoices` | `invoices.Create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. |
+| `GET /payroll/:year` | `payroll.List` | Returns periods and payments for the UK tax year ending in `year`. |
+| `GET /payroll/:year/:period` | `payroll.Get` | Fetches a zero-based period (0–11) including payslips. |
+| `PUT /payroll/:year/payments/:payment_date/mark_as_paid` | `payroll.SetPaymentStatus` | Pass `payroll.MarkAsPaid` to mark a payment as paid. |
+| `GET /payroll/:year/payments/:payment_date/mark_as_unpaid` | `payroll.SetPaymentStatus` | Pass `payroll.MarkAsUnpaid` to mark a payment as unpaid. This GET changes state. |
 | `GET /projects` | `projects.List` | Lists projects by view. |
 | `GET /projects/:id` | `projects.Get` | Fetches a project by internal ID, including its contact URL and currency. |
 | `GET /recurring_invoices` | `invoices.ListRecurring` | Paginates recurring invoice templates with optional view and contact filters. |

@@ -143,11 +143,24 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [contacts](contacts/) | List and retrieve contacts |
 | [expenses](expenses/) | List, retrieve and create expenses with optional receipts |
 | [invoices](invoices/) | List and retrieve invoices and recurring templates, download invoice PDFs and create drafts |
+| [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
 | [projects](projects/) | List projects by status and retrieve project details |
 | [tasks](tasks/) | List tasks across projects or filter by project ID |
 | [tax](tax/) | Corporation Tax, VAT and Self Assessment returns |
 | [timeslips](timeslips/) | List, create, update and delete time entries |
 | [users](users/) | List users and identify the authenticated user |
+
+### UK payroll
+
+Payroll requires a UK company and Tax and Limited Accounting access. Use the
+**ending year** of the tax year: `payroll.List(ctx, client, 2026)` returns both
+periods and payments for 2025/26. Periods are numbered 0–11, so
+`payroll.Get(ctx, client, 2026, 0)` returns the first period and its payslips.
+
+To change a payment's recorded status, pass its `DueOn` date (YYYY-MM-DD) to
+`payroll.SetPaymentStatus(ctx, client, 2026, payment.DueOn, payroll.MarkAsPaid)`.
+Use `payroll.MarkAsUnpaid` to reverse the status. Both calls change records and
+return the updated tax year.
 
 ### Recurring invoices
 
