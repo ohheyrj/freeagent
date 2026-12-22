@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 40.4% (21 of 52 API areas)**
+**Go SDK: 42.3% (22 of 52 API areas)**
 
 The percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -20,7 +20,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Attachments](https://dev.freeagent.com/docs/attachments) | Partial | [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | Partial |
 | [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Partial | [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | — |
 | [Bank Transaction Explanation Attachments](https://dev.freeagent.com/docs/bank_transaction_explanation_attachments) | Partial | [Bank Transaction Explanations](https://dev.freeagent.com/docs/bank_transaction_explanations) | Partial |
-| [Bank Transactions](https://dev.freeagent.com/docs/bank_transactions) | Partial | [Bills](https://dev.freeagent.com/docs/bills) | — |
+| [Bank Transactions](https://dev.freeagent.com/docs/bank_transactions) | Partial | [Bills](https://dev.freeagent.com/docs/bills) | Partial |
 | [Capital Asset Types](https://dev.freeagent.com/docs/capital_asset_types) | — | [Capital Assets](https://dev.freeagent.com/docs/capital_assets) | — |
 | [Cashflow](https://dev.freeagent.com/docs/cashflow) | — | [Categories](https://dev.freeagent.com/docs/categories) | Partial |
 | [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | — | [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — |
@@ -68,6 +68,11 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `GET /bank_transaction_explanations/:id/attachments` | `bank.ListTransactionExplanationAttachments` | Lists attachment metadata for one explanation by its internal ID. Does not download files. |
 | `POST /bank_transaction_explanations/:id/attachments` | `bank.CreateTransactionExplanationAttachment` | Uploads one file and returns the full attachment list. |
 | `PUT /bank_transaction_explanations/:id/attachments` | `bank.DeleteTransactionExplanationAttachment` | Removes one attachment. Does not expose other updates or remove all attachments. |
+| `GET /bills` | `bills.List` | Paginates bills by view, dates, update timestamp, contact or project. Set `NestedBillItems` to include line items. |
+| `GET /bills/:id` | `bills.Get` | Fetches a bill by internal numeric ID. |
+| `POST /bills` | `bills.Create` | Creates a bill with 1–40 items and an optional attachment. |
+| `PUT /bills/:id` | `bills.Update` | Updates selected fields and adds, edits or deletes individual line items. |
+| `DELETE /bills/:id` | `bills.Delete` | Deletes a bill by internal numeric ID. |
 | `GET /categories` | `categories.List` | Returns categories grouped by type; supports `sub_accounts=true`. |
 | `GET /company` | `company.GetInfo` | Fetches basic company information and annual accounting periods. |
 | `GET /company/business_categories` | `company.ListBusinessCategories` | Lists the names available for a company's business category. |

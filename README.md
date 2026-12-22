@@ -115,7 +115,7 @@ Canceling a request stops its wait for a shared token refresh. Rotation and
 on the HTTP client timeout (30 seconds if unset). A store should honour its
 context. Do not retry a canceled write without checking whether it succeeded.
 
-When creating an expense, draft invoice, timeslip or bank transaction explanation,
+When creating a bill, expense, draft invoice, timeslip or bank transaction explanation,
 the SDK uses the response URL first, then the `Location` header. If only the
 header is available, the result contains just the URL. The SDK does not fetch
 the resource automatically. If the response is malformed or contains neither
@@ -137,6 +137,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [accounting](accounting/) | Balance sheet, profit and loss, trial balance |
 | [attachments](attachments/) | Metadata and original file downloads up to 20 MiB |
 | [bank](bank/) | Accounts, transactions, explanations and their attachments |
+| [bills](bills/) | List, retrieve, create, update and delete supplier bills, including line items |
 | [categories](categories/) | Grouped accounting categories and subaccounts |
 | [company](company/) | Company details, business categories and tax timeline |
 | [contacts](contacts/) | List and retrieve contacts |
