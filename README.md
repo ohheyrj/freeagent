@@ -115,7 +115,7 @@ Canceling a request stops its wait for a shared token refresh. Rotation and
 on the HTTP client timeout (30 seconds if unset). A store should honour its
 context. Do not retry a canceled write without checking whether it succeeded.
 
-When creating a bill, expense, draft invoice, timeslip or bank transaction explanation,
+When creating a bill, expense, draft invoice, journal set, timeslip or bank transaction explanation,
 the SDK uses the response URL first, then the `Location` header. If only the
 header is available, the result contains just the URL. The SDK does not fetch
 the resource automatically. If the response is malformed or contains neither
@@ -143,11 +143,27 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [contacts](contacts/) | List and retrieve contacts |
 | [expenses](expenses/) | List, retrieve and create expenses with optional receipts |
 | [invoices](invoices/) | List and retrieve invoices and recurring templates, download invoice PDFs and create drafts |
+| [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
 | [projects](projects/) | List projects by status and retrieve project details |
 | [tasks](tasks/) | List tasks across projects or filter by project ID |
 | [tax](tax/) | Corporation Tax, VAT and Self Assessment returns |
 | [timeslips](timeslips/) | List, create, update and delete time entries |
 | [users](users/) | List users and identify the authenticated user |
+
+### Journal sets
+
+Journal sets require Tax, Accounting and Users access. Use `journalsets.List`
+with `journalsets.ListOptions{Tag: "MYAPP"}` to find tagged sets. **Tagged sets
+can only be edited via the API**, not in the FreeAgent app.
+
+For `journalsets.Create`, supply a date, description and entries with category
+URLs and signed decimal strings such as `"125.00"` and `"-125.00"`. The SDK checks
+that the total is exactly zero. For `journalsets.Update`, omit the entry URL to
+add a line, include it to edit a line, or pass the URL and `Destroy: true` to
+remove a line. FreeAgent checks the resulting balance.
+
+`journalsets.GetOpeningBalances(ctx, client)` returns opening entries and the
+read-only bank account and stock item balances.
 
 ### Recurring invoices
 
