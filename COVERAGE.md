@@ -1,6 +1,6 @@
 # FreeAgent API coverage
 
-**Go SDK: 46.2% (24 of 52 API areas)**
+**Go SDK: 48.1% (25 of 52 API areas)**
 
 The percentage counts API areas with at least one supported operation,
 including OAuth. It measures API areas covered, not individual endpoints.
@@ -31,7 +31,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Estimates](https://dev.freeagent.com/docs/estimates) | — | [Expenses](https://dev.freeagent.com/docs/expenses) | Partial |
 | [Final Accounts Reports](https://dev.freeagent.com/docs/final_accounts_reports) | — | [Hire Purchases](https://dev.freeagent.com/docs/hire_purchases) | — |
 | [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | Partial | [Invoices](https://dev.freeagent.com/docs/invoices) | Partial |
-| [Journal Sets](https://dev.freeagent.com/docs/journal_sets) | — | [MTD Income Tax Returns](https://dev.freeagent.com/docs/mtd_income_tax_returns) | — |
+| [Journal Sets](https://dev.freeagent.com/docs/journal_sets) | Partial | [MTD Income Tax Returns](https://dev.freeagent.com/docs/mtd_income_tax_returns) | — |
 | [Notes](https://dev.freeagent.com/docs/notes) | — | [OAuth](https://dev.freeagent.com/docs/oauth) | Code exchange and automatic refresh |
 | [Payroll](https://dev.freeagent.com/docs/payroll) | Partial | [Payroll Profiles](https://dev.freeagent.com/docs/payroll_profiles) | — |
 | [Price List Items](https://dev.freeagent.com/docs/price_list_items) | — | [Profit & Loss](https://dev.freeagent.com/docs/profit_and_loss) | Partial |
@@ -88,6 +88,12 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `GET /invoices/:id` | `invoices.Get` | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `GET /invoices/:id/pdf` | `invoices.GetPDF` | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |
 | `POST /invoices` | `invoices.Create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. |
+| `GET /journal_sets` | `journalsets.List` | Paginates sets by date range, update timestamp and tag. |
+| `GET /journal_sets/:id` | `journalsets.Get` | Fetches a set and its entries by internal ID. |
+| `GET /journal_sets/opening_balances` | `journalsets.GetOpeningBalances` | Returns opening entries plus bank and stock balances. |
+| `POST /journal_sets` | `journalsets.Create` | Posts a dated, balanced journal set. |
+| `PUT /journal_sets/:id` | `journalsets.Update` | Changes set fields or adds, edits and removes entries. |
+| `DELETE /journal_sets/:id` | `journalsets.Delete` | Removes a journal set. |
 | `GET /payroll/:year` | `payroll.List` | Returns periods and payments for the UK tax year ending in `year`. |
 | `GET /payroll/:year/:period` | `payroll.Get` | Fetches a zero-based period (0–11) including payslips. |
 | `PUT /payroll/:year/payments/:payment_date/mark_as_paid` | `payroll.SetPaymentStatus` | Pass `payroll.MarkAsPaid` to mark a payment as paid. |
