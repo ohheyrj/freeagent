@@ -142,12 +142,22 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [company](company/) | Company details, business categories and tax timeline |
 | [contacts](contacts/) | List and retrieve contacts |
 | [expenses](expenses/) | List, retrieve and create expenses with optional receipts |
-| [invoices](invoices/) | List and retrieve invoices, download PDFs and create drafts |
+| [invoices](invoices/) | List and retrieve invoices and recurring templates, download invoice PDFs and create drafts |
 | [projects](projects/) | List projects by status and retrieve project details |
 | [tasks](tasks/) | List tasks across projects or filter by project ID |
 | [tax](tax/) | Corporation Tax, VAT and Self Assessment returns |
 | [timeslips](timeslips/) | List, create, update and delete time entries |
 | [users](users/) | List users and identify the authenticated user |
+
+### Recurring invoices
+
+Use `invoices.ListRecurring(ctx, client, invoices.ListRecurringOptions{ContactID: "42"})`
+to list a contact's recurring invoice templates. Set `View` to `"draft"`, `"active"`
+or `"inactive"` to filter by status. The SDK handles pagination automatically.
+
+Use `invoices.GetRecurring(ctx, client, "7")` with the **template ID**, not the
+ID of a generated invoice. The result includes invoice fields such as `Reference`
+alongside `Frequency`, `RecurringStatus`, `NextRecursOn` and `RecurringEndDate`.
 
 ### Combine resource packages
 

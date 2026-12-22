@@ -160,3 +160,24 @@ type InvoicePaymentMethods struct {
 	Stripe                   *bool `json:"stripe,omitempty"`
 	Tyl                      *bool `json:"tyl,omitempty"`
 }
+
+// RecurringInvoice embeds the invoice details of a recurring template.
+// URL identifies the template. RecurringEndDate and NextRecursOn use YYYY-MM-DD.
+// An empty RecurringEndDate means the schedule continues indefinitely.
+type RecurringInvoice struct {
+	Invoice
+	Frequency        string `json:"frequency"`
+	RecurringStatus  string `json:"recurring_status"`
+	RecurringEndDate string `json:"recurring_end_date,omitempty"`
+	NextRecursOn     string `json:"next_recurs_on"`
+}
+
+// ListRecurringOptions filters recurring invoices by status and contact.
+type ListRecurringOptions struct {
+	// View selects "draft", "active" or "inactive".
+	// Empty uses FreeAgent's default.
+	View string
+
+	// ContactID is the internal numeric contact ID, not a resource URL.
+	ContactID string
+}

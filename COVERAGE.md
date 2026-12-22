@@ -36,7 +36,7 @@ A dash means no dedicated support. Generic SDK helpers such as
 | [Payroll](https://dev.freeagent.com/docs/payroll) | — | [Payroll Profiles](https://dev.freeagent.com/docs/payroll_profiles) | — |
 | [Price List Items](https://dev.freeagent.com/docs/price_list_items) | — | [Profit & Loss](https://dev.freeagent.com/docs/profit_and_loss) | Partial |
 | [Projects](https://dev.freeagent.com/docs/projects) | Partial | [Properties](https://dev.freeagent.com/docs/properties) | — |
-| [Recurring Invoices](https://dev.freeagent.com/docs/recurring_invoices) | — | [Sales Tax](https://dev.freeagent.com/docs/sales_tax) | — |
+| [Recurring Invoices](https://dev.freeagent.com/docs/recurring_invoices) | Partial | [Sales Tax](https://dev.freeagent.com/docs/sales_tax) | — |
 | [Sales Tax Periods](https://dev.freeagent.com/docs/sales_tax_periods) | — | [Self Assessment Returns](https://dev.freeagent.com/docs/self_assessment_returns) | — |
 | [Stock Items](https://dev.freeagent.com/docs/stock_items) | — | [Tasks](https://dev.freeagent.com/docs/tasks) | Partial |
 | [Timeslips](https://dev.freeagent.com/docs/timeslips) | Partial | [Tracking Groups](https://dev.freeagent.com/docs/tracking_groups) | — |
@@ -90,6 +90,8 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `POST /invoices` | `invoices.Create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. |
 | `GET /projects` | `projects.List` | Lists projects by view. |
 | `GET /projects/:id` | `projects.Get` | Fetches a project by internal ID, including its contact URL and currency. |
+| `GET /recurring_invoices` | `invoices.ListRecurring` | Paginates recurring invoice templates with optional view and contact filters. |
+| `GET /recurring_invoices/:id` | `invoices.GetRecurring` | Fetches invoice details and the schedule by internal template ID. |
 | `GET /tasks` | `tasks.List` | Lists tasks with an optional project filter. |
 | `GET /timeslips` | `timeslips.List` | Supports view, user, project, task, and date filters. |
 | `POST /timeslips` | `timeslips.Create` | Creates a time entry. |
