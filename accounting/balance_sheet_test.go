@@ -3,7 +3,7 @@ package accounting
 import (
 	"testing"
 
-	"github.com/ohheyrj/freeagent/internal/testutil"
+	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
 
 func TestGetBalanceSheet(t *testing.T) {

@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/url"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/internal/validate"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 // List returns all pages of tasks for a positive numeric project ID.

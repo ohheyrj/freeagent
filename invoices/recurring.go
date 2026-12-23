@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/internal/response"
-	"github.com/ohheyrj/freeagent/internal/validate"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/response"
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 // ListRecurring returns recurring invoices matching opts with automatic pagination.

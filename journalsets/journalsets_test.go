@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/internal/testutil"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
 
 const category = freeagent.DefaultBaseURL + "/categories/001"

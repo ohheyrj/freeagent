@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/internal/response"
-	"github.com/ohheyrj/freeagent/internal/validate"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/response"
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 // ListSelfAssessmentReturns lists Self Assessment returns for the specified

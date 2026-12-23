@@ -3,7 +3,7 @@ package categories
 import (
 	"testing"
 
-	"github.com/ohheyrj/freeagent/internal/testutil"
+	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
 
 func TestList(t *testing.T) {

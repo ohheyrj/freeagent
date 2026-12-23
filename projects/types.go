@@ -1,6 +1,6 @@
 package projects
 
-import "github.com/ohheyrj/freeagent/internal/validate"
+import "github.com/ohheyrj/go-freeagent/internal/validate"
 
 // Project describes a FreeAgent project. ContactURL identifies its associated contact.
 type Project struct {

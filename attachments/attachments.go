@@ -6,9 +6,9 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/internal/response"
-	"github.com/ohheyrj/freeagent/internal/validate"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/response"
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 const maxAttachmentSize = 20 << 20 // 20 MiB

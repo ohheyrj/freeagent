@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/internal/response"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/response"
 )
 
 // GetBalanceSheet returns account balances and totals as of opts.AsAtDate.

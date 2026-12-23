@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/go-freeagent"
 )
 
 // ListAccounts fetches bank accounts with automatic pagination. An empty

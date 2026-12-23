@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strconv"
 
-	envelope "github.com/ohheyrj/freeagent/internal/response"
+	envelope "github.com/ohheyrj/go-freeagent/internal/response"
 )
 
 // Paginate reads the array named by jsonKey from a FreeAgent collection at basePath. It

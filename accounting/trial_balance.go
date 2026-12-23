@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/go-freeagent"
 )
 
 // GetTrialBalanceSummary returns trial balance rows with automatic pagination.

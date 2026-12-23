@@ -1,6 +1,6 @@
 package contacts
 
-import "github.com/ohheyrj/freeagent/internal/validate"
+import "github.com/ohheyrj/go-freeagent/internal/validate"
 
 // Contact identifies a FreeAgent contact by its resource URL and name.
 type Contact struct {

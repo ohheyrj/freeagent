@@ -1,7 +1,7 @@
 # FreeAgent Go SDK
 
-[![CI](https://github.com/ohheyrj/freeagent/actions/workflows/ci.yml/badge.svg)](https://github.com/ohheyrj/freeagent/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/ohheyrj/freeagent.svg)](https://pkg.go.dev/github.com/ohheyrj/freeagent)
+[![CI](https://github.com/ohheyrj/go-freeagent/actions/workflows/ci.yml/badge.svg)](https://github.com/ohheyrj/go-freeagent/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/ohheyrj/go-freeagent.svg)](https://pkg.go.dev/github.com/ohheyrj/go-freeagent)
 
 A Go client for the [FreeAgent API](https://dev.freeagent.com/docs). It uses only
 Go’s standard library. This is an independent project, not affiliated with FreeAgent.
@@ -15,12 +15,17 @@ for the supported endpoints and their Go functions.
 Requires Go 1.27.5 or later. From a Go module, run:
 
 ```sh
-go get github.com/ohheyrj/freeagent@latest
+go get github.com/ohheyrj/go-freeagent@latest
 ```
 
-This README describes the current branch. If the latest tag predates the package
-split, use the [documentation for your installed version](https://pkg.go.dev/github.com/ohheyrj/freeagent)
-or pin the commit you are testing.
+The repository and module have been renamed. Until the first release with the
+new module path, replace `@latest` with `@` followed by a published commit hash
+that includes the rename. Older tags still declare the old module path.
+
+To migrate an existing application, replace the `github.com/ohheyrj/freeagent`
+prefix in all SDK imports with `github.com/ohheyrj/go-freeagent`, install the
+new module and run `go mod tidy`. The root package name remains `freeagent`,
+so calls such as `freeagent.NewClient` stay the same.
 
 ## Quick start
 
@@ -38,8 +43,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/projects"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/projects"
 )
 
 func main() {
@@ -236,7 +241,7 @@ page returns an error and no partial results.
 
 ## Migrating from the combined CLI and SDK
 
-- Import `github.com/ohheyrj/freeagent` instead of the old `/freeagent` subpackage.
+- Import `github.com/ohheyrj/go-freeagent` instead of the old `/freeagent` subpackage.
 - Replace `NewClient()` with `NewClient(cfg)` and `ExchangeAndSaveAuthorizationCode` with `ExchangeAuthorizationCode` plus application-managed storage.
 - Supply credentials through `freeagent.Config` rather than setting fields on `Client`. Read rotated tokens with `client.Tokens()`. To switch accounts, create a new client.
 - Replace the global `BaseURL` with `Config.BaseURL` and `client.ResourceURL`.

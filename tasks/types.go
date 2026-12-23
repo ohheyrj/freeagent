@@ -1,6 +1,6 @@
 package tasks
 
-import "github.com/ohheyrj/freeagent/internal/validate"
+import "github.com/ohheyrj/go-freeagent/internal/validate"
 
 // Task describes a FreeAgent task. ProjectURL identifies its associated project.
 type Task struct {
