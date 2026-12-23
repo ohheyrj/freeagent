@@ -82,3 +82,7 @@ func TestTaskID(t *testing.T) {
 		}
 	}
 }
+
+func TestDelete(t *testing.T) {
+	testutil.CheckDelete(t, Delete, "task ID", "42", "/tasks/42")
+}

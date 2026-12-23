@@ -171,3 +171,7 @@ func TestGetContentCancelDownload(t *testing.T) {
 		t.Fatalf("expected cancellation while downloading, got %v after %d requests", err, calls)
 	}
 }
+
+func TestDelete(t *testing.T) {
+	testutil.CheckDelete(t, Delete, "attachment ID", "42", "/attachments/42")
+}

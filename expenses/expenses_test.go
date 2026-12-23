@@ -243,3 +243,7 @@ func TestListRejectsInvalidProjectID(t *testing.T) {
 		t.Fatal("accepted zero project ID")
 	}
 }
+
+func TestDelete(t *testing.T) {
+	testutil.CheckDelete(t, Delete, "expense ID", "42", "/expenses/42")
+}

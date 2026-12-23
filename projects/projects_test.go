@@ -94,3 +94,7 @@ func TestGetRejectsInvalidID(t *testing.T) {
 		}
 	}
 }
+
+func TestDelete(t *testing.T) {
+	testutil.CheckDelete(t, Delete, "project ID", "42", "/projects/42")
+}

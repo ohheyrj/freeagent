@@ -1,4 +1,4 @@
-// Package bank lists FreeAgent bank accounts and transactions and manages
+// Package bank lists and deletes FreeAgent bank accounts and transactions and manages
 // transaction explanations and their attachments.
 //
 // Pass the same FreeAgent client to each operation. Use internal account,

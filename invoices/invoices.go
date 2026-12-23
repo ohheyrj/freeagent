@@ -11,9 +11,12 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
+
+const endpoint = "/invoices"
 
 // Get looks up an invoice by its internal numeric ID, not its reference.
 func Get(ctx context.Context, c *freeagent.Client, id string) (Invoice, error) {
@@ -119,4 +122,9 @@ func validInvoiceView(view string) bool {
 	default:
 		return invoiceMonthsView.MatchString(view)
 	}
+}
+
+// Delete removes an invoice by its internal numeric ID.
+func Delete(ctx context.Context, c *freeagent.Client, invoiceID string) error {
+	return resource.Delete(ctx, c, "invoice", endpoint, invoiceID)
 }

@@ -123,3 +123,7 @@ func TestContactID(t *testing.T) {
 		}
 	}
 }
+
+func TestDelete(t *testing.T) {
+	testutil.CheckDelete(t, Delete, "contact ID", "42", "/contacts/42")
+}

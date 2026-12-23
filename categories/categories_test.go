@@ -60,3 +60,14 @@ func TestListRequiresCategoryGroup(t *testing.T) {
 		t.Errorf("empty group: got %v, %v", got, err)
 	}
 }
+
+func TestDelete(t *testing.T) {
+	for _, code := range []string{"001", "750-1"} {
+		testutil.CheckDelete(t, Delete, "nominal code", code, "/categories/"+code)
+	}
+	for _, code := range []string{"1-", "1-2-3", "abc"} {
+		if err := Delete(t.Context(), testutil.NoRequests(t), code); err == nil {
+			t.Errorf("accepted nominal code %q", code)
+		}
+	}
+}

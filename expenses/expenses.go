@@ -7,9 +7,12 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
+
+const endpoint = "/expenses"
 
 // List returns expenses matching opts with automatic pagination.
 // Pass ListOptions{} to use FreeAgent's default view with no
@@ -106,4 +109,9 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Expen
 		Expense CreateOptions `json:"expense"`
 	}{Expense: opts}
 	return create.Post[Expense](ctx, c, "/expenses", "expense", payload)
+}
+
+// Delete removes an expense by its internal numeric ID.
+func Delete(ctx context.Context, c *freeagent.Client, expenseID string) error {
+	return resource.Delete(ctx, c, "expense", endpoint, expenseID)
 }

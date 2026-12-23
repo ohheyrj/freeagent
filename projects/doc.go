@@ -1,2 +1,2 @@
-// Package projects retrieves FreeAgent projects and lists them by status.
+// Package projects lists, retrieves and deletes FreeAgent projects.
 package projects

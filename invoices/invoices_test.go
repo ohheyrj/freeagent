@@ -281,3 +281,7 @@ func TestCreateResponseErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestDelete(t *testing.T) {
+	testutil.CheckDelete(t, Delete, "invoice ID", "42", "/invoices/42")
+}
