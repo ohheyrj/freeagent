@@ -1,51 +1,90 @@
 # FreeAgent API coverage
 
-**Go SDK: 48.1% (25 of 52 API areas)**
-
-The percentage counts API areas with at least one supported operation,
-including OAuth. It measures API areas covered, not individual endpoints.
+| Measure | Go SDK |
+| --- | --- |
+| API areas with dedicated support | **25 of 49 (51.0%)** — 7 complete, 18 partial |
+| Documented endpoints supported | **61 of 219 (27.9%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
-The first table lists every API resource area in the
-[official FreeAgent API index](https://dev.freeagent.com/docs), plus OAuth.
-**Partial** means at least one operation is supported, not the entire API.
-A dash means no dedicated support. Generic SDK helpers such as
-`Client.APIRequest`, `Client.DoRequest`, and `Paginate` do not count as coverage.
+The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
+cover 52 pages here. Of these, 49 describe distinct API areas. Currencies and
+Depreciation Profiles are reference material. Self Assessment Returns links to
+Income Tax Returns, so those endpoints count only once.
 
 ## API resource coverage
 
-| FreeAgent API documentation | Go SDK | FreeAgent API documentation | Go SDK |
-| --- | --- | --- | --- |
-| [Account Locks](https://dev.freeagent.com/docs/account_locks) | — | [Accountancy Practice API](https://dev.freeagent.com/docs/accountancy_practice_api) | — |
-| [Attachments](https://dev.freeagent.com/docs/attachments) | Partial | [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | Partial |
-| [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Partial | [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | — |
-| [Bank Transaction Explanation Attachments](https://dev.freeagent.com/docs/bank_transaction_explanation_attachments) | Partial | [Bank Transaction Explanations](https://dev.freeagent.com/docs/bank_transaction_explanations) | Partial |
-| [Bank Transactions](https://dev.freeagent.com/docs/bank_transactions) | Partial | [Bills](https://dev.freeagent.com/docs/bills) | Partial |
-| [Capital Asset Types](https://dev.freeagent.com/docs/capital_asset_types) | — | [Capital Assets](https://dev.freeagent.com/docs/capital_assets) | — |
-| [Cashflow](https://dev.freeagent.com/docs/cashflow) | — | [Categories](https://dev.freeagent.com/docs/categories) | Partial |
-| [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | — | [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — |
-| [Company](https://dev.freeagent.com/docs/company) | Partial | [Contacts](https://dev.freeagent.com/docs/contacts) | Partial |
-| [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | Partial | [Credit Note Reconciliations](https://dev.freeagent.com/docs/credit_note_reconciliations) | — |
-| [Credit Notes](https://dev.freeagent.com/docs/credit_notes) | — | [Currencies](https://dev.freeagent.com/docs/currencies) | — |
-| [Depreciation Profiles](https://dev.freeagent.com/docs/depreciation_profiles) | — | [Email Addresses](https://dev.freeagent.com/docs/email_addresses) | — |
-| [Estimates](https://dev.freeagent.com/docs/estimates) | — | [Expenses](https://dev.freeagent.com/docs/expenses) | Partial |
-| [Final Accounts Reports](https://dev.freeagent.com/docs/final_accounts_reports) | — | [Hire Purchases](https://dev.freeagent.com/docs/hire_purchases) | — |
-| [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | Partial | [Invoices](https://dev.freeagent.com/docs/invoices) | Partial |
-| [Journal Sets](https://dev.freeagent.com/docs/journal_sets) | Partial | [MTD Income Tax Returns](https://dev.freeagent.com/docs/mtd_income_tax_returns) | — |
-| [Notes](https://dev.freeagent.com/docs/notes) | — | [OAuth](https://dev.freeagent.com/docs/oauth) | Code exchange and automatic refresh |
-| [Payroll](https://dev.freeagent.com/docs/payroll) | Partial | [Payroll Profiles](https://dev.freeagent.com/docs/payroll_profiles) | — |
-| [Price List Items](https://dev.freeagent.com/docs/price_list_items) | — | [Profit & Loss](https://dev.freeagent.com/docs/profit_and_loss) | Partial |
-| [Projects](https://dev.freeagent.com/docs/projects) | Partial | [Properties](https://dev.freeagent.com/docs/properties) | — |
-| [Recurring Invoices](https://dev.freeagent.com/docs/recurring_invoices) | Partial | [Sales Tax](https://dev.freeagent.com/docs/sales_tax) | — |
-| [Sales Tax Periods](https://dev.freeagent.com/docs/sales_tax_periods) | — | [Self Assessment Returns](https://dev.freeagent.com/docs/self_assessment_returns) | — |
-| [Stock Items](https://dev.freeagent.com/docs/stock_items) | — | [Tasks](https://dev.freeagent.com/docs/tasks) | Partial |
-| [Timeslips](https://dev.freeagent.com/docs/timeslips) | Partial | [Tracking Groups](https://dev.freeagent.com/docs/tracking_groups) | — |
-| [Transactions](https://dev.freeagent.com/docs/transactions) | — | [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | Partial |
-| [Users](https://dev.freeagent.com/docs/users) | Partial | [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | Partial |
+**Complete** means the SDK supports every documented endpoint in that area,
+**Partial** means it supports some, and **—** means none. Counts show supported
+endpoints over documented endpoints. Complete does not imply support for every
+field, filter or workflow. See [Supported operations](#supported-operations)
+for individual limitations.
 
-The [Self Assessment Returns](https://dev.freeagent.com/docs/self_assessment_returns)
-page points to Income Tax Returns; its operations are counted only under Income
-Tax Returns above.
+| FreeAgent API documentation | Go SDK | Missing operations |
+| --- | --- | --- |
+| [Account Locks](https://dev.freeagent.com/docs/account_locks) | — (0/3) | all |
+| [Accountancy Practice API](https://dev.freeagent.com/docs/accountancy_practice_api) | — (0/5) | all |
+| [Attachments](https://dev.freeagent.com/docs/attachments) | Partial (1/2) | Delete |
+| [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | Partial (1/2) | Get opening balances |
+| [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Partial (1/5) | Get, create, update, delete |
+| [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | — (0/2) | all |
+| [Bank Transaction Explanation Attachments](https://dev.freeagent.com/docs/bank_transaction_explanation_attachments) | Partial (3/4) | Delete all attachments |
+| [Bank Transaction Explanations](https://dev.freeagent.com/docs/bank_transaction_explanations) | Complete (5/5) | None |
+| [Bank Transactions](https://dev.freeagent.com/docs/bank_transactions) | Partial (2/4) | Upload a bank statement, delete a transaction |
+| [Bills](https://dev.freeagent.com/docs/bills) | Complete (5/5) | None |
+| [Capital Asset Types](https://dev.freeagent.com/docs/capital_asset_types) | — (0/5) | all |
+| [Capital Assets](https://dev.freeagent.com/docs/capital_assets) | — (0/2) | all |
+| [Cashflow](https://dev.freeagent.com/docs/cashflow) | — (0/1) | all |
+| [Categories](https://dev.freeagent.com/docs/categories) | Partial (1/5) | Get, create, update, delete |
+| [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | — (0/1) | all |
+| [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — (0/2) | all |
+| [Company](https://dev.freeagent.com/docs/company) | Complete (3/3) | None |
+| [Contacts](https://dev.freeagent.com/docs/contacts) | Partial (2/5) | Create, update, delete |
+| [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | Partial (2/6) | Mark return as filed, unfiled, paid or unpaid |
+| [Credit Note Reconciliations](https://dev.freeagent.com/docs/credit_note_reconciliations) | — (0/5) | all |
+| [Credit Notes](https://dev.freeagent.com/docs/credit_notes) | — (0/9) | all |
+| [Currencies](https://dev.freeagent.com/docs/currencies) | Reference only | N/A |
+| [Depreciation Profiles](https://dev.freeagent.com/docs/depreciation_profiles) | Reference only | N/A |
+| [Email Addresses](https://dev.freeagent.com/docs/email_addresses) | — (0/1) | all |
+| [Estimates](https://dev.freeagent.com/docs/estimates) | — (0/19) | all |
+| [Expenses](https://dev.freeagent.com/docs/expenses) | Partial (3/6) | Update, delete, get mileage settings |
+| [Final Accounts Reports](https://dev.freeagent.com/docs/final_accounts_reports) | — (0/4) | all |
+| [Hire Purchases](https://dev.freeagent.com/docs/hire_purchases) | — (0/2) | all |
+| [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | Partial (2/6) | Mark return as filed or unfiled; mark payment as paid or unpaid |
+| [Invoices](https://dev.freeagent.com/docs/invoices) | Partial (4/18) | Update, delete, duplicate, email, collect by Direct Debit, get timeline; mark as sent, scheduled, draft or cancelled; convert to credit note; get, set or delete default additional text |
+| [Journal Sets](https://dev.freeagent.com/docs/journal_sets) | Complete (6/6) | None |
+| [MTD Income Tax Returns](https://dev.freeagent.com/docs/mtd_income_tax_returns) | — (0/7) | all |
+| [Notes](https://dev.freeagent.com/docs/notes) | — (0/5) | all |
+| [OAuth](https://dev.freeagent.com/docs/oauth) | Partial (1/2) | Open browser authorisation page (handled by the application) |
+| [Payroll](https://dev.freeagent.com/docs/payroll) | Complete (4/4) | None |
+| [Payroll Profiles](https://dev.freeagent.com/docs/payroll_profiles) | — (0/1) | all |
+| [Price List Items](https://dev.freeagent.com/docs/price_list_items) | — (0/5) | all |
+| [Profit & Loss](https://dev.freeagent.com/docs/profit_and_loss) | Complete (1/1) | None |
+| [Projects](https://dev.freeagent.com/docs/projects) | Partial (2/5) | Create, update, delete |
+| [Properties](https://dev.freeagent.com/docs/properties) | — (0/5) | all |
+| [Recurring Invoices](https://dev.freeagent.com/docs/recurring_invoices) | Complete (2/2) | None |
+| [Sales Tax](https://dev.freeagent.com/docs/sales_tax) | — (0/1) | all |
+| [Sales Tax Periods](https://dev.freeagent.com/docs/sales_tax_periods) | — (0/5) | all |
+| [Self Assessment Returns](https://dev.freeagent.com/docs/self_assessment_returns) | Alias of Income Tax Returns | N/A |
+| [Stock Items](https://dev.freeagent.com/docs/stock_items) | — (0/2) | all |
+| [Tasks](https://dev.freeagent.com/docs/tasks) | Partial (1/5) | Get, create, update, delete |
+| [Timeslips](https://dev.freeagent.com/docs/timeslips) | Partial (4/7) | Get, start timer, stop timer |
+| [Tracking Groups](https://dev.freeagent.com/docs/tracking_groups) | — (0/2) | all |
+| [Transactions](https://dev.freeagent.com/docs/transactions) | — (0/2) | all |
+| [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | Partial (1/2) | Get opening balances |
+| [Users](https://dev.freeagent.com/docs/users) | Partial (2/7) | Get by ID, create, update, delete, update personal profile |
+| [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | Partial (2/6) | Mark return as filed or unfiled; mark payment as paid or unpaid |
+
+### How endpoints are counted
+
+- Count each HTTP method and path once per area. Query filters, payload variants
+  and multiple SDK helpers for the same endpoint do not add endpoints.
+- Count only dedicated SDK support. Generic `Client.APIRequest`, `Client.DoRequest`
+  and `Paginate` are excluded. These figures do not measure Go test coverage.
+- OAuth code exchange and refresh share `POST /token_endpoint`. The application
+  opens `GET /approve_app`, so only one of the two OAuth endpoints is covered.
+- The Tasks documentation shows `DELETE /users/:id` under “Delete a task”.
+  The count treats task deletion as a separate documented operation from user
+  deletion, not as guidance to use that URL.
 
 ## Supported operations
 
