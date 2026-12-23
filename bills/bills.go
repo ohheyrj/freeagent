@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/internal/create"
-	"github.com/ohheyrj/freeagent/internal/response"
-	"github.com/ohheyrj/freeagent/internal/validate"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/response"
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 // List returns bills matching opts with automatic pagination. Pass

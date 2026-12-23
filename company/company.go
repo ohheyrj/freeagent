@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/internal/response"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/response"
 )
 
 // GetInfo fetches basic information about the authenticated company.

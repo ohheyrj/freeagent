@@ -1,6 +1,6 @@
 package users
 
-import "github.com/ohheyrj/freeagent/internal/validate"
+import "github.com/ohheyrj/go-freeagent/internal/validate"
 
 // User identifies a FreeAgent user by resource URL and name.
 type User struct {

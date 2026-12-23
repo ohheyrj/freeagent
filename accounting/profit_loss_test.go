@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ohheyrj/freeagent/internal/testutil"
+	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
 
 func TestGetProfitAndLossSummary(t *testing.T) {

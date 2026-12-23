@@ -4,7 +4,7 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/ohheyrj/freeagent/internal/testutil"
+	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
 
 const userFixture = `{"url":"https://api.freeagent.com/v2/users/119","first_name":"Sam","last_name":"Lee"}`
