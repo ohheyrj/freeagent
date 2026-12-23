@@ -5,9 +5,12 @@ import (
 	"fmt"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
+
+const endpoint = "/projects"
 
 // List returns all pages of projects for the given view. Use "active", "completed",
 // "cancelled", or "hidden". An empty view uses the FreeAgent default.
@@ -49,4 +52,9 @@ func Get(ctx context.Context, c *freeagent.Client, projectID string) (Project, e
 		return Project{}, fmt.Errorf("fetch project: %w", err)
 	}
 	return result, nil
+}
+
+// Delete removes a project by its internal numeric ID.
+func Delete(ctx context.Context, c *freeagent.Client, projectID string) error {
+	return resource.Delete(ctx, c, "project", endpoint, projectID)
 }

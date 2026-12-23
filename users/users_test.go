@@ -72,3 +72,7 @@ func TestMalformedResponses(t *testing.T) {
 		t.Error("FetchNames accepted malformed JSON")
 	}
 }
+
+func TestDelete(t *testing.T) {
+	testutil.CheckDelete(t, Delete, "user ID", "42", "/users/42")
+}

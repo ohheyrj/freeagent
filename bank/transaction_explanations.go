@@ -8,6 +8,7 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
@@ -142,15 +143,7 @@ func UpdateTransactionExplanation(ctx context.Context, c *freeagent.Client, expl
 // DeleteTransactionExplanation removes an explanation without deleting the
 // underlying bank transaction. Pass the internal numeric explanation ID.
 func DeleteTransactionExplanation(ctx context.Context, c *freeagent.Client, explanationID string) error {
-	if err := validate.ID("explanation", explanationID); err != nil {
-		return err
-	}
-
-	endpoint := "/bank_transaction_explanations/" + explanationID
-	if err := c.APIRequest(ctx, http.MethodDelete, endpoint, nil, nil); err != nil {
-		return fmt.Errorf("delete bank transaction explanation: %w", err)
-	}
-	return nil
+	return resource.Delete(ctx, c, "bank transaction explanation", "/bank_transaction_explanations", explanationID)
 }
 
 // GetTransactionExplanation fetches a single explanation by its
@@ -169,4 +162,17 @@ func GetTransactionExplanation(ctx context.Context, c *freeagent.Client, explana
 		)
 	}
 	return result, nil
+}
+
+// DeleteAllTransactionExplanationAttachments removes all files from an explanation
+// without deleting the explanation. To remove just one file, use [DeleteTransactionExplanationAttachment].
+func DeleteAllTransactionExplanationAttachments(ctx context.Context, c *freeagent.Client, explanationID string) error {
+	if err := validate.ID("explanation", explanationID); err != nil {
+		return err
+	}
+	endpoint := "/bank_transaction_explanations/" + explanationID + "/attachments"
+	if err := c.APIRequest(ctx, http.MethodDelete, endpoint, nil, nil); err != nil {
+		return fmt.Errorf("delete all bank transaction explanation attachments: %w", err)
+	}
+	return nil
 }

@@ -1,3 +1,2 @@
-// Package contacts retrieves individual FreeAgent contacts and lists contacts
-// by view, including clients, suppliers and hidden contacts.
+// Package contacts lists, retrieves and deletes FreeAgent contacts.
 package contacts

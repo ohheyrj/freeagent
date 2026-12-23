@@ -6,6 +6,7 @@ import (
 	"net/url"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
@@ -68,4 +69,10 @@ func GetTransaction(ctx context.Context, c *freeagent.Client, id string) (Transa
 	endpoint := "/bank_transactions/" + id
 
 	return response.Get[Transaction](ctx, c, endpoint, "bank_transaction", transactionHeaders)
+}
+
+// DeleteTransaction removes a fully unexplained bank transaction by internal ID.
+// FreeAgent documents a singular path for deletion, unlike the read endpoints.
+func DeleteTransaction(ctx context.Context, c *freeagent.Client, transactionID string) error {
+	return resource.Delete(ctx, c, "bank transaction", "/bank_transaction", transactionID)
 }

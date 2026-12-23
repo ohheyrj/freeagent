@@ -8,6 +8,7 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
@@ -107,12 +108,5 @@ func Update(ctx context.Context, c *freeagent.Client, billID string, opts Update
 
 // Delete removes a bill by its internal numeric ID without prompting for confirmation.
 func Delete(ctx context.Context, c *freeagent.Client, billID string) error {
-	if err := validate.ID("bill", billID); err != nil {
-		return err
-	}
-
-	if err := c.APIRequest(ctx, http.MethodDelete, "/bills/"+billID, nil, nil); err != nil {
-		return fmt.Errorf("delete bill: %w", err)
-	}
-	return nil
+	return resource.Delete(ctx, c, "bill", "/bills", billID)
 }

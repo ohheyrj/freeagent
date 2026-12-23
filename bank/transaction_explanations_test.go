@@ -565,3 +565,7 @@ func TestBankListRejectsInvalidIDs(t *testing.T) {
 		}
 	}
 }
+
+func TestDeleteAllTransactionExplanationAttachments(t *testing.T) {
+	testutil.CheckDelete(t, DeleteAllTransactionExplanationAttachments, "explanation ID", "42", "/bank_transaction_explanations/42/attachments")
+}

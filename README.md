@@ -140,21 +140,32 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | Package | Operations |
 | --- | --- |
 | [accounting](accounting/) | Balance sheet, profit and loss, trial balance |
-| [attachments](attachments/) | Metadata and original file downloads up to 20 MiB |
-| [bank](bank/) | Accounts, transactions, explanations and their attachments |
+| [attachments](attachments/) | Retrieve metadata, download files up to 20 MiB and delete attachments |
+| [bank](bank/) | List and delete accounts and transactions; manage explanations and their attachments |
 | [bills](bills/) | List, retrieve, create, update and delete supplier bills, including line items |
-| [categories](categories/) | Grouped accounting categories and subaccounts |
+| [categories](categories/) | List grouped categories and subaccounts; delete empty user-created categories |
 | [company](company/) | Company details, business categories and tax timeline |
-| [contacts](contacts/) | List and retrieve contacts |
-| [expenses](expenses/) | List, retrieve and create expenses with optional receipts |
-| [invoices](invoices/) | List and retrieve invoices and recurring templates, download invoice PDFs and create drafts |
+| [contacts](contacts/) | List, retrieve and delete contacts |
+| [expenses](expenses/) | List, retrieve, create and delete expenses with optional receipts |
+| [invoices](invoices/) | List and retrieve invoices and recurring templates, download PDFs, create drafts and delete invoices |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
-| [projects](projects/) | List projects by status and retrieve project details |
-| [tasks](tasks/) | List tasks across projects or filter by project ID |
+| [projects](projects/) | List projects by status, retrieve details and delete projects |
+| [tasks](tasks/) | List tasks across projects or filter by project ID; delete tasks |
 | [tax](tax/) | Corporation Tax, VAT and Self Assessment returns |
 | [timeslips](timeslips/) | List, create, update and delete time entries |
-| [users](users/) | List users and identify the authenticated user |
+| [users](users/) | List and delete users and identify the authenticated user |
+
+### Deleting resources
+
+Delete functions send the request without prompting. Confirm the target in your
+application first. Pass an internal numeric ID, not a resource URL or invoice
+reference. For `categories.Delete`, pass the nominal code as a string so leading
+zeros are preserved.
+
+Use `bank.DeleteTransactionExplanationAttachment` for one file and
+`bank.DeleteAllTransactionExplanationAttachments` for every file on that
+explanation. Neither deletes the explanation itself.
 
 ### Journal sets
 

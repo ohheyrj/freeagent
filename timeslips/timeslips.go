@@ -8,6 +8,7 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
@@ -137,11 +138,7 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 
 // Delete deletes a time entry by positive numeric ID without prompting for confirmation.
 func Delete(ctx context.Context, c *freeagent.Client, id string) error {
-	endpoint, err := timeslipEndpoint(id)
-	if err != nil {
-		return err
-	}
-	return c.APIRequest(ctx, http.MethodDelete, endpoint, nil, nil)
+	return resource.Delete(ctx, c, "timeslip", "/timeslips", id)
 }
 
 func timeslipEndpoint(id string) (string, error) {

@@ -5,8 +5,11 @@ import (
 	"fmt"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 )
+
+const endpoint = "/users"
 
 // List returns users visible to the authenticated account.
 func List(ctx context.Context, c *freeagent.Client) ([]User, error) {
@@ -44,4 +47,9 @@ func CurrentID(ctx context.Context, c *freeagent.Client) (string, error) {
 		return "", err
 	}
 	return user.ID()
+}
+
+// Delete removes an user by its internal numeric ID.
+func Delete(ctx context.Context, c *freeagent.Client, userID string) error {
+	return resource.Delete(ctx, c, "user", endpoint, userID)
 }

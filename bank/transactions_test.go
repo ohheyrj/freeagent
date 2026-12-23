@@ -126,3 +126,7 @@ func TestTransactionReadErrors(t *testing.T) {
 		t.Errorf("expected failed lookup, got %v, %v", got, err)
 	}
 }
+
+func TestDeleteTransaction(t *testing.T) {
+	testutil.CheckDelete(t, DeleteTransaction, "bank transaction ID", "42", "/bank_transaction/42")
+}

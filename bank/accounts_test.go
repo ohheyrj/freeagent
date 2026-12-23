@@ -41,3 +41,7 @@ func TestListAccountsRejectsInvalidView(t *testing.T) {
 		t.Fatal("expected an error for invalid view")
 	}
 }
+
+func TestDeleteAccount(t *testing.T) {
+	testutil.CheckDelete(t, DeleteAccount, "bank account ID", "42", "/bank_accounts/42")
+}

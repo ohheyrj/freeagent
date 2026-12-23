@@ -8,6 +8,7 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
@@ -85,11 +86,5 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 
 // Delete removes a journal set and its entries by internal numeric set ID.
 func Delete(ctx context.Context, c *freeagent.Client, id string) error {
-	if err := validate.ID("journal set", id); err != nil {
-		return err
-	}
-	if err := c.APIRequest(ctx, http.MethodDelete, endpoint+"/"+id, nil, nil); err != nil {
-		return fmt.Errorf("delete journal set: %w", err)
-	}
-	return nil
+	return resource.Delete(ctx, c, "journal set", endpoint, id)
 }

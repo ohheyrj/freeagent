@@ -5,9 +5,12 @@ import (
 	"fmt"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
+
+const endpoint = "/contacts"
 
 // Get fetches a contact by its positive numeric ID, not its resource URL.
 func Get(ctx context.Context, c *freeagent.Client, contactID string) (Contact, error) {
@@ -37,4 +40,9 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Contact
 	}
 
 	return freeagent.Paginate[Contact](ctx, c, endpoint, "contacts")
+}
+
+// Delete removes a contact by its internal numeric ID.
+func Delete(ctx context.Context, c *freeagent.Client, contactID string) error {
+	return resource.Delete(ctx, c, "contact", endpoint, contactID)
 }
