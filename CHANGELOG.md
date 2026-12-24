@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.13.0](https://github.com/ohheyrj/go-freeagent/compare/v0.12.0...v0.13.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* rename Go module to github.com/ohheyrj/go-freeagent ([#50](https://github.com/ohheyrj/go-freeagent/issues/50))
+
+### Features
+
+* add bills package with CRUD operations and nested line items ([#44](https://github.com/ohheyrj/go-freeagent/issues/44)) ([f6836da](https://github.com/ohheyrj/go-freeagent/commit/f6836da3ea5b43593a8b431a4f50b6d05cb26ef4))
+* add delete support across resource packages ([#51](https://github.com/ohheyrj/go-freeagent/issues/51)) ([3ea165c](https://github.com/ohheyrj/go-freeagent/commit/3ea165ca7a134c9437131b5d622a7b0aaf79f725))
+* add journal sets and opening balances support ([#48](https://github.com/ohheyrj/go-freeagent/issues/48)) ([6b34932](https://github.com/ohheyrj/go-freeagent/commit/6b34932b454c2cec2962cdcf2b60df8580477c62))
+* add missing GET operations across resource packages ([#52](https://github.com/ohheyrj/go-freeagent/issues/52)) ([31950cf](https://github.com/ohheyrj/go-freeagent/commit/31950cf238b294ad6e035a537d6a7e7078933bed))
+* add recurring invoice listing and retrieval ([#45](https://github.com/ohheyrj/go-freeagent/issues/45)) ([aba4260](https://github.com/ohheyrj/go-freeagent/commit/aba42601e5415772f87ef903efe5437ce76d69c0))
+* add UK payroll support and shared date validation ([#47](https://github.com/ohheyrj/go-freeagent/issues/47)) ([443baa8](https://github.com/ohheyrj/go-freeagent/commit/443baa80341e5e21ff1c2692bccff9c6486d715a))
+
+
+### Code Refactoring
+
+* rename Go module to github.com/ohheyrj/go-freeagent ([#50](https://github.com/ohheyrj/go-freeagent/issues/50)) ([014ce5e](https://github.com/ohheyrj/go-freeagent/commit/014ce5e2d593c7f110d3ba6cfa376845c3827f76))
+
 ## [0.12.0](https://github.com/ohheyrj/go-freeagent/compare/v0.11.0...v0.12.0) (2026-12-20)
 
 
