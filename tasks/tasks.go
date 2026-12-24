@@ -6,27 +6,25 @@ import (
 	"net/url"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
-const tasksEndpoint = "/tasks"
-const endpoint = "/tasks"
-
 // List returns all pages of tasks for a positive numeric project ID.
 // Pass an empty string to list tasks across projects.
 func List(ctx context.Context, c *freeagent.Client, projectID string) ([]Task, error) {
-	endpoint := "/tasks"
+	path := endpoint.Tasks
 	if projectID != "" {
 		if err := validate.ID("project", projectID); err != nil {
 			return nil, err
 		}
 		query := url.Values{}
-		query.Set("project", c.ResourceURL("/projects/"+projectID))
-		endpoint += "?" + query.Encode()
+		query.Set("project", c.ResourceURL(endpoint.Projects+"/"+projectID))
+		path += "?" + query.Encode()
 	}
-	return freeagent.Paginate[Task](ctx, c, endpoint, "tasks")
+	return freeagent.Paginate[Task](ctx, c, path, "tasks")
 }
 
 // FetchNames lists tasks across projects and maps each task URL to its name.
@@ -44,7 +42,7 @@ func FetchNames(ctx context.Context, c *freeagent.Client) (map[string]string, er
 
 // Delete removes a task by its internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, taskID string) error {
-	return resource.Delete(ctx, c, "task", endpoint, taskID)
+	return resource.Delete(ctx, c, "task", endpoint.Tasks, taskID)
 }
 
 // Get fetches a task by its internal numeric ID, not its resource URL.
@@ -53,7 +51,7 @@ func Get(ctx context.Context, c *freeagent.Client, taskID string) (Task, error) 
 		return Task{}, err
 	}
 
-	path := tasksEndpoint + "/" + taskID
+	path := endpoint.Tasks + "/" + taskID
 
 	result, err := response.Get[Task](ctx, c, path, "task")
 	if err != nil {

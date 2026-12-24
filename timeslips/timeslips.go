@@ -8,12 +8,11 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
-
-const timeslipsEndpoint = "/timeslips"
 
 // List returns time entries matching opts. Pass ListOptions{} to use the
 // default view with no additional filters. Non-empty user, project, and task
@@ -33,19 +32,19 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Timesli
 		if err := validate.ID("user", opts.UserID); err != nil {
 			return nil, err
 		}
-		query.Set("user", c.ResourceURL("/users/"+opts.UserID))
+		query.Set("user", c.ResourceURL(endpoint.Users+"/"+opts.UserID))
 	}
 	if opts.ProjectID != "" {
 		if err := validate.ID("project", opts.ProjectID); err != nil {
 			return nil, err
 		}
-		query.Set("project", c.ResourceURL("/projects/"+opts.ProjectID))
+		query.Set("project", c.ResourceURL(endpoint.Projects+"/"+opts.ProjectID))
 	}
 	if opts.TaskID != "" {
 		if err := validate.ID("task", opts.TaskID); err != nil {
 			return nil, err
 		}
-		query.Set("task", c.ResourceURL("/tasks/"+opts.TaskID))
+		query.Set("task", c.ResourceURL(endpoint.Tasks+"/"+opts.TaskID))
 	}
 	if opts.FromDate != "" {
 		query.Set("from_date", opts.FromDate)
@@ -54,11 +53,11 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Timesli
 		query.Set("to_date", opts.ToDate)
 	}
 
-	endpoint := "/timeslips"
+	path := endpoint.Timeslips
 	if len(query) > 0 {
-		endpoint += "?" + query.Encode()
+		path += "?" + query.Encode()
 	}
-	return freeagent.Paginate[Timeslip](ctx, c, endpoint, "timeslips")
+	return freeagent.Paginate[Timeslip](ctx, c, path, "timeslips")
 }
 
 // Create creates a time entry and returns the saved timeslip.
@@ -76,9 +75,9 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Times
 	}
 
 	fields := map[string]string{
-		"user":     c.ResourceURL("/users/" + opts.UserID),
-		"project":  c.ResourceURL("/projects/" + opts.ProjectID),
-		"task":     c.ResourceURL("/tasks/" + opts.TaskID),
+		"user":     c.ResourceURL(endpoint.Users + "/" + opts.UserID),
+		"project":  c.ResourceURL(endpoint.Projects + "/" + opts.ProjectID),
+		"task":     c.ResourceURL(endpoint.Tasks + "/" + opts.TaskID),
 		"dated_on": opts.DatedOn,
 		"hours":    opts.Hours,
 	}
@@ -86,14 +85,14 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Times
 		fields["comment"] = opts.Comment
 	}
 	payload := map[string]map[string]string{"timeslip": fields}
-	return create.Post[Timeslip](ctx, c, "/timeslips", "timeslip", payload)
+	return create.Post[Timeslip](ctx, c, endpoint.Timeslips, "timeslip", payload)
 }
 
 // Update updates a time entry by positive numeric ID and returns the saved timeslip.
 // At least one field is required. Non-nil user, project, and task IDs must
 // point to positive numeric IDs.
 func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOptions) (Timeslip, error) {
-	endpoint, err := timeslipEndpoint(id)
+	path, err := timeslipEndpoint(id)
 	if err != nil {
 		return Timeslip{}, err
 	}
@@ -103,19 +102,19 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 		if err := validate.ID("user", *opts.UserID); err != nil {
 			return Timeslip{}, err
 		}
-		fields["user"] = c.ResourceURL("/users/" + *opts.UserID)
+		fields["user"] = c.ResourceURL(endpoint.Users + "/" + *opts.UserID)
 	}
 	if opts.ProjectID != nil {
 		if err := validate.ID("project", *opts.ProjectID); err != nil {
 			return Timeslip{}, err
 		}
-		fields["project"] = c.ResourceURL("/projects/" + *opts.ProjectID)
+		fields["project"] = c.ResourceURL(endpoint.Projects + "/" + *opts.ProjectID)
 	}
 	if opts.TaskID != nil {
 		if err := validate.ID("task", *opts.TaskID); err != nil {
 			return Timeslip{}, err
 		}
-		fields["task"] = c.ResourceURL("/tasks/" + *opts.TaskID)
+		fields["task"] = c.ResourceURL(endpoint.Tasks + "/" + *opts.TaskID)
 	}
 	if opts.DatedOn != nil {
 		fields["dated_on"] = *opts.DatedOn
@@ -133,7 +132,7 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 	var result struct {
 		Timeslip Timeslip `json:"timeslip"`
 	}
-	if err := c.APIRequest(ctx, http.MethodPut, endpoint, payload, &result); err != nil {
+	if err := c.APIRequest(ctx, http.MethodPut, path, payload, &result); err != nil {
 		return Timeslip{}, err
 	}
 	return result.Timeslip, nil
@@ -141,14 +140,14 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 
 // Delete deletes a time entry by positive numeric ID without prompting for confirmation.
 func Delete(ctx context.Context, c *freeagent.Client, id string) error {
-	return resource.Delete(ctx, c, "timeslip", "/timeslips", id)
+	return resource.Delete(ctx, c, "timeslip", endpoint.Timeslips, id)
 }
 
 func timeslipEndpoint(id string) (string, error) {
 	if err := validate.ID("timeslip", id); err != nil {
 		return "", err
 	}
-	return "/timeslips/" + id, nil
+	return endpoint.Timeslips + "/" + id, nil
 }
 
 // Get fetches a timeslip by its internal numeric ID, not its resource URL.
@@ -157,7 +156,7 @@ func Get(ctx context.Context, c *freeagent.Client, timeslipID string) (Timeslip,
 		return Timeslip{}, err
 	}
 
-	path := timeslipsEndpoint + "/" + timeslipID
+	path := endpoint.Timeslips + "/" + timeslipID
 
 	result, err := response.Get[Timeslip](ctx, c, path, "timeslip")
 	if err != nil {

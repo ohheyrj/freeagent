@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
@@ -17,8 +18,8 @@ func ListSelfAssessmentReturns(ctx context.Context, c *freeagent.Client, userID 
 		return nil, err
 	}
 
-	endpoint := "/users/" + userID + "/self_assessment_returns"
-	return freeagent.Paginate[SelfAssessmentReturn](ctx, c, endpoint, "self_assessment_returns")
+	path := endpoint.Users + "/" + userID + "/self_assessment_returns"
+	return freeagent.Paginate[SelfAssessmentReturn](ctx, c, path, "self_assessment_returns")
 }
 
 // GetSelfAssessmentReturn fetches one Self Assessment return for the specified
@@ -31,8 +32,8 @@ func GetSelfAssessmentReturn(ctx context.Context, c *freeagent.Client, userID, p
 		return SelfAssessmentReturn{}, err
 	}
 
-	endpoint := "/users/" + userID + "/self_assessment_returns/" + periodEndsOn
-	result, err := response.Get[SelfAssessmentReturn](ctx, c, endpoint, "self_assessment_return")
+	path := endpoint.Users + "/" + userID + "/self_assessment_returns/" + periodEndsOn
+	result, err := response.Get[SelfAssessmentReturn](ctx, c, path, "self_assessment_return")
 	if err != nil {
 		return SelfAssessmentReturn{}, fmt.Errorf("fetch self assessment tax return: %w", err)
 	}

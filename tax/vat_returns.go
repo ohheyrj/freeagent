@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"time"
 )
@@ -11,8 +12,7 @@ import (
 // ListVATReturns returns VAT return summaries for the authenticated
 // company with automatic pagination.
 func ListVATReturns(ctx context.Context, c *freeagent.Client) ([]VATReturn, error) {
-	endpoint := "/vat_returns"
-	return freeagent.Paginate[VATReturn](ctx, c, endpoint, "vat_returns")
+	return freeagent.Paginate[VATReturn](ctx, c, endpoint.VATReturns, "vat_returns")
 }
 
 // GetVATReturn fetches one VAT return, including its breakdown when available.
@@ -21,8 +21,8 @@ func GetVATReturn(ctx context.Context, c *freeagent.Client, periodEndsOn string)
 	if _, err := time.Parse(time.DateOnly, periodEndsOn); err != nil {
 		return VATReturn{}, fmt.Errorf("period ends on not a valid date: %w", err)
 	}
-	endpoint := "/vat_returns/" + periodEndsOn
-	result, err := response.Get[VATReturn](ctx, c, endpoint, "vat_return")
+	path := endpoint.VATReturns + "/" + periodEndsOn
+	result, err := response.Get[VATReturn](ctx, c, path, "vat_return")
 	if err != nil {
 		return VATReturn{}, fmt.Errorf("fetch VAT return: %w", err)
 	}

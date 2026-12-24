@@ -6,6 +6,7 @@ import (
 	"net/url"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
@@ -40,7 +41,7 @@ func ListTransactions(ctx context.Context, c *freeagent.Client, opts ListTransac
 	}
 
 	q := url.Values{}
-	q.Set("bank_account", c.ResourceURL("/bank_accounts/"+opts.AccountID))
+	q.Set("bank_account", c.ResourceURL(endpoint.BankAccounts+"/"+opts.AccountID))
 
 	switch opts.View {
 	case "":
@@ -58,7 +59,7 @@ func ListTransactions(ctx context.Context, c *freeagent.Client, opts ListTransac
 		q.Set("to_date", opts.ToDate)
 	}
 
-	return freeagent.Paginate[Transaction](ctx, c, "/bank_transactions?"+q.Encode(), "bank_transactions", transactionHeaders)
+	return freeagent.Paginate[Transaction](ctx, c, endpoint.BankTransactions+"?"+q.Encode(), "bank_transactions", transactionHeaders)
 }
 
 // GetTransaction fetches one bank transaction by its internal numeric ID.
@@ -66,13 +67,13 @@ func GetTransaction(ctx context.Context, c *freeagent.Client, id string) (Transa
 	if err := validate.ID("transaction", id); err != nil {
 		return Transaction{}, err
 	}
-	endpoint := "/bank_transactions/" + id
+	path := endpoint.BankTransactions + "/" + id
 
-	return response.Get[Transaction](ctx, c, endpoint, "bank_transaction", transactionHeaders)
+	return response.Get[Transaction](ctx, c, path, "bank_transaction", transactionHeaders)
 }
 
 // DeleteTransaction removes a fully unexplained bank transaction by internal ID.
 // FreeAgent documents a singular path for deletion, unlike the read endpoints.
 func DeleteTransaction(ctx context.Context, c *freeagent.Client, transactionID string) error {
-	return resource.Delete(ctx, c, "bank transaction", "/bank_transaction", transactionID)
+	return resource.Delete(ctx, c, "bank transaction", endpoint.BankTransactionDelete, transactionID)
 }

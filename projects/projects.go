@@ -5,26 +5,25 @@ import (
 	"fmt"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
-const endpoint = "/projects"
-
 // List returns all pages of projects for the given view. Use "active", "completed",
 // "cancelled", or "hidden". An empty view uses the FreeAgent default.
 func List(ctx context.Context, c *freeagent.Client, view string) ([]Project, error) {
-	endpoint := "/projects"
+	path := endpoint.Projects
 	switch view {
 	case "":
 		// Use FreeAgent's default view.
 	case "active", "completed", "cancelled", "hidden":
-		endpoint += "?view=" + view
+		path += "?view=" + view
 	default:
 		return nil, fmt.Errorf("invalid view %q (must be active, completed, cancelled, or hidden)", view)
 	}
-	return freeagent.Paginate[Project](ctx, c, endpoint, "projects")
+	return freeagent.Paginate[Project](ctx, c, path, "projects")
 }
 
 // FetchNames lists projects in the default view and maps each
@@ -46,8 +45,8 @@ func Get(ctx context.Context, c *freeagent.Client, projectID string) (Project, e
 	if err := validate.ID("project", projectID); err != nil {
 		return Project{}, err
 	}
-	endpoint := "/projects/" + projectID
-	result, err := response.Get[Project](ctx, c, endpoint, "project")
+	path := endpoint.Projects + "/" + projectID
+	result, err := response.Get[Project](ctx, c, path, "project")
 	if err != nil {
 		return Project{}, fmt.Errorf("fetch project: %w", err)
 	}
@@ -56,5 +55,5 @@ func Get(ctx context.Context, c *freeagent.Client, projectID string) (Project, e
 
 // Delete removes a project by its internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, projectID string) error {
-	return resource.Delete(ctx, c, "project", endpoint, projectID)
+	return resource.Delete(ctx, c, "project", endpoint.Projects, projectID)
 }
