@@ -1,2 +1,2 @@
-// Package tasks lists FreeAgent tasks across projects or by project and deletes tasks by ID.
+// Package tasks lists tasks across projects or by project and retrieves or deletes tasks by ID.
 package tasks

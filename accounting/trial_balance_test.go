@@ -113,3 +113,25 @@ func TestGetTrialBalanceSummaryRejectsMalformedJSON(t *testing.T) {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }
+
+func TestGetTrialBalanceOpeningBalances(t *testing.T) {
+	const path = "/accounting/trial_balance/summary/opening_balances"
+	pages := []string{
+		`{"trial_balance_summary":[` + strings.Repeat(`{"total":"1.00"},`, 99) + `{"total":"1.00"}]}`,
+		`{"trial_balance_summary":[{"nominal_code":"750-1","bank_account":"/bank_accounts/10","total":"-100.00"}]}`,
+	}
+	calls := 0
+	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(r *http.Request) (*http.Response, error) {
+		calls++
+		want := fmt.Sprintf("%s%s?page=%d&per_page=100", freeagent.DefaultBaseURL, path, calls)
+		if calls > len(pages) || r.Method != http.MethodGet || r.URL.String() != want || r.Body != nil {
+			t.Fatalf("unexpected request: %s %s", r.Method, r.URL)
+		}
+		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"X-Total-Count": {"101"}}, Body: io.NopCloser(strings.NewReader(pages[calls-1]))}, nil
+	})}}
+	got, err := GetTrialBalanceOpeningBalances(t.Context(), c)
+	if err != nil || len(got) != 101 || got[0].Total != "1.00" || got[100].BankAccount != "/bank_accounts/10" || got[100].Total != "-100.00" {
+		t.Fatalf("opening trial balance: %d rows, %v", len(got), err)
+	}
+	testutil.CheckGETErrors(t, GetTrialBalanceOpeningBalances, path+"?page=1&per_page=100", "trial_balance_summary")
+}

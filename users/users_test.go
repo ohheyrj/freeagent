@@ -76,3 +76,18 @@ func TestMalformedResponses(t *testing.T) {
 func TestDelete(t *testing.T) {
 	testutil.CheckDelete(t, Delete, "user ID", "42", "/users/42")
 }
+
+func TestGet(t *testing.T) {
+	c := testutil.MockSingleGET(t, "/users/42", `{"user":{"first_name":"Sam","permission_level":8,"unique_tax_reference":"0123456789","opening_mileage":12.50,"current_payroll_profile":{"total_pay_in_previous_employment":"123.40","total_tax_in_previous_employment":15.30}}}`)
+	got, err := Get(t.Context(), c, "42")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.FirstName != "Sam" || got.PermissionLevel != 8 || got.UniqueTaxReference != "0123456789" || got.OpeningMileage != "12.50" || got.CurrentPayrollProfile == nil || got.CurrentPayrollProfile.TotalPayInPreviousEmployment != "123.40" || got.CurrentPayrollProfile.TotalTaxInPreviousEmployment != "15.30" {
+		t.Errorf("unexpected user: %+v", got)
+	}
+	if _, err := Get(t.Context(), testutil.NoRequests(t), "0"); err == nil {
+		t.Error("accepted zero ID")
+	}
+	testutil.CheckGETByIDErrors(t, Get, "/users", "user")
+}

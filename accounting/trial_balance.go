@@ -56,3 +56,14 @@ func GetTrialBalanceSummary(ctx context.Context, c *freeagent.Client, opts Trial
 	}
 	return items, nil
 }
+
+// GetTrialBalanceOpeningBalances returns the company's opening trial balance with automatic pagination.
+func GetTrialBalanceOpeningBalances(ctx context.Context, c *freeagent.Client) ([]TrialBalanceSummaryItem, error) {
+	path := fmt.Sprintf("%s/trial_balance/summary/opening_balances", accountingEndpoint)
+
+	result, err := freeagent.Paginate[TrialBalanceSummaryItem](ctx, c, path, "trial_balance_summary")
+	if err != nil {
+		return nil, fmt.Errorf("fetch trial balance opening balances: %w", err)
+	}
+	return result, nil
+}

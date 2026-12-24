@@ -128,3 +128,25 @@ func validInvoiceView(view string) bool {
 func Delete(ctx context.Context, c *freeagent.Client, invoiceID string) error {
 	return resource.Delete(ctx, c, "invoice", endpoint, invoiceID)
 }
+
+// GetTimeline returns the company's invoice timeline.
+func GetTimeline(ctx context.Context, c *freeagent.Client) ([]TimelineItem, error) {
+	path := endpoint + "/timeline"
+
+	result, err := response.Get[[]TimelineItem](ctx, c, path, "invoice_timeline_items")
+	if err != nil {
+		return nil, fmt.Errorf("get invoice timeline: %w", err)
+	}
+	return result, nil
+}
+
+// GetDefaultAdditionalText returns the company's default additional invoice text.
+func GetDefaultAdditionalText(ctx context.Context, c *freeagent.Client) (string, error) {
+	path := endpoint + "/default_additional_text"
+
+	result, err := response.Get[string](ctx, c, path, "default_additional_text")
+	if err != nil {
+		return "", fmt.Errorf("get default additional text: %w", err)
+	}
+	return result, nil
+}

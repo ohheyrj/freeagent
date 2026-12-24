@@ -1,2 +1,3 @@
-// Package categories lists accounting categories and deletes empty, user-created categories.
+// Package categories lists grouped accounting categories and retrieves or deletes
+// individual categories by nominal code.
 package categories

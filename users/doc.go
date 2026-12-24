@@ -1,2 +1,2 @@
-// Package users lists and deletes FreeAgent users and identifies the authenticated user.
+// Package users lists, retrieves and deletes users and identifies the authenticated user.
 package users

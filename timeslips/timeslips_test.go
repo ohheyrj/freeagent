@@ -207,3 +207,18 @@ func TestCreateFailure(t *testing.T) {
 		t.Errorf("expected API error 422, got %v", err)
 	}
 }
+
+func TestGet(t *testing.T) {
+	c := testutil.MockSingleGET(t, "/timeslips/42", `{"timeslip":{"hours":"2.50","task":"/tasks/7","dated_on":"2026-01-02"}}`)
+	got, err := Get(t.Context(), c, "42")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Hours != "2.50" || got.TaskURL != "/tasks/7" || got.DatedOn != "2026-01-02" {
+		t.Errorf("unexpected timeslip: %+v", got)
+	}
+	if _, err := Get(t.Context(), testutil.NoRequests(t), "0"); err == nil {
+		t.Error("accepted zero ID")
+	}
+	testutil.CheckGETByIDErrors(t, Get, "/timeslips", "timeslip")
+}

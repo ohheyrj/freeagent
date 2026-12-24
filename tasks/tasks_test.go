@@ -86,3 +86,18 @@ func TestTaskID(t *testing.T) {
 func TestDelete(t *testing.T) {
 	testutil.CheckDelete(t, Delete, "task ID", "42", "/tasks/42")
 }
+
+func TestGet(t *testing.T) {
+	c := testutil.MockSingleGET(t, "/tasks/42", `{"task":{"name":"Review","project":"/projects/7","status":"Active"}}`)
+	got, err := Get(t.Context(), c, "42")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Name != "Review" || got.ProjectURL != "/projects/7" || got.Status != "Active" {
+		t.Errorf("unexpected task: %+v", got)
+	}
+	if _, err := Get(t.Context(), testutil.NoRequests(t), "0"); err == nil {
+		t.Error("accepted zero ID")
+	}
+	testutil.CheckGETByIDErrors(t, Get, "/tasks", "task")
+}

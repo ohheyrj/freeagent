@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **25 of 49 (51.0%)** — 9 complete, 16 partial |
-| Documented endpoints supported | **72 of 219 (32.9%)** |
+| API areas with dedicated support | **25 of 49 (51.0%)** — 11 complete, 14 partial |
+| Documented endpoints supported | **82 of 219 (37.4%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -24,8 +24,8 @@ for individual limitations.
 | [Account Locks](https://dev.freeagent.com/docs/account_locks) | — (0/3) | all |
 | [Accountancy Practice API](https://dev.freeagent.com/docs/accountancy_practice_api) | — (0/5) | all |
 | [Attachments](https://dev.freeagent.com/docs/attachments) | Complete (2/2) | None |
-| [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | Partial (1/2) | Get opening balances |
-| [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Partial (2/5) | Get, create, update |
+| [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | Complete (2/2) | None |
+| [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Partial (3/5) | Create, update |
 | [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | — (0/2) | all |
 | [Bank Transaction Explanation Attachments](https://dev.freeagent.com/docs/bank_transaction_explanation_attachments) | Complete (4/4) | None |
 | [Bank Transaction Explanations](https://dev.freeagent.com/docs/bank_transaction_explanations) | Complete (5/5) | None |
@@ -34,7 +34,7 @@ for individual limitations.
 | [Capital Asset Types](https://dev.freeagent.com/docs/capital_asset_types) | — (0/5) | all |
 | [Capital Assets](https://dev.freeagent.com/docs/capital_assets) | — (0/2) | all |
 | [Cashflow](https://dev.freeagent.com/docs/cashflow) | — (0/1) | all |
-| [Categories](https://dev.freeagent.com/docs/categories) | Partial (2/5) | Get, create, update |
+| [Categories](https://dev.freeagent.com/docs/categories) | Partial (3/5) | Create, update |
 | [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | — (0/1) | all |
 | [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — (0/2) | all |
 | [Company](https://dev.freeagent.com/docs/company) | Complete (3/3) | None |
@@ -46,11 +46,11 @@ for individual limitations.
 | [Depreciation Profiles](https://dev.freeagent.com/docs/depreciation_profiles) | Reference only | N/A |
 | [Email Addresses](https://dev.freeagent.com/docs/email_addresses) | — (0/1) | all |
 | [Estimates](https://dev.freeagent.com/docs/estimates) | — (0/19) | all |
-| [Expenses](https://dev.freeagent.com/docs/expenses) | Partial (4/6) | Update, get mileage settings |
+| [Expenses](https://dev.freeagent.com/docs/expenses) | Partial (5/6) | Update |
 | [Final Accounts Reports](https://dev.freeagent.com/docs/final_accounts_reports) | — (0/4) | all |
 | [Hire Purchases](https://dev.freeagent.com/docs/hire_purchases) | — (0/2) | all |
 | [Income Tax Returns](https://dev.freeagent.com/docs/income_tax_returns) | Partial (2/6) | Mark return as filed or unfiled; mark payment as paid or unpaid |
-| [Invoices](https://dev.freeagent.com/docs/invoices) | Partial (5/18) | Update, duplicate, email, collect by Direct Debit, get timeline; mark as sent, scheduled, draft or cancelled; convert to credit note; get, set or delete default additional text |
+| [Invoices](https://dev.freeagent.com/docs/invoices) | Partial (7/18) | Update, duplicate, email, collect by Direct Debit; mark as sent, scheduled, draft or cancelled; convert to credit note; set or delete default additional text |
 | [Journal Sets](https://dev.freeagent.com/docs/journal_sets) | Complete (6/6) | None |
 | [MTD Income Tax Returns](https://dev.freeagent.com/docs/mtd_income_tax_returns) | — (0/7) | all |
 | [Notes](https://dev.freeagent.com/docs/notes) | — (0/5) | all |
@@ -66,12 +66,12 @@ for individual limitations.
 | [Sales Tax Periods](https://dev.freeagent.com/docs/sales_tax_periods) | — (0/5) | all |
 | [Self Assessment Returns](https://dev.freeagent.com/docs/self_assessment_returns) | Alias of Income Tax Returns | N/A |
 | [Stock Items](https://dev.freeagent.com/docs/stock_items) | — (0/2) | all |
-| [Tasks](https://dev.freeagent.com/docs/tasks) | Partial (2/5) | Get, create, update |
-| [Timeslips](https://dev.freeagent.com/docs/timeslips) | Partial (4/7) | Get, start timer, stop timer |
+| [Tasks](https://dev.freeagent.com/docs/tasks) | Partial (3/5) | Create, update |
+| [Timeslips](https://dev.freeagent.com/docs/timeslips) | Partial (5/7) | Start timer, stop timer |
 | [Tracking Groups](https://dev.freeagent.com/docs/tracking_groups) | — (0/2) | all |
 | [Transactions](https://dev.freeagent.com/docs/transactions) | — (0/2) | all |
-| [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | Partial (1/2) | Get opening balances |
-| [Users](https://dev.freeagent.com/docs/users) | Partial (3/7) | Get by ID, create, update, update personal profile |
+| [Trial Balance](https://dev.freeagent.com/docs/trial_balance) | Complete (2/2) | None |
+| [Users](https://dev.freeagent.com/docs/users) | Partial (4/7) | Create, update, update personal profile |
 | [VAT Returns](https://dev.freeagent.com/docs/vat_returns) | Partial (2/6) | Mark return as filed or unfiled; mark payment as paid or unpaid |
 
 ### How endpoints are counted
@@ -93,11 +93,14 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | Endpoint | Go SDK | Scope |
 | --- | --- | --- |
 | `GET /accounting/balance_sheet` | `accounting.GetBalanceSheet` | Fetches a balance sheet with an optional `as_at_date` filter. |
+| `GET /accounting/balance_sheet/opening_balances` | `accounting.GetBalanceSheetOpeningBalances` | Fetches the opening balance sheet. |
 | `GET /accounting/profit_and_loss/summary` | `accounting.GetProfitAndLossSummary` | Fetches the summary for the current accounting year to date; no filters. |
 | `GET /accounting/trial_balance/summary` | `accounting.GetTrialBalanceSummary` | Fetches account totals with optional `to_date` and `from_date` filters. |
+| `GET /accounting/trial_balance/summary/opening_balances` | `accounting.GetTrialBalanceOpeningBalances` | Paginates opening trial balance entries. |
 | `GET /attachments/:id` | `attachments.Get`, `attachments.GetContent` | `attachments.Get` fetches metadata and temporary URLs by internal attachment ID. `attachments.GetContent` also downloads the original file from `content_src` and returns raw bytes (20 MiB SDK limit). |
 | `DELETE /attachments/:id` | `attachments.Delete` | Deletes a single attachment. |
 | `GET /bank_accounts` | `bank.ListAccounts` | Lists bank accounts by view. |
+| `GET /bank_accounts/:id` | `bank.Get` | Fetches one bank account by internal numeric ID. |
 | `DELETE /bank_accounts/:id` | `bank.DeleteAccount` | Deletes a bank account. |
 | `GET /bank_transactions` | `bank.ListTransactions` | Lists transactions for a bank account, with view and date filters. |
 | `GET /bank_transactions/:id` | `bank.GetTransaction` | Fetches one transaction by internal ID, including its date, amount, unexplained amount, and any nested explanations with their review status. |
@@ -117,6 +120,7 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `PUT /bills/:id` | `bills.Update` | Updates selected fields and adds, edits or deletes individual line items. |
 | `DELETE /bills/:id` | `bills.Delete` | Deletes a bill by internal numeric ID. |
 | `GET /categories` | `categories.List` | Returns categories grouped by type; supports `sub_accounts=true`. |
+| `GET /categories/:nominal_code` | `categories.Get` | Fetches a category by nominal code, including any subaccount suffix. |
 | `DELETE /categories/:nominal_code` | `categories.Delete` | Deletes an empty, user-created category by nominal code. |
 | `GET /company` | `company.GetInfo` | Fetches basic company information and annual accounting periods. |
 | `GET /company/business_categories` | `company.ListBusinessCategories` | Lists the names available for a company's business category. |
@@ -128,11 +132,14 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `GET /corporation_tax_returns/:period_ends_on` | `tax.GetCorpTaxReturn` | Fetches one return by its `YYYY-MM-DD` period-end date. |
 | `GET /expenses` | `expenses.List` | Paginates automatically and filters by view, date range, update timestamp, and project. |
 | `GET /expenses/:id` | `expenses.Get` | Fetches one expense by internal numeric ID, including attachment metadata when available. |
+| `GET /expenses/mileage_settings` | `expenses.GetMileageSettings` | Returns historical engine options and mileage rates. |
 | `POST /expenses` | `expenses.Create` | Creates an expense with an optional new attachment (up to 5 MB) or existing file URL. |
 | `DELETE /expenses/:id` | `expenses.Delete` | Deletes an expense. |
 | `GET /invoices` | `invoices.List` | Paginates automatically and supports view filters. Does not expose other list parameters. |
 | `GET /invoices/:id` | `invoices.Get` | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `GET /invoices/:id/pdf` | `invoices.GetPDF` | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |
+| `GET /invoices/timeline` | `invoices.GetTimeline` | Returns the company-wide invoice timeline. |
+| `GET /invoices/default_additional_text` | `invoices.GetDefaultAdditionalText` | Returns the default text for new invoices. |
 | `POST /invoices` | `invoices.Create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. |
 | `DELETE /invoices/:id` | `invoices.Delete` | Deletes an invoice by ID, not reference. |
 | `GET /journal_sets` | `journalsets.List` | Paginates sets by date range, update timestamp and tag. |
@@ -151,13 +158,16 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `GET /recurring_invoices` | `invoices.ListRecurring` | Paginates recurring invoice templates with optional view and contact filters. |
 | `GET /recurring_invoices/:id` | `invoices.GetRecurring` | Fetches invoice details and the schedule by internal template ID. |
 | `GET /tasks` | `tasks.List` | Lists tasks with an optional project filter. |
+| `GET /tasks/:id` | `tasks.Get` | Fetches one task by internal numeric ID. |
 | `DELETE /tasks/:id` | `tasks.Delete` | Deletes a task by internal ID. |
 | `GET /timeslips` | `timeslips.List` | Supports view, user, project, task, and date filters. |
+| `GET /timeslips/:id` | `timeslips.Get` | Fetches one time entry by internal numeric ID. |
 | `POST /timeslips` | `timeslips.Create` | Creates a time entry. |
 | `PUT /timeslips/:id` | `timeslips.Update` | Updates only the specified fields. |
 | `DELETE /timeslips/:id` | `timeslips.Delete` | Deletes a time entry. |
 | `GET /users` | `users.List` | Lists users in the default view. |
-| `GET /users/me` | `users.GetCurrent` | Fetches the authenticated user's name and resource URL. |
+| `GET /users/:id` | `users.Get` | Fetches one user by internal numeric ID. |
+| `GET /users/me` | `users.GetCurrent` | Fetches the authenticated user's profile. |
 | `DELETE /users/:id` | `users.Delete` | Deletes a user by internal ID. |
 | `GET /users/:user_id/self_assessment_returns` | `tax.ListSelfAssessmentReturns` | Lists the specified user's Self Assessment returns, including payments. |
 | `GET /users/:user_id/self_assessment_returns/:period_ends_on` | `tax.GetSelfAssessmentReturn` | Fetches one return for the specified user by period-end date. |
