@@ -181,3 +181,13 @@ type ListRecurringOptions struct {
 	// ContactID is the internal numeric contact ID, not a resource URL.
 	ContactID string
 }
+
+// TimelineItem describes an event on the invoice timeline.
+// DatedOn uses YYYY-MM-DD and Amount is a decimal string.
+type TimelineItem struct {
+	Reference   string `json:"reference"`
+	Summary     string `json:"summary"`
+	Description string `json:"description"`
+	DatedOn     string `json:"dated_on"`
+	Amount      string `json:"amount"`
+}

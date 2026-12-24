@@ -7,8 +7,10 @@ import (
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
+const usersEndpoint = "/users"
 const endpoint = "/users"
 
 // List returns users visible to the authenticated account.
@@ -29,7 +31,7 @@ func FetchNames(ctx context.Context, c *freeagent.Client) (map[string]string, er
 	return m, nil
 }
 
-// GetCurrent fetches the authenticated user's resource URL and name.
+// GetCurrent fetches the authenticated user's profile.
 func GetCurrent(ctx context.Context, c *freeagent.Client) (User, error) {
 	endpoint := "/users/me"
 	result, err := response.Get[User](ctx, c, endpoint, "user")
@@ -52,4 +54,19 @@ func CurrentID(ctx context.Context, c *freeagent.Client) (string, error) {
 // Delete removes an user by its internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, userID string) error {
 	return resource.Delete(ctx, c, "user", endpoint, userID)
+}
+
+// Get fetches a user by its internal numeric ID, not its resource URL.
+func Get(ctx context.Context, c *freeagent.Client, userID string) (User, error) {
+	if err := validate.ID("user", userID); err != nil {
+		return User{}, err
+	}
+
+	path := usersEndpoint + "/" + userID
+
+	result, err := response.Get[User](ctx, c, path, "user")
+	if err != nil {
+		return User{}, fmt.Errorf("get user: %w", err)
+	}
+	return result, nil
 }

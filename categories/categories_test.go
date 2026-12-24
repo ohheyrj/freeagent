@@ -71,3 +71,18 @@ func TestDelete(t *testing.T) {
 		}
 	}
 }
+
+func TestGet(t *testing.T) {
+	for _, group := range []string{"income_categories", "admin_expenses_categories", "general_categories", "cost_of_sales_categories"} {
+		c := testutil.MockSingleGET(t, "/categories/001-2", `{"`+group+`":{"nominal_code":"001-2","description":"Sales"}}`)
+		got, err := Get(t.Context(), c, "001-2")
+		if err != nil || got.NominalCode != "001-2" || got.Description != "Sales" {
+			t.Errorf("%s: got %+v, %v", group, got, err)
+		}
+	}
+	c := testutil.MockSingleGET(t, "/categories/001", `{"unknown":{"nominal_code":"001"}}`)
+	if _, err := Get(t.Context(), c, "001"); err == nil {
+		t.Error("accepted unknown category group")
+	}
+	testutil.CheckGETByIDErrors(t, Get, "/categories", "income_categories")
+}

@@ -115,3 +115,15 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Expen
 func Delete(ctx context.Context, c *freeagent.Client, expenseID string) error {
 	return resource.Delete(ctx, c, "expense", endpoint, expenseID)
 }
+
+// GetMileageSettings returns the company's historical mileage rates
+// and available engine type and size options.
+func GetMileageSettings(ctx context.Context, c *freeagent.Client) (MileageSettings, error) {
+	path := endpoint + "/mileage_settings"
+
+	result, err := response.Get[MileageSettings](ctx, c, path, "mileage_settings")
+	if err != nil {
+		return MileageSettings{}, fmt.Errorf("get mileage settings: %w", err)
+	}
+	return result, nil
+}

@@ -2,6 +2,8 @@
 package testutil
 
 import (
+	"context"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -45,4 +47,33 @@ func NoRequests(t *testing.T) *freeagent.Client {
 			return nil, nil
 		}),
 	}}
+}
+
+// CheckGETErrors verifies required response fields and preservation of HTTP errors.
+func CheckGETErrors[T any](t *testing.T, get func(context.Context, *freeagent.Client) (T, error), path, key string) {
+	t.Helper()
+	for _, body := range []string{"{", "{}", `{"` + key + `":null}`} {
+		if _, err := get(t.Context(), MockSingleGET(t, path, body)); err == nil {
+			t.Errorf("accepted invalid response %s", body)
+		}
+	}
+	c := &freeagent.Client{HTTPClient: &http.Client{Transport: Transport(func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusForbidden, Body: http.NoBody}, nil
+	})}}
+	_, err := get(t.Context(), c)
+	var apiErr *freeagent.APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden {
+		t.Errorf("expected HTTP 403 APIError, got %v", err)
+	}
+}
+
+// CheckGETByIDErrors checks invalid identifiers before testing response errors for a valid ID.
+func CheckGETByIDErrors[T any](t *testing.T, get func(context.Context, *freeagent.Client, string) (T, error), path, key string) {
+	t.Helper()
+	for _, id := range []string{"", "-1", "1/2", "1?all=true"} {
+		if _, err := get(t.Context(), NoRequests(t), id); err == nil {
+			t.Errorf("accepted invalid identifier %q", id)
+		}
+	}
+	CheckGETErrors(t, func(ctx context.Context, c *freeagent.Client) (T, error) { return get(ctx, c, "42") }, path+"/42", key)
 }

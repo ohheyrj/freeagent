@@ -9,8 +9,11 @@ import (
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
+	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
+
+const timeslipsEndpoint = "/timeslips"
 
 // List returns time entries matching opts. Pass ListOptions{} to use the
 // default view with no additional filters. Non-empty user, project, and task
@@ -146,4 +149,19 @@ func timeslipEndpoint(id string) (string, error) {
 		return "", err
 	}
 	return "/timeslips/" + id, nil
+}
+
+// Get fetches a timeslip by its internal numeric ID, not its resource URL.
+func Get(ctx context.Context, c *freeagent.Client, timeslipID string) (Timeslip, error) {
+	if err := validate.ID("timeslip", timeslipID); err != nil {
+		return Timeslip{}, err
+	}
+
+	path := timeslipsEndpoint + "/" + timeslipID
+
+	result, err := response.Get[Timeslip](ctx, c, path, "timeslip")
+	if err != nil {
+		return Timeslip{}, fmt.Errorf("get timeslip: %w", err)
+	}
+	return result, nil
 }

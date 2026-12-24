@@ -6,6 +6,8 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
+	"github.com/ohheyrj/go-freeagent/internal/response"
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 const accountsEndpoint = "/bank_accounts"
@@ -28,4 +30,19 @@ func ListAccounts(ctx context.Context, c *freeagent.Client, view string) ([]Acco
 // DeleteAccount removes a bank account by its internal numeric ID.
 func DeleteAccount(ctx context.Context, c *freeagent.Client, accountID string) error {
 	return resource.Delete(ctx, c, "bank account", accountsEndpoint, accountID)
+}
+
+// Get fetches a bank account by its internal numeric ID, not its resource URL.
+func Get(ctx context.Context, c *freeagent.Client, accountID string) (Account, error) {
+	if err := validate.ID("bank account", accountID); err != nil {
+		return Account{}, err
+	}
+
+	path := accountsEndpoint + "/" + accountID
+
+	result, err := response.Get[Account](ctx, c, path, "bank_account")
+	if err != nil {
+		return Account{}, fmt.Errorf("get bank account: %w", err)
+	}
+	return result, nil
 }

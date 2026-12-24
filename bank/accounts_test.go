@@ -45,3 +45,18 @@ func TestListAccountsRejectsInvalidView(t *testing.T) {
 func TestDeleteAccount(t *testing.T) {
 	testutil.CheckDelete(t, DeleteAccount, "bank account ID", "42", "/bank_accounts/42")
 }
+
+func TestGet(t *testing.T) {
+	c := testutil.MockSingleGET(t, "/bank_accounts/42", `{"bank_account":{"name":"Main","latest_activity_date":"2026-01-02","bank_guess_enabled":true,"secondary_sort_code":"001122","email":"bank@example.org"}}`)
+	got, err := Get(t.Context(), c, "42")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Name != "Main" || !got.BankGuessEnabled || got.LatestActivityDate != "2026-01-02" || got.SecondarySortCode != "001122" || got.Email != "bank@example.org" {
+		t.Errorf("unexpected bank_account: %+v", got)
+	}
+	if _, err := Get(t.Context(), testutil.NoRequests(t), "0"); err == nil {
+		t.Error("accepted zero ID")
+	}
+	testutil.CheckGETByIDErrors(t, Get, "/bank_accounts", "bank_account")
+}

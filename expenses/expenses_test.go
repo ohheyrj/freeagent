@@ -247,3 +247,24 @@ func TestListRejectsInvalidProjectID(t *testing.T) {
 func TestDelete(t *testing.T) {
 	testutil.CheckDelete(t, Delete, "expense ID", "42", "/expenses/42")
 }
+
+func TestGetMileageSettings(t *testing.T) {
+	const path = "/expenses/mileage_settings"
+	c := testutil.MockSingleGET(t, path, `{"mileage_settings":{
+ "engine_type_and_size_options":[{"from":"2025-01-01","to":"2025-12-31","value":{"Electric (Home charger)":["All"],"Petrol":["Small","Large"]}}],
+ "mileage_rates":[{"from":"2025-01-01","to":"2025-12-31","value":{"basic_rate_limit":10000,"Car":{"basic_rate":"0.450","additional_rate":"0.25"},"Bicycle":{"basic_rate":"0.20"},"Motorcycle":{"basic_rate":"0.24"}}}]}}`)
+	got, err := GetMileageSettings(t.Context(), c)
+	if err != nil || len(got.EngineTypeAndSizeOptions) != 1 || len(got.MileageRates) != 1 {
+		t.Fatalf("settings: %+v, %v", got, err)
+	}
+	engines := got.EngineTypeAndSizeOptions[0]
+	if sizes := engines.Value["Electric (Home charger)"]; len(sizes) != 1 || sizes[0] != "All" || len(engines.Value["Petrol"]) != 2 {
+		t.Errorf("engine options: %+v", engines)
+	}
+	period := got.MileageRates[0]
+	rates := period.Value
+	if period.From != "2025-01-01" || period.To != "2025-12-31" || rates.BasicRateLimit != 10000 || rates.Car.BasicRate != "0.450" || rates.Car.AdditionalRate != "0.25" || rates.Bicycle.BasicRate != "0.20" || rates.Motorcycle.BasicRate != "0.24" {
+		t.Errorf("period: %+v", period)
+	}
+	testutil.CheckGETErrors(t, GetMileageSettings, path, "mileage_settings")
+}

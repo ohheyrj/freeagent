@@ -64,3 +64,14 @@ func TestGetBalanceSheetRejectsMalformedJSON(t *testing.T) {
 		t.Fatal("expected an error for malformed JSON")
 	}
 }
+
+func TestGetBalanceSheetOpeningBalances(t *testing.T) {
+	const path = "/accounting/balance_sheet/opening_balances"
+	c := testutil.MockSingleGET(t, path, `{"balance_sheet":{"currency":"GBP","current_assets":{"accounts":[{"nominal_code":"750-1","total_debit_value":100.50}]}}}`)
+	got, err := GetBalanceSheetOpeningBalances(t.Context(), c)
+	accounts := got.CurrentAssets.Accounts
+	if err != nil || got.Currency != "GBP" || len(accounts) != 1 || accounts[0].NominalCode != "750-1" || accounts[0].TotalDebitValue != "100.50" {
+		t.Errorf("opening balances: %+v, %v", got, err)
+	}
+	testutil.CheckGETErrors(t, GetBalanceSheetOpeningBalances, path, "balance_sheet")
+}

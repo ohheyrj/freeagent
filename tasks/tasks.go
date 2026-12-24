@@ -2,13 +2,16 @@ package tasks
 
 import (
 	"context"
+	"fmt"
 	"net/url"
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
+	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
+const tasksEndpoint = "/tasks"
 const endpoint = "/tasks"
 
 // List returns all pages of tasks for a positive numeric project ID.
@@ -42,4 +45,19 @@ func FetchNames(ctx context.Context, c *freeagent.Client) (map[string]string, er
 // Delete removes a task by its internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, taskID string) error {
 	return resource.Delete(ctx, c, "task", endpoint, taskID)
+}
+
+// Get fetches a task by its internal numeric ID, not its resource URL.
+func Get(ctx context.Context, c *freeagent.Client, taskID string) (Task, error) {
+	if err := validate.ID("task", taskID); err != nil {
+		return Task{}, err
+	}
+
+	path := tasksEndpoint + "/" + taskID
+
+	result, err := response.Get[Task](ctx, c, path, "task")
+	if err != nil {
+		return Task{}, fmt.Errorf("get task: %w", err)
+	}
+	return result, nil
 }

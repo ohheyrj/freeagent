@@ -5,23 +5,27 @@ import "encoding/json"
 // Account describes a FreeAgent bank account. Balances are decimal strings
 // in the account's currency.
 type Account struct {
-	URL            string `json:"url"`
-	Type           string `json:"type"`
-	Name           string `json:"name"`
-	Currency       string `json:"currency"`
-	IsPersonal     bool   `json:"is_personal"`
-	IsPrimary      bool   `json:"is_primary"`
-	Status         string `json:"status"`
-	OpeningBalance string `json:"opening_balance"`
-	CurrentBalance string `json:"current_balance"`
-	BankName       string `json:"bank_name"`
-	BankCode       string `json:"bank_code"`
-	AccountNumber  string `json:"account_number"`
-	SortCode       string `json:"sort_code"`
-	IBAN           string `json:"iban"`
-	BIC            string `json:"bic"`
-	CreatedAt      string `json:"created_at"`
-	UpdatedAt      string `json:"updated_at"`
+	URL                string `json:"url"`
+	Type               string `json:"type"`
+	Name               string `json:"name"`
+	Currency           string `json:"currency"`
+	IsPersonal         bool   `json:"is_personal"`
+	IsPrimary          bool   `json:"is_primary"`
+	Status             string `json:"status"`
+	OpeningBalance     string `json:"opening_balance"`
+	CurrentBalance     string `json:"current_balance"`
+	BankName           string `json:"bank_name"`
+	BankCode           string `json:"bank_code"`
+	AccountNumber      string `json:"account_number"`
+	SortCode           string `json:"sort_code"`
+	IBAN               string `json:"iban"`
+	BIC                string `json:"bic"`
+	CreatedAt          string `json:"created_at"`
+	UpdatedAt          string `json:"updated_at"`
+	LatestActivityDate string `json:"latest_activity_date,omitempty"`
+	BankGuessEnabled   bool   `json:"bank_guess_enabled"`
+	SecondarySortCode  string `json:"secondary_sort_code,omitempty"`
+	Email              string `json:"email,omitempty"`
 }
 
 // TransactionAttachment describes an attachment returned on a bank

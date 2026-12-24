@@ -124,3 +124,41 @@ type ListOptions struct {
 	// Project filter
 	ProjectID string // Internal numeric project ID
 }
+
+// MileageSettings contains historical engine options and mileage rates.
+type MileageSettings struct {
+	EngineTypeAndSizeOptions []EngineTypeAndSizeOptions `json:"engine_type_and_size_options"`
+	MileageRates             []MileageRatePeriod        `json:"mileage_rates"`
+}
+
+// EngineTypeAndSizeOptions describes the available engine types and sizes
+// for a given date range. Dates use YYYY-MM-DD.
+type EngineTypeAndSizeOptions struct {
+	From  string              `json:"from"`
+	To    string              `json:"to"`
+	Value map[string][]string `json:"value"`
+}
+
+// MileageRatePeriod describes the mileage rates applicable to a date range.
+// Dates use YYYY-MM-DD.
+type MileageRatePeriod struct {
+	From  string       `json:"from"`
+	To    string       `json:"to"`
+	Value MileageRates `json:"value"`
+}
+
+// MileageRates contains vehicle-specific rates and the mileage threshold
+// above which the additional rate applies.
+type MileageRates struct {
+	Car            MileageRate `json:"Car"`
+	Motorcycle     MileageRate `json:"Motorcycle"`
+	Bicycle        MileageRate `json:"Bicycle"`
+	BasicRateLimit int         `json:"basic_rate_limit"`
+}
+
+// MileageRate contains the basic and additional rates for a vehicle.
+// Both rates are decimal strings.
+type MileageRate struct {
+	BasicRate      string `json:"basic_rate"`
+	AdditionalRate string `json:"additional_rate"`
+}

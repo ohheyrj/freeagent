@@ -285,3 +285,29 @@ func TestCreateResponseErrors(t *testing.T) {
 func TestDelete(t *testing.T) {
 	testutil.CheckDelete(t, Delete, "invoice ID", "42", "/invoices/42")
 }
+
+func TestGetTimeline(t *testing.T) {
+	const path = "/invoices/timeline"
+	c := testutil.MockSingleGET(t, path, `{"invoice_timeline_items":[{"reference":"007","summary":"Payment","description":"Received","dated_on":"2026-01-02","amount":"14.40"}]}`)
+	got, err := GetTimeline(t.Context(), c)
+	want := TimelineItem{Reference: "007", Summary: "Payment", Description: "Received", DatedOn: "2026-01-02", Amount: "14.40"}
+	if err != nil || len(got) != 1 || got[0] != want {
+		t.Errorf("timeline: %+v, %v", got, err)
+	}
+	c = testutil.MockSingleGET(t, path, `{"invoice_timeline_items":[]}`)
+	if items, err := GetTimeline(t.Context(), c); err != nil || len(items) != 0 {
+		t.Errorf("empty timeline: %+v, %v", items, err)
+	}
+	testutil.CheckGETErrors(t, GetTimeline, path, "invoice_timeline_items")
+}
+
+func TestGetDefaultAdditionalText(t *testing.T) {
+	const path = "/invoices/default_additional_text"
+	for _, want := range []string{"Please pay within 21 days", ""} {
+		c := testutil.MockSingleGET(t, path, `{"default_additional_text":"`+want+`"}`)
+		if got, err := GetDefaultAdditionalText(t.Context(), c); err != nil || got != want {
+			t.Errorf("got %q, %v; want %q", got, err, want)
+		}
+	}
+	testutil.CheckGETErrors(t, GetDefaultAdditionalText, path, "default_additional_text")
+}
