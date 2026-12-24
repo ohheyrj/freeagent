@@ -5,12 +5,11 @@ import (
 	"fmt"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
-
-const endpoint = "/contacts"
 
 // Get fetches a contact by its positive numeric ID, not its resource URL.
 func Get(ctx context.Context, c *freeagent.Client, contactID string) (Contact, error) {
@@ -18,8 +17,8 @@ func Get(ctx context.Context, c *freeagent.Client, contactID string) (Contact, e
 		return Contact{}, err
 	}
 
-	endpoint := "/contacts/" + contactID
-	result, err := response.Get[Contact](ctx, c, endpoint, "contact")
+	path := endpoint.Contacts + "/" + contactID
+	result, err := response.Get[Contact](ctx, c, path, "contact")
 	if err != nil {
 		return Contact{}, fmt.Errorf("fetch contact: %w", err)
 	}
@@ -28,21 +27,21 @@ func Get(ctx context.Context, c *freeagent.Client, contactID string) (Contact, e
 
 // List returns contacts matching opts, fetching all pages automatically.
 func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Contact, error) {
-	endpoint := "/contacts"
+	path := endpoint.Contacts
 	switch opts.View {
 	case "":
 		// Let FreeAgent use its default view.
 	case "all", "active", "clients", "suppliers", "active_projects",
 		"completed_projects", "open_clients", "open_suppliers", "hidden":
-		endpoint += "?view=" + opts.View
+		path += "?view=" + opts.View
 	default:
 		return nil, fmt.Errorf("invalid contact view %q", opts.View)
 	}
 
-	return freeagent.Paginate[Contact](ctx, c, endpoint, "contacts")
+	return freeagent.Paginate[Contact](ctx, c, path, "contacts")
 }
 
 // Delete removes a contact by its internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, contactID string) error {
-	return resource.Delete(ctx, c, "contact", endpoint, contactID)
+	return resource.Delete(ctx, c, "contact", endpoint.Contacts, contactID)
 }

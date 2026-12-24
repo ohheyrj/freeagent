@@ -8,6 +8,7 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
@@ -24,14 +25,14 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Bill, e
 		if err := validate.ID("contact", opts.ContactID); err != nil {
 			return nil, err
 		}
-		query.Set("contact", c.ResourceURL("/contacts/"+opts.ContactID))
+		query.Set("contact", c.ResourceURL(endpoint.Contacts+"/"+opts.ContactID))
 	}
 
 	if opts.ProjectID != "" {
 		if err := validate.ID("project", opts.ProjectID); err != nil {
 			return nil, err
 		}
-		query.Set("project", c.ResourceURL("/projects/"+opts.ProjectID))
+		query.Set("project", c.ResourceURL(endpoint.Projects+"/"+opts.ProjectID))
 	}
 
 	switch opts.View {
@@ -54,11 +55,11 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Bill, e
 		query.Set("updated_since", opts.UpdatedSince)
 	}
 
-	endpoint := "/bills"
+	path := endpoint.Bills
 	if len(query) > 0 {
-		endpoint += "?" + query.Encode()
+		path += "?" + query.Encode()
 	}
-	return freeagent.Paginate[Bill](ctx, c, endpoint, "bills")
+	return freeagent.Paginate[Bill](ctx, c, path, "bills")
 }
 
 // Get fetches a bill by its internal numeric ID, not its reference or URL.
@@ -67,9 +68,9 @@ func Get(ctx context.Context, c *freeagent.Client, billID string) (Bill, error) 
 		return Bill{}, err
 	}
 
-	endpoint := "/bills/" + billID
+	path := endpoint.Bills + "/" + billID
 
-	result, err := response.Get[Bill](ctx, c, endpoint, "bill")
+	result, err := response.Get[Bill](ctx, c, path, "bill")
 	if err != nil {
 		return Bill{}, fmt.Errorf("get bill: %w", err)
 	}
@@ -85,7 +86,7 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Bill,
 	payload := struct {
 		Bill CreateOptions `json:"bill"`
 	}{Bill: opts}
-	return create.Post[Bill](ctx, c, "/bills", "bill", payload)
+	return create.Post[Bill](ctx, c, endpoint.Bills, "bill", payload)
 }
 
 // Update changes a bill by its internal numeric ID. It sends only the supplied
@@ -100,7 +101,7 @@ func Update(ctx context.Context, c *freeagent.Client, billID string, opts Update
 	payload := struct {
 		Bill UpdateOptions `json:"bill"`
 	}{Bill: opts}
-	if err := c.APIRequest(ctx, http.MethodPut, "/bills/"+billID, payload, nil); err != nil {
+	if err := c.APIRequest(ctx, http.MethodPut, endpoint.Bills+"/"+billID, payload, nil); err != nil {
 		return fmt.Errorf("update bill: %w", err)
 	}
 	return nil
@@ -108,5 +109,5 @@ func Update(ctx context.Context, c *freeagent.Client, billID string, opts Update
 
 // Delete removes a bill by its internal numeric ID without prompting for confirmation.
 func Delete(ctx context.Context, c *freeagent.Client, billID string) error {
-	return resource.Delete(ctx, c, "bill", "/bills", billID)
+	return resource.Delete(ctx, c, "bill", endpoint.Bills, billID)
 }

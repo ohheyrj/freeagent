@@ -7,12 +7,12 @@ import (
 	"net/http"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
-const endpoint = "/attachments"
 const maxAttachmentSize = 20 << 20 // 20 MiB
 
 // Get fetches metadata and temporary download URLs by internal
@@ -22,8 +22,8 @@ func Get(ctx context.Context, c *freeagent.Client, attachmentID string) (Attachm
 		return Attachment{}, err
 	}
 
-	endpoint := "/attachments/" + attachmentID
-	result, err := response.Get[Attachment](ctx, c, endpoint, "attachment")
+	path := endpoint.Attachments + "/" + attachmentID
+	result, err := response.Get[Attachment](ctx, c, path, "attachment")
 	if err != nil {
 		return Attachment{}, fmt.Errorf("fetch attachment: %w", err)
 	}
@@ -78,5 +78,5 @@ func GetContent(ctx context.Context, c *freeagent.Client, attachmentID string) (
 
 // Delete removes an attachment by its internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, attachmentID string) error {
-	return resource.Delete(ctx, c, "attachment", endpoint, attachmentID)
+	return resource.Delete(ctx, c, "attachment", endpoint.Attachments, attachmentID)
 }

@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 )
 
 // ExchangeAuthorizationCode exchanges a code for tokens without saving them.
@@ -45,7 +47,7 @@ func (c *Client) requestTokens(ctx context.Context, operation string, form url.V
 	if err := ctx.Err(); err != nil {
 		return Tokens{}, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.ResourceURL("/token_endpoint"), strings.NewReader(form.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.ResourceURL(endpoint.Token), strings.NewReader(form.Encode()))
 	if err != nil {
 		return Tokens{}, err
 	}

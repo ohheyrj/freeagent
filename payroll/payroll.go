@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
@@ -17,8 +18,8 @@ func List(ctx context.Context, c *freeagent.Client, year int) (TaxYear, error) {
 		return TaxYear{}, err
 	}
 
-	endpoint := fmt.Sprintf("/payroll/%d", year)
-	return requestTaxYear(ctx, c, http.MethodGet, endpoint)
+	path := fmt.Sprintf(endpoint.Payroll+"/%d", year)
+	return requestTaxYear(ctx, c, http.MethodGet, path)
 }
 
 // Get fetches a payroll period and its payslips. Pass the tax year ending
@@ -31,8 +32,8 @@ func Get(ctx context.Context, c *freeagent.Client, year, period int) (Period, er
 		return Period{}, fmt.Errorf("invalid payroll period %d: must be between 0 and 11", period)
 	}
 
-	endpoint := fmt.Sprintf("/payroll/%d/%d", year, period)
-	result, err := response.Get[Period](ctx, c, endpoint, "period")
+	path := fmt.Sprintf(endpoint.Payroll+"/%d/%d", year, period)
+	result, err := response.Get[Period](ctx, c, path, "period")
 	if err != nil {
 		return Period{}, fmt.Errorf("fetch payroll period: %w", err)
 	}
@@ -59,13 +60,13 @@ func SetPaymentStatus(ctx context.Context, c *freeagent.Client, year int, paymen
 	default:
 		return TaxYear{}, fmt.Errorf("invalid payment status %q", status)
 	}
-	endpoint := fmt.Sprintf("/payroll/%d/payments/%s/%s", year, paymentDate, status)
-	return requestTaxYear(ctx, c, method, endpoint)
+	path := fmt.Sprintf(endpoint.Payroll+"/%d/payments/%s/%s", year, paymentDate, status)
+	return requestTaxYear(ctx, c, method, path)
 }
 
-func requestTaxYear(ctx context.Context, c *freeagent.Client, method, endpoint string) (TaxYear, error) {
+func requestTaxYear(ctx context.Context, c *freeagent.Client, method, path string) (TaxYear, error) {
 	var result TaxYear
-	if err := c.APIRequest(ctx, method, endpoint, nil, &result); err != nil {
+	if err := c.APIRequest(ctx, method, path, nil, &result); err != nil {
 		return TaxYear{}, err
 	}
 	if result.Periods == nil && result.Payments == nil {

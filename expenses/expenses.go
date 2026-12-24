@@ -7,12 +7,11 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
-
-const endpoint = "/expenses"
 
 // List returns expenses matching opts with automatic pagination.
 // Pass ListOptions{} to use FreeAgent's default view with no
@@ -32,7 +31,7 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Expense
 		if err := validate.ID("project", opts.ProjectID); err != nil {
 			return nil, err
 		}
-		query.Set("project", c.ResourceURL("/projects/"+opts.ProjectID))
+		query.Set("project", c.ResourceURL(endpoint.Projects+"/"+opts.ProjectID))
 	}
 	if opts.FromDate != "" {
 		query.Set("from_date", opts.FromDate)
@@ -44,11 +43,11 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Expense
 		query.Set("updated_since", opts.UpdatedSince)
 	}
 
-	endpoint := "/expenses"
+	path := endpoint.Expenses
 	if len(query) > 0 {
-		endpoint += "?" + query.Encode()
+		path += "?" + query.Encode()
 	}
-	return freeagent.Paginate[Expense](ctx, c, endpoint, "expenses")
+	return freeagent.Paginate[Expense](ctx, c, path, "expenses")
 }
 
 // Get fetches a single expense by its internal numeric ID,
@@ -58,9 +57,9 @@ func Get(ctx context.Context, c *freeagent.Client, expenseID string) (Expense, e
 		return Expense{}, err
 	}
 
-	endpoint := "/expenses/" + expenseID
+	path := endpoint.Expenses + "/" + expenseID
 
-	result, err := response.Get[Expense](ctx, c, endpoint, "expense")
+	result, err := response.Get[Expense](ctx, c, path, "expense")
 	if err != nil {
 		return Expense{}, fmt.Errorf(
 			"get expense: %w", err,
@@ -108,18 +107,18 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Expen
 	payload := struct {
 		Expense CreateOptions `json:"expense"`
 	}{Expense: opts}
-	return create.Post[Expense](ctx, c, "/expenses", "expense", payload)
+	return create.Post[Expense](ctx, c, endpoint.Expenses, "expense", payload)
 }
 
 // Delete removes an expense by its internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, expenseID string) error {
-	return resource.Delete(ctx, c, "expense", endpoint, expenseID)
+	return resource.Delete(ctx, c, "expense", endpoint.Expenses, expenseID)
 }
 
 // GetMileageSettings returns the company's historical mileage rates
 // and available engine type and size options.
 func GetMileageSettings(ctx context.Context, c *freeagent.Client) (MileageSettings, error) {
-	path := endpoint + "/mileage_settings"
+	path := endpoint.Expenses + "/mileage_settings"
 
 	result, err := response.Get[MileageSettings](ctx, c, path, "mileage_settings")
 	if err != nil {

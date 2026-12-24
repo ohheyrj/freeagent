@@ -6,6 +6,7 @@ import (
 	"net/url"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
@@ -28,14 +29,14 @@ func ListRecurring(ctx context.Context, c *freeagent.Client, opts ListRecurringO
 		if err := validate.ID("contact", opts.ContactID); err != nil {
 			return nil, err
 		}
-		query.Set("contact", c.ResourceURL("/contacts/"+opts.ContactID))
+		query.Set("contact", c.ResourceURL(endpoint.Contacts+"/"+opts.ContactID))
 	}
 
-	endpoint := "/recurring_invoices"
+	path := endpoint.RecurringInvoices
 	if len(query) > 0 {
-		endpoint += "?" + query.Encode()
+		path += "?" + query.Encode()
 	}
-	return freeagent.Paginate[RecurringInvoice](ctx, c, endpoint, "recurring_invoices")
+	return freeagent.Paginate[RecurringInvoice](ctx, c, path, "recurring_invoices")
 }
 
 // GetRecurring fetches a recurring invoice template by its internal numeric ID,
@@ -44,5 +45,5 @@ func GetRecurring(ctx context.Context, c *freeagent.Client, id string) (Recurrin
 	if err := validate.ID("recurring invoice", id); err != nil {
 		return RecurringInvoice{}, err
 	}
-	return response.Get[RecurringInvoice](ctx, c, "/recurring_invoices/"+id, "recurring_invoice")
+	return response.Get[RecurringInvoice](ctx, c, endpoint.RecurringInvoices+"/"+id, "recurring_invoice")
 }

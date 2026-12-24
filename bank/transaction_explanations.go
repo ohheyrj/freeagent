@@ -8,6 +8,7 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
@@ -20,8 +21,8 @@ func ListTransactionExplanations(ctx context.Context, c *freeagent.Client, accou
 		return nil, err
 	}
 	q := url.Values{}
-	q.Set("bank_account", c.ResourceURL("/bank_accounts/"+accountID))
-	return freeagent.Paginate[TransactionExplanation](ctx, c, "/bank_transaction_explanations?"+q.Encode(), "bank_transaction_explanations")
+	q.Set("bank_account", c.ResourceURL(endpoint.BankAccounts+"/"+accountID))
+	return freeagent.Paginate[TransactionExplanation](ctx, c, endpoint.BankTransactionExplanations+"?"+q.Encode(), "bank_transaction_explanations")
 }
 
 // ListTransactionExplanationAttachments returns attachment metadata, not
@@ -30,8 +31,8 @@ func ListTransactionExplanationAttachments(ctx context.Context, c *freeagent.Cli
 	if err := validate.ID("explanation", explanationID); err != nil {
 		return nil, err
 	}
-	endpoint := "/bank_transaction_explanations/" + explanationID + "/attachments"
-	return response.Get[[]TransactionExplanationAttachment](ctx, c, endpoint, "attachments")
+	path := endpoint.BankTransactionExplanations + "/" + explanationID + "/attachments"
+	return response.Get[[]TransactionExplanationAttachment](ctx, c, path, "attachments")
 }
 
 // CreateTransactionExplanation creates an explanation for an existing bank
@@ -43,7 +44,7 @@ func CreateTransactionExplanation(ctx context.Context, c *freeagent.Client, opts
 	payload := struct {
 		Explanation CreateTransactionExplanationOptions `json:"bank_transaction_explanation"`
 	}{Explanation: opts}
-	return create.Post[TransactionExplanation](ctx, c, "/bank_transaction_explanations", "bank_transaction_explanation", payload)
+	return create.Post[TransactionExplanation](ctx, c, endpoint.BankTransactionExplanations, "bank_transaction_explanation", payload)
 }
 
 // ApproveTransactionExplanation clears the review flag on an explanation.
@@ -56,8 +57,8 @@ func ApproveTransactionExplanation(ctx context.Context, c *freeagent.Client, exp
 	payload := map[string]map[string]bool{
 		"bank_transaction_explanation": {"marked_for_review": false},
 	}
-	endpoint := "/bank_transaction_explanations/" + explanationID
-	if err := c.APIRequest(ctx, http.MethodPut, endpoint, payload, nil); err != nil {
+	path := endpoint.BankTransactionExplanations + "/" + explanationID
+	if err := c.APIRequest(ctx, http.MethodPut, path, payload, nil); err != nil {
 		return fmt.Errorf("approve bank transaction explanation: %w", err)
 	}
 	return nil
@@ -72,7 +73,7 @@ func CreateTransactionExplanationAttachment(ctx context.Context, c *freeagent.Cl
 	if err := validate.ID("explanation", explanationID); err != nil {
 		return nil, err
 	}
-	endpoint := "/bank_transaction_explanations/" + explanationID + "/attachments"
+	path := endpoint.BankTransactionExplanations + "/" + explanationID + "/attachments"
 	payload := struct {
 		Attachments []CreateTransactionExplanationAttachmentOptions `json:"attachments"`
 	}{
@@ -82,7 +83,7 @@ func CreateTransactionExplanationAttachment(ctx context.Context, c *freeagent.Cl
 	var result struct {
 		Attachments []TransactionExplanationAttachment `json:"attachments"`
 	}
-	if err := c.APIRequest(ctx, http.MethodPost, endpoint, payload, &result); err != nil {
+	if err := c.APIRequest(ctx, http.MethodPost, path, payload, &result); err != nil {
 		return nil, err
 	}
 	if result.Attachments == nil {
@@ -106,14 +107,14 @@ func DeleteTransactionExplanationAttachment(ctx context.Context, c *freeagent.Cl
 	payload := map[string][]map[string]string{
 		"attachments": {
 			{
-				"url":      c.ResourceURL("/attachments/" + attachmentID),
+				"url":      c.ResourceURL(endpoint.Attachments + "/" + attachmentID),
 				"_destroy": "true",
 			},
 		},
 	}
 
-	endpoint := "/bank_transaction_explanations/" + explanationID + "/attachments"
-	if err := c.APIRequest(ctx, http.MethodPut, endpoint, payload, nil); err != nil {
+	path := endpoint.BankTransactionExplanations + "/" + explanationID + "/attachments"
+	if err := c.APIRequest(ctx, http.MethodPut, path, payload, nil); err != nil {
 		return fmt.Errorf("delete bank transaction explanation attachment: %w", err)
 	}
 	return nil
@@ -133,8 +134,8 @@ func UpdateTransactionExplanation(ctx context.Context, c *freeagent.Client, expl
 		Explanation UpdateTransactionExplanationOptions `json:"bank_transaction_explanation"`
 	}{Explanation: opts}
 
-	endpoint := "/bank_transaction_explanations/" + explanationID
-	if err := c.APIRequest(ctx, http.MethodPut, endpoint, payload, nil); err != nil {
+	path := endpoint.BankTransactionExplanations + "/" + explanationID
+	if err := c.APIRequest(ctx, http.MethodPut, path, payload, nil); err != nil {
 		return fmt.Errorf("update bank transaction explanation: %w", err)
 	}
 	return nil
@@ -143,7 +144,7 @@ func UpdateTransactionExplanation(ctx context.Context, c *freeagent.Client, expl
 // DeleteTransactionExplanation removes an explanation without deleting the
 // underlying bank transaction. Pass the internal numeric explanation ID.
 func DeleteTransactionExplanation(ctx context.Context, c *freeagent.Client, explanationID string) error {
-	return resource.Delete(ctx, c, "bank transaction explanation", "/bank_transaction_explanations", explanationID)
+	return resource.Delete(ctx, c, "bank transaction explanation", endpoint.BankTransactionExplanations, explanationID)
 }
 
 // GetTransactionExplanation fetches a single explanation by its
@@ -153,9 +154,9 @@ func GetTransactionExplanation(ctx context.Context, c *freeagent.Client, explana
 		return TransactionExplanation{}, err
 	}
 
-	endpoint := "/bank_transaction_explanations/" + explanationID
+	path := endpoint.BankTransactionExplanations + "/" + explanationID
 
-	result, err := response.Get[TransactionExplanation](ctx, c, endpoint, "bank_transaction_explanation")
+	result, err := response.Get[TransactionExplanation](ctx, c, path, "bank_transaction_explanation")
 	if err != nil {
 		return TransactionExplanation{}, fmt.Errorf(
 			"get bank transaction explanation: %w", err,
@@ -170,8 +171,8 @@ func DeleteAllTransactionExplanationAttachments(ctx context.Context, c *freeagen
 	if err := validate.ID("explanation", explanationID); err != nil {
 		return err
 	}
-	endpoint := "/bank_transaction_explanations/" + explanationID + "/attachments"
-	if err := c.APIRequest(ctx, http.MethodDelete, endpoint, nil, nil); err != nil {
+	path := endpoint.BankTransactionExplanations + "/" + explanationID + "/attachments"
+	if err := c.APIRequest(ctx, http.MethodDelete, path, nil, nil); err != nil {
 		return fmt.Errorf("delete all bank transaction explanation attachments: %w", err)
 	}
 	return nil

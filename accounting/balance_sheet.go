@@ -7,10 +7,9 @@ import (
 	"time"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 )
-
-const accountingEndpoint = "/accounting"
 
 // GetBalanceSheet returns account balances and totals as of opts.AsAtDate.
 // An empty date uses FreeAgent's default.
@@ -20,7 +19,7 @@ func GetBalanceSheet(ctx context.Context, c *freeagent.Client, opts BalanceSheet
 			return BalanceSheet{}, fmt.Errorf("invalid as-at date %q: %w", opts.AsAtDate, err)
 		}
 	}
-	endpoint := "/accounting/balance_sheet"
+	path := endpoint.BalanceSheet
 
 	query := url.Values{}
 	if opts.AsAtDate != "" {
@@ -28,10 +27,10 @@ func GetBalanceSheet(ctx context.Context, c *freeagent.Client, opts BalanceSheet
 	}
 
 	if encoded := query.Encode(); encoded != "" {
-		endpoint += "?" + encoded
+		path += "?" + encoded
 	}
 
-	result, err := response.Get[BalanceSheet](ctx, c, endpoint, "balance_sheet")
+	result, err := response.Get[BalanceSheet](ctx, c, path, "balance_sheet")
 	if err != nil {
 		return BalanceSheet{}, fmt.Errorf("fetch balance sheet summary: %w", err)
 	}
@@ -40,7 +39,7 @@ func GetBalanceSheet(ctx context.Context, c *freeagent.Client, opts BalanceSheet
 
 // GetBalanceSheetOpeningBalances returns the company's opening balance sheet.
 func GetBalanceSheetOpeningBalances(ctx context.Context, c *freeagent.Client) (BalanceSheet, error) {
-	path := fmt.Sprintf("%s/balance_sheet/opening_balances", accountingEndpoint)
+	path := endpoint.BalanceSheet + "/opening_balances"
 
 	result, err := response.Get[BalanceSheet](ctx, c, path, "balance_sheet")
 	if err != nil {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"time"
 )
@@ -11,8 +12,7 @@ import (
 // ListCorpTaxReturns lists Corporation Tax returns for the authenticated
 // company with automatic pagination.
 func ListCorpTaxReturns(ctx context.Context, c *freeagent.Client) ([]CorpTaxReturn, error) {
-	endpoint := "/corporation_tax_returns"
-	return freeagent.Paginate[CorpTaxReturn](ctx, c, endpoint, "corporation_tax_returns")
+	return freeagent.Paginate[CorpTaxReturn](ctx, c, endpoint.CorporationTaxReturns, "corporation_tax_returns")
 }
 
 // GetCorpTaxReturn fetches one Corporation Tax return.
@@ -21,8 +21,8 @@ func GetCorpTaxReturn(ctx context.Context, c *freeagent.Client, periodEndsOn str
 	if _, err := time.Parse(time.DateOnly, periodEndsOn); err != nil {
 		return CorpTaxReturn{}, fmt.Errorf("invalid period-end date %q: %w", periodEndsOn, err)
 	}
-	endpoint := "/corporation_tax_returns/" + periodEndsOn
-	result, err := response.Get[CorpTaxReturn](ctx, c, endpoint, "corporation_tax_return")
+	path := endpoint.CorporationTaxReturns + "/" + periodEndsOn
+	result, err := response.Get[CorpTaxReturn](ctx, c, path, "corporation_tax_return")
 	if err != nil {
 		return CorpTaxReturn{}, fmt.Errorf("fetch corporation tax return: %w", err)
 	}

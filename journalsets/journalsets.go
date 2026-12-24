@@ -8,12 +8,11 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
-
-const endpoint = "/journal_sets"
 
 // List returns journal sets with automatic pagination. Pass ListOptions{} for all sets.
 func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Set, error) {
@@ -39,7 +38,7 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Set, er
 	if opts.Tag != "" {
 		q.Set("tag", opts.Tag)
 	}
-	path := endpoint
+	path := endpoint.JournalSets
 	if len(q) > 0 {
 		path += "?" + q.Encode()
 	}
@@ -51,12 +50,12 @@ func Get(ctx context.Context, c *freeagent.Client, id string) (Set, error) {
 	if err := validate.ID("journal set", id); err != nil {
 		return Set{}, err
 	}
-	return response.Get[Set](ctx, c, endpoint+"/"+id, "journal_set")
+	return response.Get[Set](ctx, c, endpoint.JournalSets+"/"+id, "journal_set")
 }
 
 // GetOpeningBalances returns the opening journal entries and bank and stock balances.
 func GetOpeningBalances(ctx context.Context, c *freeagent.Client) (Set, error) {
-	return response.Get[Set](ctx, c, endpoint+"/opening_balances", "journal_set")
+	return response.Get[Set](ctx, c, endpoint.JournalSets+"/opening_balances", "journal_set")
 }
 
 // Create posts a balanced journal set. A response with only a Location header
@@ -65,7 +64,7 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Set, 
 	if err := validateCreate(opts); err != nil {
 		return Set{}, err
 	}
-	return create.Post[Set](ctx, c, endpoint, "journal_set", map[string]CreateOptions{"journal_set": opts})
+	return create.Post[Set](ctx, c, endpoint.JournalSets, "journal_set", map[string]CreateOptions{"journal_set": opts})
 }
 
 // Update changes a journal set by internal numeric ID. FreeAgent validates the
@@ -78,7 +77,7 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 		return err
 	}
 	payload := map[string]UpdateOptions{"journal_set": opts}
-	if err := c.APIRequest(ctx, http.MethodPut, endpoint+"/"+id, payload, nil); err != nil {
+	if err := c.APIRequest(ctx, http.MethodPut, endpoint.JournalSets+"/"+id, payload, nil); err != nil {
 		return fmt.Errorf("update journal set: %w", err)
 	}
 	return nil
@@ -86,5 +85,5 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 
 // Delete removes a journal set and its entries by internal numeric set ID.
 func Delete(ctx context.Context, c *freeagent.Client, id string) error {
-	return resource.Delete(ctx, c, "journal set", endpoint, id)
+	return resource.Delete(ctx, c, "journal set", endpoint.JournalSets, id)
 }

@@ -11,12 +11,11 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/create"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
-
-const endpoint = "/invoices"
 
 // Get looks up an invoice by its internal numeric ID, not its reference.
 func Get(ctx context.Context, c *freeagent.Client, id string) (Invoice, error) {
@@ -24,7 +23,7 @@ func Get(ctx context.Context, c *freeagent.Client, id string) (Invoice, error) {
 		return Invoice{}, err
 	}
 
-	return response.Get[Invoice](ctx, c, "/invoices/"+id, "invoice")
+	return response.Get[Invoice](ctx, c, endpoint.Invoices+"/"+id, "invoice")
 }
 
 // GetPDF returns the raw PDF bytes for an invoice identified by its
@@ -39,8 +38,8 @@ func GetPDF(ctx context.Context, c *freeagent.Client, invoiceID string) ([]byte,
 			Content []byte `json:"content"`
 		} `json:"pdf"`
 	}
-	endpoint := "/invoices/" + invoiceID + "/pdf"
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	path := endpoint.Invoices + "/" + invoiceID + "/pdf"
+	if err := c.APIRequest(ctx, http.MethodGet, path, nil, &result); err != nil {
 		return nil, fmt.Errorf("get invoice PDF: %w", err)
 	}
 	if len(result.PDF.Content) == 0 {
@@ -55,13 +54,13 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Invoice
 		return nil, fmt.Errorf("invalid invoice view %q", opts.View)
 	}
 
-	endpoint := "/invoices"
+	path := endpoint.Invoices
 	if opts.View != "" {
 		query := url.Values{"view": {opts.View}}
-		endpoint += "?" + query.Encode()
+		path += "?" + query.Encode()
 	}
 
-	return freeagent.Paginate[Invoice](ctx, c, endpoint, "invoices")
+	return freeagent.Paginate[Invoice](ctx, c, path, "invoices")
 }
 
 func validateCreate(opts CreateOptions) error {
@@ -108,7 +107,7 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Invoi
 	payload := struct {
 		Invoice CreateOptions `json:"invoice"`
 	}{Invoice: opts}
-	return create.Post[Invoice](ctx, c, "/invoices", "invoice", payload)
+	return create.Post[Invoice](ctx, c, endpoint.Invoices, "invoice", payload)
 }
 
 var invoiceMonthsView = regexp.MustCompile(`^last_[1-9][0-9]*_months$`)
@@ -126,12 +125,12 @@ func validInvoiceView(view string) bool {
 
 // Delete removes an invoice by its internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, invoiceID string) error {
-	return resource.Delete(ctx, c, "invoice", endpoint, invoiceID)
+	return resource.Delete(ctx, c, "invoice", endpoint.Invoices, invoiceID)
 }
 
 // GetTimeline returns the company's invoice timeline.
 func GetTimeline(ctx context.Context, c *freeagent.Client) ([]TimelineItem, error) {
-	path := endpoint + "/timeline"
+	path := endpoint.Invoices + "/timeline"
 
 	result, err := response.Get[[]TimelineItem](ctx, c, path, "invoice_timeline_items")
 	if err != nil {
@@ -142,7 +141,7 @@ func GetTimeline(ctx context.Context, c *freeagent.Client) ([]TimelineItem, erro
 
 // GetDefaultAdditionalText returns the company's default additional invoice text.
 func GetDefaultAdditionalText(ctx context.Context, c *freeagent.Client) (string, error) {
-	path := endpoint + "/default_additional_text"
+	path := endpoint.Invoices + "/default_additional_text"
 
 	result, err := response.Get[string](ctx, c, path, "default_additional_text")
 	if err != nil {

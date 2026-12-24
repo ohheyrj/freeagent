@@ -7,22 +7,21 @@ import (
 	"regexp"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 )
-
-const categoriesEndpoint = "/categories"
 
 var validNominalCode = regexp.MustCompile(`^[0-9]+(-[0-9]+)?$`)
 
 // List fetches the company's accounting categories in a single
 // grouped response. Pass zero-value options for the default list.
 func List(ctx context.Context, c *freeagent.Client, opts ListOptions) (ListResult, error) {
-	endpoint := categoriesEndpoint
+	path := endpoint.Categories
 	if opts.IncludeSubAccounts {
-		endpoint += "?sub_accounts=true"
+		path += "?sub_accounts=true"
 	}
 
 	var result ListResult
-	if err := c.APIRequest(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+	if err := c.APIRequest(ctx, http.MethodGet, path, nil, &result); err != nil {
 		return ListResult{}, err
 	}
 	if result.Income == nil && result.AdminExpenses == nil && result.General == nil && result.CostOfSales == nil {
@@ -37,7 +36,7 @@ func Delete(ctx context.Context, c *freeagent.Client, nominalCode string) error 
 		return fmt.Errorf("invalid nominal code %q", nominalCode)
 	}
 
-	if err := c.APIRequest(ctx, http.MethodDelete, categoriesEndpoint+"/"+nominalCode, nil, nil); err != nil {
+	if err := c.APIRequest(ctx, http.MethodDelete, endpoint.Categories+"/"+nominalCode, nil, nil); err != nil {
 		return fmt.Errorf("delete category: %w", err)
 	}
 	return nil
@@ -49,7 +48,7 @@ func Get(ctx context.Context, c *freeagent.Client, nominalCode string) (Category
 		return Category{}, fmt.Errorf("invalid nominal code %q", nominalCode)
 	}
 
-	path := categoriesEndpoint + "/" + nominalCode
+	path := endpoint.Categories + "/" + nominalCode
 
 	var result map[string]*Category
 	if err := c.APIRequest(ctx, http.MethodGet, path, nil, &result); err != nil {

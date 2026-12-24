@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 )
 
 // GetTrialBalanceSummary returns trial balance rows with automatic pagination.
@@ -36,7 +37,7 @@ func GetTrialBalanceSummary(ctx context.Context, c *freeagent.Client, opts Trial
 		}
 	}
 
-	endpoint := "/accounting/trial_balance/summary"
+	path := endpoint.TrialBalanceSummary
 
 	query := url.Values{}
 	if opts.FromDate != "" {
@@ -47,10 +48,10 @@ func GetTrialBalanceSummary(ctx context.Context, c *freeagent.Client, opts Trial
 	}
 
 	if encoded := query.Encode(); encoded != "" {
-		endpoint += "?" + encoded
+		path += "?" + encoded
 	}
 
-	items, err := freeagent.Paginate[TrialBalanceSummaryItem](ctx, c, endpoint, "trial_balance_summary")
+	items, err := freeagent.Paginate[TrialBalanceSummaryItem](ctx, c, path, "trial_balance_summary")
 	if err != nil {
 		return nil, fmt.Errorf("fetch trial balance summary: %w", err)
 	}
@@ -59,7 +60,7 @@ func GetTrialBalanceSummary(ctx context.Context, c *freeagent.Client, opts Trial
 
 // GetTrialBalanceOpeningBalances returns the company's opening trial balance with automatic pagination.
 func GetTrialBalanceOpeningBalances(ctx context.Context, c *freeagent.Client) ([]TrialBalanceSummaryItem, error) {
-	path := fmt.Sprintf("%s/trial_balance/summary/opening_balances", accountingEndpoint)
+	path := endpoint.TrialBalanceSummary + "/opening_balances"
 
 	result, err := freeagent.Paginate[TrialBalanceSummaryItem](ctx, c, path, "trial_balance_summary")
 	if err != nil {
