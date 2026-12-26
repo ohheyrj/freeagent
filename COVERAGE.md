@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **25 of 49 (51.0%)** — 11 complete, 14 partial |
-| Documented endpoints supported | **82 of 219 (37.4%)** |
+| API areas with dedicated support | **26 of 49 (53.1%)** — 12 complete, 14 partial |
+| Documented endpoints supported | **85 of 219 (38.8%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -21,7 +21,7 @@ for individual limitations.
 
 | FreeAgent API documentation | Go SDK | Missing operations |
 | --- | --- | --- |
-| [Account Locks](https://dev.freeagent.com/docs/account_locks) | — (0/3) | all |
+| [Account Locks](https://dev.freeagent.com/docs/account_locks) | Complete (3/3) | None |
 | [Accountancy Practice API](https://dev.freeagent.com/docs/accountancy_practice_api) | — (0/5) | all |
 | [Attachments](https://dev.freeagent.com/docs/attachments) | Complete (2/2) | None |
 | [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | Complete (2/2) | None |
@@ -92,6 +92,9 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 
 | Endpoint | Go SDK | Scope |
 | --- | --- | --- |
+| `GET /account_locks` | `accountlocks.List` | Lists all locks and the permitted date range for the user lock. |
+| `PUT /account_locks` | `accountlocks.Set` | Creates or updates the user lock through a `YYYY-MM-DD` date. |
+| `DELETE /account_locks` | `accountlocks.Delete` | Removes only the user lock. |
 | `GET /accounting/balance_sheet` | `accounting.GetBalanceSheet` | Fetches a balance sheet with an optional `as_at_date` filter. |
 | `GET /accounting/balance_sheet/opening_balances` | `accounting.GetBalanceSheetOpeningBalances` | Fetches the opening balance sheet. |
 | `GET /accounting/profit_and_loss/summary` | `accounting.GetProfitAndLossSummary` | Fetches the summary for the current accounting year to date; no filters. |
