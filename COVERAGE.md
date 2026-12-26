@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **26 of 48 (54.2%)** — 13 complete, 13 partial |
-| In-scope endpoints supported | **84 of 211 (39.8%)** |
+| API areas with dedicated support | **27 of 48 (56.3%)** — 14 complete, 13 partial |
+| In-scope endpoints supported | **86 of 211 (40.8%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -26,7 +26,7 @@ for individual limitations.
 | [Attachments](https://dev.freeagent.com/docs/attachments) | Complete (2/2) | None |
 | [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | Complete (2/2) | None |
 | [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Complete (2/2) | None (read-only scope) |
-| [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | — (0/2) | all |
+| [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | Complete (2/2) | None |
 | [Bank Transaction Explanation Attachments](https://dev.freeagent.com/docs/bank_transaction_explanation_attachments) | Complete (4/4) | None |
 | [Bank Transaction Explanations](https://dev.freeagent.com/docs/bank_transaction_explanations) | Complete (5/5) | None |
 | [Bank Transactions](https://dev.freeagent.com/docs/bank_transactions) | Partial (3/4) | Upload a bank statement |
@@ -107,6 +107,8 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `DELETE /attachments/:id` | `attachments.Delete` | Deletes a single attachment. |
 | `GET /bank_accounts` | `bank.ListAccounts` | Lists bank accounts by view. |
 | `GET /bank_accounts/:id` | `bank.Get` | Fetches one bank account by internal numeric ID. |
+| `GET /bank_feeds` | `bankfeeds.List` | Lists bank feeds with automatic pagination. |
+| `GET /bank_feeds/:id` | `bankfeeds.Get` | Fetches a feed by its internal ID, not the bank account ID. |
 | `GET /bank_transactions` | `bank.ListTransactions` | Lists transactions for a bank account, with view and date filters. |
 | `GET /bank_transactions/:id` | `bank.GetTransaction` | Fetches one transaction by internal ID, including its date, amount, unexplained amount, and any nested explanations with their review status. |
 | `DELETE /bank_transaction/:id` | `bank.DeleteTransaction` | Deletes a fully unexplained transaction. |

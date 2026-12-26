@@ -6,6 +6,7 @@ const (
 	Attachments  = "/attachments"
 	BalanceSheet = "/accounting/balance_sheet"
 	BankAccounts = "/bank_accounts"
+	BankFeeds    = "/bank_feeds"
 	// FreeAgent documents a singular path only for deleting bank transactions.
 	BankTransactionDelete       = "/bank_transaction"
 	BankTransactionExplanations = "/bank_transaction_explanations"
