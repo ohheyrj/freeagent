@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.14.0](https://github.com/ohheyrj/go-freeagent/compare/v0.13.0...v0.14.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove bank account deletion and define SDK coverage scope ([#56](https://github.com/ohheyrj/go-freeagent/issues/56))
+
+### Features
+
+* add account locks support ([#54](https://github.com/ohheyrj/go-freeagent/issues/54)) ([5a77dd4](https://github.com/ohheyrj/go-freeagent/commit/5a77dd4d315c7e26d6bb971350d6a550e2b740f1))
+* add bank feeds support ([#57](https://github.com/ohheyrj/go-freeagent/issues/57)) ([2ac0fa8](https://github.com/ohheyrj/go-freeagent/commit/2ac0fa85f3084cbd98351e94948ec970ad40dddc))
+
+
+### Code Refactoring
+
+* remove bank account deletion and define SDK coverage scope ([#56](https://github.com/ohheyrj/go-freeagent/issues/56)) ([5680490](https://github.com/ohheyrj/go-freeagent/commit/568049061d11d06d2184de5b2bfc249141d91a0b))
+
 ## [0.13.0](https://github.com/ohheyrj/go-freeagent/compare/v0.12.0...v0.13.0) (2026-12-24)
 
 
