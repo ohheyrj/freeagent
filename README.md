@@ -142,7 +142,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [accounting](accounting/) | Balance sheets and trial balances, including opening balances; profit and loss summaries |
 | [accountlocks](accountlocks/) | List account locks and permitted dates; set or remove the user lock (Full Access required) |
 | [attachments](attachments/) | Retrieve metadata, download files up to 20 MiB and delete attachments |
-| [bank](bank/) | List, retrieve and delete accounts and transactions; manage explanations and their attachments |
+| [bank](bank/) | List and retrieve accounts; list, retrieve and delete transactions; manage explanations and their attachments |
 | [bills](bills/) | List, retrieve, create, update and delete supplier bills, including line items |
 | [categories](categories/) | List grouped categories, retrieve by nominal code and delete empty user-created categories |
 | [company](company/) | Company details, business categories and tax timeline |

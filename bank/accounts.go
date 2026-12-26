@@ -6,7 +6,6 @@ import (
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/endpoint"
-	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
@@ -24,11 +23,6 @@ func ListAccounts(ctx context.Context, c *freeagent.Client, view string) ([]Acco
 		return nil, fmt.Errorf("invalid view %q (must be standard_bank_accounts, credit_card_accounts or paypal_accounts)", view)
 	}
 	return freeagent.Paginate[Account](ctx, c, path, "bank_accounts")
-}
-
-// DeleteAccount removes a bank account by its internal numeric ID.
-func DeleteAccount(ctx context.Context, c *freeagent.Client, accountID string) error {
-	return resource.Delete(ctx, c, "bank account", endpoint.BankAccounts, accountID)
 }
 
 // Get fetches a bank account by its internal numeric ID, not its resource URL.
