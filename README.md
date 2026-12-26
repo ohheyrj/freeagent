@@ -143,6 +143,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [accountlocks](accountlocks/) | List account locks and permitted dates; set or remove the user lock (Full Access required) |
 | [attachments](attachments/) | Retrieve metadata, download files up to 20 MiB and delete attachments |
 | [bank](bank/) | List and retrieve accounts; list, retrieve and delete transactions; manage explanations and their attachments |
+| [bankfeeds](bankfeeds/) | List bank feeds or retrieve one by feed ID, including connection status and authentication expiry when available |
 | [bills](bills/) | List, retrieve, create, update and delete supplier bills, including line items |
 | [categories](categories/) | List grouped categories, retrieve by nominal code and delete empty user-created categories |
 | [company](company/) | Company details, business categories and tax timeline |
