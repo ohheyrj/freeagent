@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **26 of 49 (53.1%)** — 12 complete, 14 partial |
-| Documented endpoints supported | **85 of 219 (38.8%)** |
+| API areas with dedicated support | **26 of 48 (54.2%)** — 13 complete, 13 partial |
+| In-scope endpoints supported | **84 of 211 (39.8%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -13,19 +13,19 @@ Income Tax Returns, so those endpoints count only once.
 
 ## API resource coverage
 
-**Complete** means the SDK supports every documented endpoint in that area,
+**Complete** means the SDK supports every in-scope endpoint in that area,
 **Partial** means it supports some, and **—** means none. Counts show supported
-endpoints over documented endpoints. Complete does not imply support for every
+endpoints over in-scope endpoints. Complete does not imply support for every
 field, filter or workflow. See [Supported operations](#supported-operations)
 for individual limitations.
 
 | FreeAgent API documentation | Go SDK | Missing operations |
 | --- | --- | --- |
 | [Account Locks](https://dev.freeagent.com/docs/account_locks) | Complete (3/3) | None |
-| [Accountancy Practice API](https://dev.freeagent.com/docs/accountancy_practice_api) | — (0/5) | all |
+| [Accountancy Practice API](https://dev.freeagent.com/docs/accountancy_practice_api) | Out of scope | N/A |
 | [Attachments](https://dev.freeagent.com/docs/attachments) | Complete (2/2) | None |
 | [Balance Sheet](https://dev.freeagent.com/docs/balance_sheet) | Complete (2/2) | None |
-| [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Partial (3/5) | Create, update |
+| [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | Complete (2/2) | None (read-only scope) |
 | [Bank Feeds](https://dev.freeagent.com/docs/bank_feeds) | — (0/2) | all |
 | [Bank Transaction Explanation Attachments](https://dev.freeagent.com/docs/bank_transaction_explanation_attachments) | Complete (4/4) | None |
 | [Bank Transaction Explanations](https://dev.freeagent.com/docs/bank_transaction_explanations) | Complete (5/5) | None |
@@ -76,6 +76,9 @@ for individual limitations.
 
 ### How endpoints are counted
 
+- Coverage excludes the Accountancy Practice API (5 endpoints) and bank account
+  creation, updates and deletion (3 endpoints). This leaves 48 of 49 areas and
+  211 of 219 documented endpoints in scope.
 - Count each HTTP method and path once per area. Query filters, payload variants
   and multiple SDK helpers for the same endpoint do not add endpoints.
 - Count only dedicated SDK support. Generic `Client.APIRequest`, `Client.DoRequest`
@@ -104,7 +107,6 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `DELETE /attachments/:id` | `attachments.Delete` | Deletes a single attachment. |
 | `GET /bank_accounts` | `bank.ListAccounts` | Lists bank accounts by view. |
 | `GET /bank_accounts/:id` | `bank.Get` | Fetches one bank account by internal numeric ID. |
-| `DELETE /bank_accounts/:id` | `bank.DeleteAccount` | Deletes a bank account. |
 | `GET /bank_transactions` | `bank.ListTransactions` | Lists transactions for a bank account, with view and date filters. |
 | `GET /bank_transactions/:id` | `bank.GetTransaction` | Fetches one transaction by internal ID, including its date, amount, unexplained amount, and any nested explanations with their review status. |
 | `DELETE /bank_transaction/:id` | `bank.DeleteTransaction` | Deletes a fully unexplained transaction. |
